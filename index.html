@@ -307,7 +307,7 @@ function addCount(ean,d){const inv=activeInv();inv.counts[ean]=Math.max(0,(inv.c
 function setCount(ean,v){const inv=activeInv();inv.counts[ean]=Math.max(0,Number(v)||0);inv.log.push({ean,set:inv.counts[ean],ts:nowIso(),who:who(inv)});save();renderLast();renderCounts()}
 
 function renderLast(flash){const inv=activeInv(),c=$('#lastCard');if(!inv||!lastEan){c.hidden=true;return}const p=byCode(lastEan);c.hidden=false;const n=inv.counts[lastEan]||0,th=inv.snapshot[lastEan]??0;
-  c.innerHTML=`<div class="prod"><div><div class="n">${esc(label(p))}</div><div class="m">${esc(p?.ean)} · ${esc(p?.cat||'')} · teórico ${num(th)}${p?.pack>1?' · caja de '+p.pack:''}</div></div><div class="big ${flash?'flash':''}">${num(n)}</div></div>
+  c.innerHTML=`<div class="prod"><div>${p?.img?`<img src="${esc(p.img)}" alt="" style="float:left;width:56px;height:56px;object-fit:contain;background:#fff;border-radius:8px;margin-right:10px">`:''}<div class="n">${esc(label(p))}</div><div class="m">${esc(p?.ean)} · ${esc(p?.cat||'')} · teórico ${num(th)}${p?.pack>1?' · caja de '+p.pack:''}</div></div><div class="big ${flash?'flash':''}">${num(n)}</div></div>
   <div class="qty"><button type="button" class="neg" data-d="-1">−1</button><button type="button" data-d="1">+1</button><button type="button" data-d="6">+6</button><button type="button" data-d="12">+12</button>${p?.pack>1&&![6,12].includes(p.pack)?`<button type="button" data-d="${p.pack}">+${p.pack} caja</button>`:'<button type="button" data-d="24">+24</button>'}</div>
   <div class="row" style="margin-top:10px"><input class="grow" id="exactQty" type="number" inputmode="numeric" placeholder="Total exacto contado"><button class="b sm" type="button" id="setExact">Fijar</button></div>`;
   c.querySelector('.qty').onclick=e=>{const b=e.target.closest('button');if(b)addCount(lastEan,Number(b.dataset.d))};
@@ -390,18 +390,50 @@ $('#prodSearch').oninput=renderMore;
 $('#prodBody').onclick=e=>{const b=e.target.closest('[data-ed]');if(b)editProduct(byCode(b.dataset.ed))};
 $('#newProd').onclick=()=>editProduct({});
 for(const k of['cEmail','cPhone','sEmail','sPhone','cName'])$('#'+k).addEventListener('change',e=>{db.contacts[k]=e.target.value.trim();save()});
+/* ---------- identificar producto por internet (Open Food Facts) ---------- */
+const lookCache={};
+const CATS=[[/beer|cerveza|biere/,'Cerveza'],[/cider|sidra/,'Sidra'],[/wine|vino|cava|champagne/,'Vino'],[/mineral-water|spring-water|waters|agua/,'Agua'],[/juice|nectar|zumo|smoothie/,'Zumos'],
+  [/spirit|liqueur|gin|rum|whisk|vodka|brandy|tequila|licor|anis|vermouth|vermut/,'Destilados'],[/energy-drink/,'Energéticas'],[/coffee|cafe/,'Café'],[/milk|leche|dairy/,'Lácteos'],
+  [/soda|soft-drink|carbonated|cola|tonic|lemonade|iced-tea|sweetened-beverage|isotonic|sport-drink/,'Refrescos']];
+async function lookupEan(ean){ean=String(ean).trim();if(!/^\d{8,14}$/.test(ean))return null;if(ean in lookCache)return lookCache[ean];
+  const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),7000);
+  try{const r=await fetch(`https://world.openfoodfacts.org/api/v2/product/${ean}.json?lc=es&fields=product_name,product_name_es,generic_name_es,brands,quantity,categories_tags,packaging_tags,packaging,image_front_small_url,image_front_url`,{signal:ctl.signal});
+    if(!r.ok){if(r.status===404)return lookCache[ean]=null;throw new Error(r.status)}const j=await r.json();const p=j.product;if(!j.status||!p)return lookCache[ean]=null;
+    const brand=String(p.brands||'').split(',')[0].trim();let nm=String(p.product_name_es||p.product_name||p.generic_name_es||'').trim();
+    if(brand&&!nm.toLowerCase().includes(brand.toLowerCase()))nm=(brand+' '+nm).trim();
+    const pk=((p.packaging_tags||[]).join(' ')+' '+(p.packaging||'')).toLowerCase();
+    const cont=/can|lata/.test(pk)?'Lata':/keg|barril/.test(pk)?'Barril':/tetra|brik|brick|carton/.test(pk)?'Brik':/bottle|botella|glass|vidrio|pet/.test(pk)?'Botella':'';
+    const qty=String(p.quantity||'').replace(/\s+/g,' ').trim();
+    const tags=(p.categories_tags||[]).join(' ').toLowerCase();let cat='';for(const [re,c] of CATS)if(re.test(tags)){cat=c;break}
+    const img=String(p.image_front_small_url||p.image_front_url||'');
+    return lookCache[ean]=nm?{name:nm,format:[cont,qty].filter(Boolean).join(' '),cat,img:/^https:\/\//.test(img)?img:''}:null}
+  catch(e){return undefined}finally{clearTimeout(to)}}
 function editProduct(p,after){const isNew=!byCode(p.ean||'');const v=k=>esc(p[k]??'');
   dialog(`<h3 style="margin-top:0">${isNew?(p.ean?'Código nuevo: dalo de alta':'Nuevo producto'):'Editar producto'}</h3>
+  <div id="lookBox" class="row" style="margin-bottom:10px;align-items:flex-start"><img id="lookImg" alt="" hidden style="width:72px;height:72px;object-fit:contain;background:#fff;border-radius:8px"><p class="hint grow" id="lookMsg" style="margin:0"></p></div>
   <label class="f">Código de barras<input name="ean" required value="${v('ean')}" inputmode="numeric"></label>
+  <div class="row" style="margin:-4px 0 10px"><button type="button" class="b alt sm" id="lookBtn">Buscar en internet</button><a class="b alt sm" id="gBtn" target="_blank" rel="noopener" href="#">Buscar en Google</a></div>
+  <input type="hidden" name="img" value="${v('img')}">
   <label class="f">Nombre<input name="name" required value="${v('name')}" placeholder="Agua mineral"></label>
   <div class="row"><label class="f grow">Formato<input name="format" value="${v('format')}" placeholder="Botella 1,5 L"></label><label class="f grow">Categoría<input name="cat" value="${v('cat')}" list="catList" placeholder="Agua"></label></div>
   <datalist id="catList">${[...new Set(db.products.map(x=>x.cat).filter(Boolean))].map(c=>`<option value="${esc(c)}">`).join('')}</datalist>
   <div class="row"><label class="f grow">Uds por caja<input name="pack" type="number" inputmode="numeric" value="${v('pack')||1}"></label><label class="f grow">Stock mínimo<input name="min" type="number" inputmode="numeric" value="${v('min')||0}"></label></div>
   <div class="row"><label class="f grow">Coste (€)<input name="cost" type="number" step="0.01" inputmode="decimal" value="${v('cost')}"></label><label class="f grow">PVP (€)<input name="price" type="number" step="0.01" inputmode="decimal" value="${v('price')}"></label></div>
   ${isNew?'':'<button type="button" class="b warn sm" id="delProd">Eliminar producto</button>'}`,'Guardar',f=>{
-    const np={ean:f.ean.value.trim(),name:f.name.value.trim(),format:f.format.value.trim(),cat:f.cat.value.trim(),pack:Number(f.pack.value)||1,min:Number(f.min.value)||0,cost:Number(f.cost.value)||0,price:Number(f.price.value)||0};
+    const np={ean:f.ean.value.trim(),name:f.name.value.trim(),img:f.img.value||'',format:f.format.value.trim(),cat:f.cat.value.trim(),pack:Number(f.pack.value)||1,min:Number(f.min.value)||0,cost:Number(f.cost.value)||0,price:Number(f.price.value)||0};
     if(!np.ean||!np.name){toast('Faltan código o nombre');return false}
     const i=db.products.findIndex(x=>x.ean===(p.ean||np.ean));if(i>=0){if(p.ean&&p.ean!==np.ean)for(const m of db.movements)if(m.ean===p.ean)m.ean=np.ean;db.products[i]=np}else db.products.push(np);save();renderMore();toast('Producto guardado');after&&after(np)});
+  const F=$('#dlgForm'),msg=$('#lookMsg'),im=$('#lookImg');
+  const showImg=u=>{im.hidden=!u;if(u)im.src=u};showImg(p.img||'');
+  const gl=()=>{$('#gBtn').href='https://www.google.com/search?q='+encodeURIComponent(F.ean.value.trim())};gl();F.ean.addEventListener('input',gl);
+  const look=async auto=>{const ean=F.ean.value.trim();if(!ean)return;msg.textContent='Buscando el código '+ean+' en internet…';const r=await lookupEan(ean);if(!$('#dlg').open||F.ean.value.trim()!==ean)return;
+    if(r===undefined){msg.textContent='Sin conexión o la búsqueda no responde. Rellena los datos a mano o prueba «Buscar en Google».';return}
+    if(!r){msg.textContent='No aparece en la base de datos abierta de productos. Prueba «Buscar en Google» y rellénalo a mano.';return}
+    for(const k of['name','format','cat'])if(r[k]&&(!auto||!F[k].value.trim()||!isNew))F[k].value=r[k];if(r.img){F.img.value=r.img;showImg(r.img)}
+    msg.innerHTML='<b>Identificado:</b> '+esc(r.name)+(r.format?' · '+esc(r.format):'')+'. Revisa los datos, añade uds por caja y coste, y pulsa Guardar.<br><span style="font-size:12px">Fuente: Open Food Facts</span>';
+    const ok=F.querySelector('button[value=ok]');if(ok&&auto)ok.focus({preventScroll:true});$("#dlgForm").scrollTop=0;$("#dlg").scrollTop=0};
+  $('#lookBtn').onclick=()=>look(false);
+  if(isNew&&p.ean&&!p.name)look(true);
   const d=$('#delProd');if(d)d.onclick=()=>{if(db.movements.some(m=>m.ean===p.ean)){toast('Tiene movimientos: no se puede eliminar');return}db.products=db.products.filter(x=>x.ean!==p.ean);save();$('#dlg').close();renderMore()}}
 $('#prodIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const rows=await readSheet(f);let n=0;for(const r of rows){const ean=String(pick(r,['codigo','ean','codigobarras','barcode','sku'])??'').trim(),name=String(pick(r,['nombre','producto','descripcion','name'])??'').trim();if(!ean||!name)continue;
   const np={ean,name,format:String(pick(r,['formato','envase','format'])??''),cat:String(pick(r,['categoria','familia','category'])??''),pack:Number(pick(r,['udscaja','unidadescaja','pack','caja']))||1,min:Number(pick(r,['minimo','stockminimo','min']))||0,cost:Number(String(pick(r,['coste','costo','cost','preciocompra'])??'').replace(',','.'))||0,price:Number(String(pick(r,['pvp','precio','price','precioventa'])??'').replace(',','.'))||0};
