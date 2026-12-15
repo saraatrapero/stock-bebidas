@@ -5,14 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Stock de bebidas</title>
 <meta name="claude:search" content="Aplicación de control de stock para una distribuidora de bebidas. Se escanean códigos de barras con la cámara del móvil para hacer cada control de stock, y se cuadra con el anterior: control anterior más compras menos ventas debe dar el control actual, marcando los descuadres. Exporta a Excel y envía resúmenes por WhatsApp o correo. Interfaz móvil con pestañas inferiores, tarjetas de producto y tablas de diferencias.">
-<meta name="theme-color" content="#0d7680">
+<meta name="theme-color" content="#d0021b">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Stock">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" href="icon-192.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffe3dc,#1c1512);--card:light-dark(#fff6f3,#2a201c);--ink:light-dark(#1a1817,#f6ece8);--mute:light-dark(#6b5f5a,#b6a7a0);--line:light-dark(#efc9bf,#45342e);--teal:light-dark(#0d7680,#3fb3bd);--claret:light-dark(#990f3d,#ff7aa2);--ok:light-dark(#0d7680,#3fb3bd)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -20,7 +18,7 @@
 [hidden]{display:none!important}
 table.blind th:nth-child(n+3),table.blind td:nth-child(n+3){display:none}
 #login{position:fixed;inset:0;z-index:50;background:var(--bg);overflow:auto;padding:24px 16px}#login .lbox{max-width:420px;margin:6vh auto 0;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}#login summary{cursor:pointer;color:var(--teal);font-weight:600;padding:10px 0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Libre Franklin",system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;overflow-x:clip;padding-bottom:84px}
 h1,h2,h3{font-weight:800;line-height:1.1;margin:0}
 h1{font-size:22px}h2{font-size:clamp(26px,5vw,36px);margin:4px 0 12px}h3{font-size:18px;margin:18px 0 8px}
 header{display:flex;align-items:center;gap:12px;padding:12px 16px;background:var(--teal);color:#fff;position:sticky;top:0;z-index:5}
@@ -32,17 +30,17 @@ header h1{flex:1}
 main{max-width:1000px;margin:0 auto;padding:16px}
 section{display:none}section.on{display:block}
 nav{position:fixed;bottom:0;left:0;right:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--card);border-top:1px solid var(--line);z-index:6;padding-bottom:env(safe-area-inset-bottom)}
-nav button{background:none;border:0;color:var(--mute);font:600 13px "Libre Franklin",sans-serif;padding:8px 2px;min-height:60px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer}
+nav button{background:none;border:0;color:var(--mute);font:600 13px -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;padding:8px 2px;min-height:60px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer}
 nav button svg{width:24px;height:24px}
 nav button.on{color:var(--teal)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .grow{flex:1 1 180px}
-button.b,label.b,a.b{text-decoration:none;font:600 16px "Libre Franklin",sans-serif;border:0;border-radius:10px;padding:10px 16px;min-height:44px;cursor:pointer;background:var(--teal);color:#fff;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+button.b,label.b,a.b{text-decoration:none;font:600 16px -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;border:0;border-radius:10px;padding:10px 16px;min-height:44px;cursor:pointer;background:var(--teal);color:#fff;display:inline-flex;align-items:center;justify-content:center;gap:6px}
 .b.alt{background:transparent;color:var(--teal);border:2px solid var(--teal)}
 .b.warn{background:var(--claret)}
 .b.sm{padding:6px 12px;min-height:40px;font-size:15px}
-input,select,textarea{font:16px "Libre Franklin",sans-serif;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:light-dark(#fff,#1c1512);color:var(--ink);min-height:44px;width:100%}
+input,select,textarea{font:16px -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:light-dark(#fff,#1c1512);color:var(--ink);min-height:44px;width:100%}
 label.f{display:block;font-size:14px;color:var(--mute);margin-bottom:10px}
 label.f input,label.f select{margin-top:4px}
 :focus-visible{outline:3px solid var(--claret);outline-offset:2px}
@@ -57,7 +55,7 @@ label.f input,label.f select{margin-top:4px}
 .prod .m{color:var(--mute);font-size:14px}
 .big{font-weight:800;font-size:44px;line-height:1;text-align:right}
 .qty{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:12px}
-.qty button{font:800 18px "Libre Franklin",sans-serif;min-height:52px;border-radius:10px;border:2px solid var(--teal);background:transparent;color:var(--teal);cursor:pointer}
+.qty button{font:800 18px -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;min-height:52px;border-radius:10px;border:2px solid var(--teal);background:transparent;color:var(--teal);cursor:pointer}
 .qty button.neg{border-color:var(--claret);color:var(--claret)}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:14px}
 .kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
@@ -76,21 +74,21 @@ tr.bad td{background:light-dark(#ffd3cf,#3a1d22)}
 .bars i{display:block;height:14px;border-radius:3px;background:var(--claret)}
 .bars span:last-child{text-align:right;font-weight:700}
 .hint{font-size:14px;color:var(--mute)}
-.seg{display:inline-flex;border:2px solid var(--teal);border-radius:10px;overflow:hidden}.seg button{font:600 15px "Libre Franklin",sans-serif;border:0;background:transparent;color:var(--teal);padding:8px 14px;min-height:44px;cursor:pointer}.seg button.on{background:var(--teal);color:#fff}
+.seg{display:inline-flex;border:2px solid var(--teal);border-radius:10px;overflow:hidden}.seg button{font:600 15px -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;border:0;background:transparent;color:var(--teal);padding:8px 14px;min-height:44px;cursor:pointer}.seg button.on{background:var(--teal);color:#fff}
 #ov{position:absolute;left:5%;right:5%;bottom:6%;background:rgba(13,118,128,.92);color:#fff;font-weight:800;font-size:18px;padding:8px 12px;border-radius:10px;text-align:center;line-height:1.2}
 #pad{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:30;display:flex;align-items:flex-end;justify-content:center}#pad[hidden]{display:none}
 #pad .sheet{background:var(--card);width:min(520px,100%);border-radius:18px 18px 0 0;padding:14px 14px calc(14px + env(safe-area-inset-bottom))}
 #pad .ph{display:flex;gap:10px;align-items:center}#pad .ph img{width:48px;height:48px;object-fit:contain;background:#fff;border-radius:8px}#pad .ph b{display:block;font-size:18px;line-height:1.2}
 #padVal{font-weight:800;font-size:48px;text-align:center;line-height:1.1;margin:6px 0;color:var(--teal)}
-#pad .presets{display:flex;gap:6px;margin-bottom:8px}#pad .presets button{flex:1;font:700 16px "Libre Franklin",sans-serif;min-height:44px;border-radius:10px;border:2px solid var(--teal);background:transparent;color:var(--teal);cursor:pointer}
-#pad .keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}#pad .keys button{font:700 24px "Libre Franklin",sans-serif;min-height:56px;border-radius:10px;border:1px solid var(--line);background:light-dark(#fff,#1c1512);color:var(--ink);cursor:pointer}
+#pad .presets{display:flex;gap:6px;margin-bottom:8px}#pad .presets button{flex:1;font:700 16px -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;min-height:44px;border-radius:10px;border:2px solid var(--teal);background:transparent;color:var(--teal);cursor:pointer}
+#pad .keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}#pad .keys button{font:700 24px -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;min-height:56px;border-radius:10px;border:1px solid var(--line);background:light-dark(#fff,#1c1512);color:var(--ink);cursor:pointer}
 #pad .keys button.go{background:var(--teal);color:#fff;border:0;font-size:20px}
 :is(.thumb,.nothumb){width:44px;height:44px;border-radius:8px;flex:none;object-fit:contain;background:#fff;display:inline-block;vertical-align:middle}
 .nothumb{background:var(--line);display:inline-grid;place-items:center;color:var(--mute)}.nothumb svg{width:24px;height:24px}
 .pcell{display:flex;gap:10px;align-items:center}.pcell small{display:block;color:var(--mute);font-size:13px}
 .badge{display:inline-block;min-width:2.2em;text-align:center;background:var(--claret);color:#fff;font-weight:800;border-radius:99px;padding:2px 9px}.badge+small{display:block;color:var(--mute);font-size:12px}
 .plist{list-style:none;margin:8px 0 0;padding:0;max-height:55vh;overflow:auto}.plist li button{all:unset;box-sizing:border-box;display:flex;gap:10px;align-items:center;width:100%;padding:8px 4px;border-bottom:1px solid var(--line);cursor:pointer}.plist li button:focus-visible{outline:3px solid var(--claret)}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.chips button{font:600 14px "Libre Franklin",sans-serif;border:1px solid var(--teal);color:var(--teal);background:transparent;border-radius:99px;padding:6px 12px;min-height:36px;cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.chips button{font:600 14px -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;border:1px solid var(--teal);color:var(--teal);background:transparent;border-radius:99px;padding:6px 12px;min-height:36px;cursor:pointer}
 .elist{list-style:none;padding:0;margin:8px 0}.elist li{display:flex;gap:8px;align-items:center;padding:4px 0}
 .cfg{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
 #fsBar,#fsInfo{display:none}
@@ -100,7 +98,7 @@ tr.bad td{background:light-dark(#ffd3cf,#3a1d22)}
 #scanBox.fs #fsInfo{display:block;position:absolute;top:0;left:0;right:0;z-index:2;color:#fff;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;background:linear-gradient(rgba(0,0,0,.65),transparent);font-size:15px;line-height:1.35}
 #fsInfo b{display:block;font-size:17px}
 #scanBox.fs #fsBar{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));background:var(--teal);padding-bottom:env(safe-area-inset-bottom)}
-#fsBar button{background:none;border:0;color:#fff;font:600 12px "Libre Franklin",sans-serif;min-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer}#fsBar svg{width:24px;height:24px}
+#fsBar button{background:none;border:0;color:#fff;font:600 12px -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;min-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer}#fsBar svg{width:24px;height:24px}
 #fsBar button[aria-pressed=true]{background:rgba(255,255,255,.22)}
 .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:40!important;background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;font-weight:600;z-index:20;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
 .toast.on{opacity:1}
@@ -111,11 +109,59 @@ dialog form{padding:18px}
 @media(prefers-reduced-motion:reduce){.flash{animation:none}.toast{transition:none}}
 pre,.scroll{overflow-x:auto}
 @media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute);font-size:13px}.stack td:empty{display:none}}
+/* ---- estilo iOS: barra de color, menú lateral, listas a todo el ancho ---- */
+:root{--bg:light-dark(#efeff4,#000);--card:light-dark(#fff,#1c1c1e);--ink:light-dark(#000,#fff);--mute:light-dark(#8e8e93,#98989d);--line:light-dark(#d1d1d6,#38383a);--teal:light-dark(#d0021b,#ff453a);--claret:light-dark(#d0021b,#ff453a);--ok:light-dark(#248a3d,#30d158);--gh:light-dark(#6d6d72,#3a3a3c)}
+body{font-size:17px;padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+h1,h2,h3{font-weight:700}h2{font-size:28px}
+header{padding:8px 8px;padding-top:calc(8px + env(safe-area-inset-top));min-height:56px;gap:6px}
+header h1{font-size:18px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+header .pill{display:none}
+#menuBtn,#hdrR{background:none;border:0;color:#fff;width:44px;height:44px;display:grid;place-items:center;cursor:pointer;flex:none;padding:0}#menuBtn svg,#hdrR svg{width:26px;height:26px}
+main{padding:0 0 12px}
+section>h2,section>p.hint{padding:0 16px}section>h2{margin-top:16px}
+.card{border:0;border-radius:0;margin:0 0 22px;padding:14px 16px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+@media(min-width:700px){main{padding:0 16px 12px}.card{border-radius:10px;border:0}}
+.card>h3:first-child,.card>.row>h3:first-child{font-size:13px;font-weight:600;text-transform:uppercase;color:var(--mute);letter-spacing:.02em}
+button.b,label.b,a.b{border-radius:8px;font-weight:600}
+.b.alt{background:var(--card);border:1px solid var(--line);color:var(--teal)}
+.pos{color:var(--ok)}.kpi.good b{color:var(--ok)}.tag.ok{background:var(--ok)}
+.kpis{padding:0 12px}.kpi{border:0;border-radius:10px}
+th{background:var(--gh);color:#fff;border:0;font-weight:600}
+.badge{background:var(--teal);font-weight:700}
+.thumb,.nothumb{border-radius:6px}.nothumb{background:transparent;border:1px solid var(--line);color:var(--ink)}
+input,select,textarea{border-radius:8px}
+.redbar{background:var(--teal);padding:0 10px 10px;position:sticky;top:56px;z-index:4}
+.redbar input{background:light-dark(#fff,#1c1c1e);border:0;border-radius:10px;padding-left:36px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238e8e93' stroke-width='2'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-4-4'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:10px center;background-size:18px}
+.sh{display:flex;align-items:center;gap:8px;background:var(--gh);color:#fff;padding:4px 6px 4px 16px;font-size:15px;font-weight:600}
+.sh select{width:auto;min-height:34px;padding:2px 8px;background:transparent;color:#fff;border:0;font-weight:600}.sh select option{color:#000}
+.cntwrap{background:var(--card);margin-bottom:22px}
+.cntwrap table.cnt thead{display:none}
+.cntwrap table.cnt td{border-bottom:1px solid var(--line);padding:10px 8px}.cntwrap table.cnt td:first-child{padding-left:16px}
+@media(max-width:600px){.cntwrap .stack tr{display:flex;flex-wrap:wrap;align-items:center;padding:8px 12px 8px 16px}.cntwrap .stack td{display:block;border:0!important;padding:0!important;text-align:left}.cntwrap .stack td::before{display:none}
+.cntwrap .stack td:nth-child(1){flex:1 1 calc(100% - 80px)}.cntwrap .stack td:nth-child(2){flex:none;text-align:center;min-width:60px}
+.cntwrap .stack td:nth-child(3),.cntwrap .stack td:nth-child(4){font-size:13px;color:var(--mute);margin-top:2px}.cntwrap .stack td:nth-child(3){margin-left:54px;margin-right:14px}
+.cntwrap .stack td:nth-child(3)::before{display:inline;content:'Debería ';float:none;width:auto;margin:0}.cntwrap .stack td:nth-child(4)::before{display:inline;content:'Dif. ';float:none;width:auto;margin:0;color:var(--mute);font-weight:400}}
+.cntwrap table.blind td:nth-child(n+3){display:none!important}
+nav#nav button{text-align:left}
+.cntwrap .stack tr{border-bottom:1px solid var(--line)}
+.glist{background:var(--card);border-top:1px solid var(--line);margin-bottom:22px}.glist>*{display:flex!important;width:100%;justify-content:flex-start!important;background:var(--card)!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;color:var(--teal)!important;font-weight:400!important;font-size:17px!important;min-height:48px;padding:0 16px!important}.glist>.warn{color:var(--claret)!important;font-weight:600!important}
+nav#nav{position:fixed;top:0;bottom:0;left:0;right:auto;width:min(330px,86vw);display:block;overflow-y:auto;transform:translateX(-105%);transition:transform .22s;z-index:45;background:var(--bg);border:0;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+nav#nav.open{transform:none;box-shadow:0 0 30px rgba(0,0,0,.35)}
+nav .dh{background:var(--gh);color:#fff;font-size:14px;font-weight:600;text-transform:uppercase;letter-spacing:.03em;padding:18px 16px 6px}
+nav#nav button{flex-direction:row;justify-content:flex-start;gap:16px;width:100%;min-height:52px;padding:0 16px;font-size:17px;font-weight:400;color:var(--ink);background:var(--card);border-bottom:1px solid var(--line)}
+nav#nav button svg{width:26px;height:26px;flex:none}
+nav#nav button.on{color:var(--teal);font-weight:600}
+nav .cur{background:var(--gh);color:#fff;padding:10px 16px;font-size:16px;font-weight:600;border-top:1px solid rgba(255,255,255,.15)}
+#scrim{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:44}
+#tb{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--teal);display:grid;grid-template-columns:repeat(3,1fr);padding-bottom:env(safe-area-inset-bottom)}
+#tb button{background:none;border:0;color:#fff;min-height:58px;display:grid;place-items:center;cursor:pointer}#tb svg{width:30px;height:30px}
+#scanBox:not(.fs){display:none}
+@media(prefers-reduced-motion:reduce){nav#nav{transition:none}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
-<header><h1>Stock de bebidas</h1><span id="syncDot" hidden role="status" aria-label="Sincronización"></span><span class="pill" id="invPill">Sin control abierto</span></header>
+<header><button id="menuBtn" type="button" aria-label="Menú" aria-controls="nav" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><h1 id="hTitle">Stock de bebidas</h1><span id="syncDot" hidden role="status" aria-label="Sincronización"></span><span class="pill" id="invPill">Sin control abierto</span><button id="hdrR" type="button" aria-label="Abrir control"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 7h6l2 2h10v10H3z"/></svg></button></header>
 <main>
 
 <!-- ESCANEAR -->
@@ -133,7 +179,14 @@ pre,.scroll{overflow-x:auto}
     </div>
   </div>
   <div id="inInv" hidden>
+    <div class="redbar"><input id="countSearch" type="search" placeholder="Buscar" aria-label="Buscar en el recuento"></div>
+    <div class="cntwrap">
+      <div class="sh"><span class="grow">Productos <span id="progress" style="font-weight:400;opacity:.85"></span></span><select id="countSort" aria-label="Ordenar"><option value="name">Nombre ⌃</option><option value="code">Código</option><option value="qty">Cantidad</option><option value="recent">Últimos leídos</option></select></div>
+      <table class="stack cnt"><thead><tr><th>Producto</th><th class="r">Contado</th><th class="r">Debería</th><th class="r">Dif.</th></tr></thead><tbody id="countBody"></tbody></table>
+    </div>
+    <div class="card" id="lastCard" hidden></div>
     <div class="card">
+      <h3 style="margin-top:0">Escaneo</h3>
       <div id="scanBox"><div id="reader" hidden><video id="vid" playsinline muted autoplay></video><div class="band"></div><div id="ov" hidden></div><div id="fsInfo" aria-live="polite"></div></div>
         <div id="fsBar">
           <button type="button" id="fsClose"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></svg>Cerrar</button>
@@ -143,36 +196,29 @@ pre,.scroll{overflow-x:auto}
           <button type="button" id="fsType"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h.01M11 10h.01M15 10h.01M7 14h10"/></svg>Teclear</button>
           <button type="button" id="fsLoc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9H3z"/><path d="M9 20v-6h6v6"/></svg>Ubicación</button>
         </div></div><div id="fileReader" hidden></div>
-      <p class="hint" id="camHint" style="text-align:center;margin:8px 0 0">Apunta al código de barras: se lee solo, sin hacer foto.</p>
-      <div class="row" style="margin-top:10px">
-        <button class="b" id="camBtn">Abrir cámara</button>
+      <p class="hint" id="camHint" style="margin:0 0 8px"></p>
+      <div class="row">
+        <button class="b" id="camBtn">Escanear con la cámara</button>
         <button class="b alt" id="torchBtn" hidden>Linterna</button>
-        <button class="b alt sm" id="fsBtn">Pantalla completa</button>
         <button class="b alt sm" id="pickBtn">Elegir de la lista</button>
         <label class="b alt sm" for="photoIn">Usar foto</label>
         <input type="file" id="photoIn" accept="image/*" capture="environment" hidden>
-        <label class="f grow" style="margin:0"><input id="manualCode" inputmode="numeric" placeholder="O escribe / usa lector USB-Bluetooth"></label>
       </div>
+      <label class="f" style="margin:10px 0 0"><input id="manualCode" inputmode="numeric" placeholder="Escribe el código o usa un lector USB/Bluetooth"></label>
       <div class="row" style="margin-top:10px">
         <div class="seg" role="radiogroup" aria-label="Modo de recuento"><button type="button" data-m="one" role="radio">Uno a uno</button><button type="button" data-m="qty" role="radio">Con cantidad</button></div>
         <label class="row hint" id="locRow">Ubicación <select id="locSel" style="width:auto;min-height:40px;padding:6px 10px"></select></label>
         <label class="row hint" id="pauseRow">Pausa con el mismo código <select id="pauseSel" style="width:auto;min-height:40px;padding:6px 10px"><option value="500">0,5 s</option><option value="800">0,8 s</option><option value="1200">1,2 s</option><option value="2000">2 s</option><option value="3000">3 s</option></select></label>
       </div>
     </div>
-    <div class="card" id="lastCard" hidden></div>
-    <div class="card">
-      <div class="row"><h3 class="grow" style="margin:0">Contado en este control</h3><span class="hint" id="progress"></span></div>
-      <div class="row" style="margin:10px 0"><input class="grow" id="countSearch" placeholder="Buscar en el recuento"><select id="countSort" style="width:auto" aria-label="Ordenar"><option value="name">Nombre</option><option value="code">Código</option><option value="qty">Cantidad</option><option value="recent">Últimos leídos</option></select></div>
-      <table class="stack cnt"><thead><tr><th>Producto</th><th class="r">Contado</th><th class="r">Debería</th><th class="r">Dif.</th></tr></thead><tbody id="countBody"></tbody></table>
-      <div class="row" style="margin-top:14px">
-        <button class="b alt sm" id="xlsCount" data-r="responsable">Exportar recuento</button>
-        <button class="b alt sm" id="switchInv">Abrir otro control</button>
-        <button class="b alt sm" id="exportCount" data-r="responsable">Enviar mi recuento</button>
-        <label class="b alt sm" for="mergeIn" data-r="responsable">Juntar recuento de otro móvil</label>
-        <input type="file" id="mergeIn" accept=".json,application/json" hidden>
-        <button class="b warn sm" id="closeInv" data-r="responsable">Terminar control</button>
-      </div>
+    <div class="glist">
+      <button class="b alt sm" id="xlsCount" data-r="responsable">Exportar recuento</button>
+      <button class="b alt sm" id="switchInv">Abrir otro control</button>
+      <button class="b alt sm" id="exportCount" data-r="responsable">Enviar mi recuento a otro móvil</button>
+      <label class="b alt sm" for="mergeIn" data-r="responsable">Juntar recuento de otro móvil</label>
+      <button class="b warn sm" id="closeInv" data-r="responsable">Terminar control</button>
     </div>
+    <input type="file" id="mergeIn" accept=".json,application/json" hidden>
   </div>
 </section>
 
@@ -233,7 +279,7 @@ pre,.scroll{overflow-x:auto}
 
 <!-- MÁS -->
 <section id="s-more">
-  <h2>Productos y ajustes</h2>
+  <h2>Ajustes</h2>
   <div class="card" id="syncCard">
     <div class="row"><h3 class="grow" style="margin:0">Sincronización entre móviles</h3><span class="tag" id="syncTag">Desactivada</span></div>
     <div id="syncBody"></div>
@@ -242,19 +288,20 @@ pre,.scroll{overflow-x:auto}
   </div>
   <div class="card" id="accCard" hidden><h3 style="margin-top:0">Mi cuenta</h3><div id="accBody"></div></div>
   <div class="card" id="usersCard"><h3 style="margin-top:0">Usuarios y permisos</h3><div id="usersBody"></div></div>
-  <div class="card" data-r="responsable">
+  <div class="card" data-r="responsable" id="prodCard">
+    <h3 style="margin-top:0">Productos</h3>
     <div class="row"><input class="grow" id="prodSearch" placeholder="Buscar producto"><button class="b sm" id="newProd">Nuevo producto</button></div>
     <div class="scroll"><table class="stack" style="margin-top:10px"><thead><tr><th>Producto</th><th>Códigos</th><th>Formato</th><th class="r">Coste</th><th class="r">PVP</th><th></th></tr></thead><tbody id="prodBody"></tbody></table></div>
     <div class="row" style="margin-top:12px"><label class="b alt sm" for="prodIn">Importar catálogo Excel</label><input type="file" id="prodIn" accept=".xlsx,.xls,.csv" hidden><button class="b alt sm" id="tplProd">Plantilla catálogo</button></div>
   </div>
-  <div class="card" data-r="responsable">
+  <div class="card" data-r="responsable" id="impCard">
     <h3 style="margin-top:0">Importar</h3>
     <p class="hint">Desde Excel o CSV. En el iPad y el iPhone puedes elegir el archivo en Archivos, iCloud, Drive o Dropbox.</p>
     <div class="cfg"><label class="b alt sm" for="prodIn">Catálogo de productos</label><label class="b alt sm" for="photosIn">Fotos de productos</label><label class="b alt sm" for="ctrlIn">Un control (recuento)</label><label class="b alt sm" for="salesIn">Ventas</label><label class="b alt sm" for="buyIn">Compras</label><label class="b alt sm" for="restoreIn" data-r="admin">Copia de seguridad</label></div>
     <input type="file" id="photosIn" accept="image/*" multiple hidden>
     <p class="hint" style="margin-bottom:0">Fotos: el nombre de cada archivo debe ser el código de barras o la referencia del producto, por ejemplo <b>8410000000016.jpg</b> o <b>1341.png</b>. Puedes elegir muchas a la vez.</p>
   </div>
-  <div class="card" data-r="responsable">
+  <div class="card" data-r="responsable" id="cfgCard">
     <h3 style="margin-top:0">Configuración</h3>
     <p class="hint">Listas que se usan al dar de alta productos y al contar. Se comparten con todos los móviles de la empresa.</p>
     <div class="cfg"><button class="b alt sm" data-cfg="locs">Ubicaciones</button><button class="b alt sm" data-cfg="cats">Categorías</button><button class="b alt sm" data-cfg="units">Unidades</button><button class="b alt sm" data-cfg="fields">Campos propios</button><button class="b alt sm" data-cfg="snips">Textos rápidos</button><button class="b alt sm" data-cfg="opts">Fotos y decimales</button></div>
@@ -283,13 +330,30 @@ pre,.scroll{overflow-x:auto}
 </section>
 </main>
 
-<nav id="nav">
-  <button data-s="scan" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7V4h3M21 7V4h-3M3 17v3h3M21 17v3h-3M7 8v8M10 8v8M13 8v8M17 8v8"/></svg>Escanear</button>
-  <button data-s="stock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8l8-4 8 4v10l-8 4-8-4zM4 8l8 4 8-4M12 12v10"/></svg>Stock</button>
-  <button data-s="cmp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12l5 5L20 6"/></svg>Cuadre</button>
-  <button data-s="mov"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h13l-3-3M20 17H7l3 3"/></svg>Ventas</button>
-  <button data-s="more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>Más</button>
+<div id="scrim" hidden></div>
+<nav id="nav" aria-label="Menú">
+  <div class="dh">Controles de stock</div>
+  <button data-act="new" data-r="responsable"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 6h6l2 2h10v11H3z"/><path d="M12 11v5M9.5 13.5h5"/></svg>Nuevo</button>
+  <button data-act="open"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 6h6l2 2h10v11H3z"/></svg>Abrir…</button>
+  <div class="cur" id="navCur">Sin control abierto</div>
+  <button data-s="scan" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 7V4h3M21 7V4h-3M3 17v3h3M21 17v3h-3M7 8v8M10 8v8M13 8v8M17 8v8"/></svg>Recuento</button>
+  <div class="dh">Gestión de datos</div>
+  <button data-s="cmp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg>Cuadre</button>
+  <button data-s="stock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 8l8-4 8 4v10l-8 4-8-4zM4 8l8 4 8-4M12 12v10"/></svg>Stock</button>
+  <button data-s="mov"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 7h13l-3-3M20 17H7l3 3"/></svg>Ventas y compras</button>
+  <button data-act="export" data-r="responsable"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M7 17a4 4 0 0 1-.5-8A6 6 0 0 1 18 9a4 4 0 0 1 0 8M12 12v8M9 15l3-3 3 3"/></svg>Exportar</button>
+  <button data-act="import" data-r="responsable"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M7 17a4 4 0 0 1-.5-8A6 6 0 0 1 18 9a4 4 0 0 1 0 8M12 12v8M9 17l3 3 3-3"/></svg>Importar</button>
+  <button data-act="backup" data-r="responsable"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M12 8v7M9 12l3 3 3-3"/></svg>Copias de seguridad</button>
+  <button data-act="prods" data-r="responsable"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 9l2-5h12l2 5v10H4z"/><path d="M4 9h16M9 13h6"/></svg>Productos</button>
+  <button data-act="config" data-r="responsable"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M6 4v16M12 4v16M18 4v16"/><circle cx="6" cy="9" r="2"/><circle cx="12" cy="15" r="2"/><circle cx="18" cy="8" r="2"/></svg>Configuración</button>
+  <div class="dh">Más</div>
+  <button data-s="more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg>Ajustes, usuarios y sincronización</button>
 </nav>
+<div id="tb" hidden>
+  <button type="button" id="tbType" aria-label="Escribir código"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/></svg></button>
+  <button type="button" id="tbCam" aria-label="Escanear con la cámara"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
+  <button type="button" id="tbList" aria-label="Elegir de la lista"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 4h16v6H4zM4 14h16v6H4z"/><path d="M9 7h6M9 17h6"/></svg></button>
+</div>
 
 <div id="login" hidden><div class="lbox">
   <h2>Entrar</h2><p class="hint" id="loginEmp" style="margin-top:-6px"></p>
@@ -377,8 +441,17 @@ const activeInv=()=>{let i=db.inventories.find(i=>i.id===db.activeInv&&!i.closed
 const who=inv=>(me&&me.nombre)||(sync&&sync.device)||inv.who||'';
 
 /* ---------- navegación ---------- */
-function show(s){cur=s;if(s==='scan')setTimeout(autoCam,0);document.querySelectorAll('section').forEach(x=>x.classList.toggle('on',x.id==='s-'+s));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.s===s));if(s!=='scan'){stopCam();if(scanFs)fsSet(false)}render[s]&&render[s]();scrollTo(0,0)}
-$('#nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.s)});
+function show(s){cur=s;if(s==='scan')setTimeout(autoCam,0);document.querySelectorAll('section').forEach(x=>x.classList.toggle('on',x.id==='s-'+s));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.s===s));if(s!=='scan'){stopCam();if(scanFs)fsSet(false)}render[s]&&render[s]();chrome();scrollTo(0,0)}
+function menu(on){$('#nav').classList.toggle('open',on);$('#scrim').hidden=!on;$('#menuBtn').setAttribute('aria-expanded',String(on));if(on)$('#nav').querySelector('button:not([hidden])').focus()}
+$('#menuBtn').onclick=()=>menu(true);$('#scrim').onclick=()=>menu(false);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#nav').classList.contains('open'))menu(false)});
+const goMore=id=>{show('more');setTimeout(()=>$(id).scrollIntoView({block:'start'}),30)};
+$('#nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;menu(false);if(b.dataset.s)return show(b.dataset.s);
+  ({new:()=>{show('scan');if(activeInv())newInvDialog();else $('#newInvName').focus()},open:()=>openInvs(),export:()=>{if(activeInv()){show('scan');$('#xlsCount').click()}else $('#xlsAll').click()},import:()=>goMore('#impCard'),backup:()=>$('#backup').click(),prods:()=>goMore('#prodCard'),config:()=>goMore('#cfgCard')})[b.dataset.act]?.()});
+$('#hdrR').onclick=()=>openInvs();
+const TT={stock:'Stock esperado',cmp:'Cuadre',mov:'Ventas y compras',more:'Ajustes'};
+function chrome(){const inv=activeInv();$('#hTitle').textContent=cur==='scan'?(inv?inv.name:'Stock de bebidas'):TT[cur];$('#navCur').textContent=inv?'Abierto: '+inv.name:'Sin control abierto';$('#tb').hidden=!(cur==='scan'&&inv&&!scanFs)}
+$('#tbCam').onclick=()=>fsSet(true);$('#tbList').onclick=()=>pickToCount();$('#tbType').onclick=()=>$('#fsType').onclick();
 
 /* ---------- sonido y vibración ---------- */
 let actx;function beep(ok=true){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=ok?1250:330;g.gain.value=.15;o.connect(g);g.connect(actx.destination);o.start();o.stop(actx.currentTime+(ok?.09:.25))}catch(e){}try{navigator.vibrate&&navigator.vibrate(ok?40:[80,60,80])}catch(e){}}
@@ -403,8 +476,8 @@ async function tick(){if(!camOn)return;const t0=performance.now();
       cv.width=w;cv.height=h;cx.drawImage(vid,(vw-bw)/2,(vh-bh)/2,bw,bh,0,0,w,h);text=zDecode(w,h)}
     if(text)onCode(text)}}catch(e){}
   if(camOn)loopT=setTimeout(tick,Math.max(40,130-(performance.now()-t0)))}
-function camUi(){$('#reader').hidden=!camOn;$('#camBtn').textContent=camOn?'Parar cámara':'Abrir cámara';
-  $('#camHint').textContent=camOn?(prefs.mode==='qty'?'Apunta al código: al leerlo escribes la cantidad y sigues.':'Apunta al código: cada lectura suma 1. Pasa de una botella a la siguiente y sigue sumando.'):(camDenied?'Sin acceso a la cámara. Revisa el permiso de cámara del navegador o usa «Usar foto».':'Pulsa «Abrir cámara» para leer códigos en directo.');
+function camUi(){$('#reader').hidden=!camOn&&!scanFs;
+  $('#camHint').textContent=camOn?(prefs.mode==='qty'?'Apunta al código: al leerlo escribes la cantidad y sigues.':'Apunta al código: cada lectura suma 1. Pasa de una botella a la siguiente y sigue sumando.'):(camDenied?'Sin acceso a la cámara. Revisa el permiso de cámara del navegador o usa «Usar foto».':'Pulsa la cámara de la barra de abajo para leer códigos en directo, sin hacer foto.');
   let torch=false;try{torch=!!(camOn&&stream.getVideoTracks()[0].getCapabilities().torch)}catch(e){}$('#torchBtn').hidden=!torch;$('#torchBtn').textContent=torchOn?'Apagar linterna':'Linterna';fsUi()}
 async function startCam(){if(camOn||camBusy||!activeInv())return;camBusy=true;
   try{await initDecoders();
@@ -415,15 +488,15 @@ async function startCam(){if(camOn||camBusy||!activeInv())return;camBusy=true;
   catch(e){camDenied=true;camOn=false;if(cur==='scan')toast('No hay acceso a la cámara. Revisa el permiso o usa «Usar foto».')}
   camBusy=false;camUi();if(cur!=='scan'||!activeInv())stopCam()}
 async function stopCam(){camOn=false;clearTimeout(loopT);if(stream){for(const t of stream.getTracks())t.stop();stream=null}vid.srcObject=null;camUi()}
-const autoCam=()=>{if(cur==='scan'&&activeInv()&&camWanted&&!camDenied&&!document.hidden)startCam()};
-$('#camBtn').onclick=()=>{if(camOn){camWanted=false;stopCam()}else{camWanted=true;camDenied=false;startCam()}};
+const autoCam=()=>{if(cur==='scan'&&scanFs&&activeInv()&&camWanted&&!camDenied&&!document.hidden)startCam()};
+$('#camBtn').onclick=()=>fsSet(true);
 $('#torchBtn').onclick=async()=>{try{await stream.getVideoTracks()[0].applyConstraints({advanced:[{torch:!torchOn}]});torchOn=!torchOn;camUi()}catch(e){toast('Este móvil no permite usar la linterna desde la app')}};
 /* pantalla completa de escaneo */
 let scanFs=false;
-function fsSet(on){scanFs=on;$('#scanBox').classList.toggle('fs',on);document.body.style.overflow=on?'hidden':'';if(on){camWanted=true;camDenied=false;startCam()}fsUi()}
+function fsSet(on){if(on&&!activeInv())return;scanFs=on;$('#scanBox').classList.toggle('fs',on);document.body.style.overflow=on?'hidden':'';if(on){camWanted=true;camDenied=false;startCam()}else stopCam();camUi();fsUi();chrome()}
 function fsUi(){if(!scanFs)return;const inv=activeInv();$('#fsMode span').textContent=prefs.mode==='qty'?'Con cantidad':'Uno a uno';$('#fsLight').setAttribute('aria-pressed',String(torchOn));const p=lastEan&&byCode(lastEan),L=curLoc();
   $('#fsInfo').innerHTML=`<b>${esc(inv?inv.name:'')}</b>${prefs.mode==='qty'?'Con cantidad: al leer, escribes cuántas hay':'Uno a uno: cada lectura suma 1'}${L?' · '+esc(L):''}${p&&inv?`<br>Último: ${esc(label(p))} · ${num(inv.counts[p.ean]||0)} ${esc(unitOf(p))}`:''}${camDenied?'<br>Sin acceso a la cámara':''}`}
-$('#fsBtn').onclick=()=>fsSet(true);$('#fsClose').onclick=()=>fsSet(false);
+$('#fsClose').onclick=()=>fsSet(false);
 $('#fsLight').onclick=()=>{if(!camOn)return toast('Abre la cámara primero');$('#torchBtn').onclick()};
 $('#fsMode').onclick=()=>{prefs.mode=prefs.mode==='qty'?'one':'qty';lastCode='';savePrefs();modeUi();camUi()};
 $('#fsPick').onclick=()=>pickToCount();
@@ -504,7 +577,7 @@ $('#countBody').onclick=e=>{const tr=e.target.closest('tr[data-e]');if(!tr)retur
 $('#countSearch').oninput=renderCounts;$('#countSort').onchange=e=>{prefs.sort=e.target.value;savePrefs();renderCounts()};
 
 /* ---------- inventarios ---------- */
-function renderScan(){const inv=activeInv();$('#noInv').hidden=!!inv;$('#inInv').hidden=!inv;$('#invPill').textContent=inv?`${inv.name} · ${fdate(cdate(inv))}`:'Sin control abierto';$('#newInvDate').value=$('#newInvDate').value||today();const lc=controls().filter(i=>i.closed).pop();$('#lastCtrlHint').textContent=lc?`Último control terminado: ${lc.name} (${fdate(cdate(lc))}). El nuevo se cuadrará con ese.`:'Aún no hay ningún control terminado: el primero servirá de base para cuadrar los siguientes. Si ya tienes el último recuento en Excel, impórtalo.';locUi();$('#switchInv').hidden=!(can('responsable')||controls().filter(i=>!i.closed).length>1);if(inv){renderLast();renderCounts();autoCam()}else{stopCam();if(scanFs)fsSet(false)}}
+function renderScan(){const inv=activeInv();$('#noInv').hidden=!!inv;$('#inInv').hidden=!inv;$('#invPill').textContent=inv?`${inv.name} · ${fdate(cdate(inv))}`:'Sin control abierto';$('#newInvDate').value=$('#newInvDate').value||today();const lc=controls().filter(i=>i.closed).pop();$('#lastCtrlHint').textContent=lc?`Último control terminado: ${lc.name} (${fdate(cdate(lc))}). El nuevo se cuadrará con ese.`:'Aún no hay ningún control terminado: el primero servirá de base para cuadrar los siguientes. Si ya tienes el último recuento en Excel, impórtalo.';locUi();chrome();$('#switchInv').hidden=!(can('responsable')||controls().filter(i=>!i.closed).length>1);if(inv){renderLast();renderCounts();autoCam()}else{stopCam();if(scanFs)fsSet(false)}}
 function createInv(name,dt,zone,whoN,desc,note){if(!db.products.length)toast('Primero añade productos o carga el ejemplo (pestaña Más)');const inv={id:uid(),name:name||'Control '+fdate(dt),date:dt,zone,who:whoN,start:nowIso(),counts:{},log:[],closed:null};if(desc)inv.desc=desc;if(note)inv.note=note;db.inventories.push(inv);db.activeInv=inv.id;lastEan=null;save();renderScan();toast('Control empezado');camWanted=true;autoCam()}
 $('#startInv').onclick=()=>{createInv($('#newInvName').value.trim(),$('#newInvDate').value||today(),$('#newInvZone').value.trim(),$('#newInvWho').value.trim(),$('#newInvDesc').value.trim(),$('#newInvNote').value.trim());for(const k of['Name','Desc','Note'])$('#newInv'+k).value=''};
 const newInvForm=()=>`<label class="f">Nombre<input name="n" placeholder="Control ${fdate(today())}"></label><label class="f">Descripción<input name="ds" placeholder="Cierre de mes, inventario anual…"></label><div class="row"><label class="f grow">Fecha del control<input type="date" name="d" value="${today()}" required></label><label class="f grow">Ubicación<input name="z" list="locList"></label></div><label class="f">Comentario<textarea name="cm" rows="2"></textarea></label>`;
@@ -515,7 +588,8 @@ function openInvs(){const a=activeInv(),resp=can('responsable');let so=prefs.inv
   $('#oiSort').value=so;$('#oiSort').onchange=e=>{so=prefs.invSort=e.target.value;savePrefs();draw()};draw();
   $('#oiL').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;const i=db.inventories.find(x=>x.id===b.dataset.i);$('#dlg').close();
     if(i.closed){show('cmp');$('#cmpSel').value=i.id;renderCmp();return}db.activeInv=i.id;saveLocal();lastEan=null;if(cur!=='scan')show('scan');renderScan();toast('Control: '+i.name)};
-  const n=$('#newCtrl');if(n)n.onclick=()=>{$('#dlg').close();setTimeout(()=>dialog(`<h3 style="margin-top:0">Nuevo control</h3>${newInvForm()}`,'Empezar control',f=>{if(cur!=='scan')show('scan');createInv(f.n.value.trim(),f.d.value||today(),f.z.value.trim(),'',f.ds.value.trim(),f.cm.value.trim())}),30)}}
+  const n=$('#newCtrl');if(n)n.onclick=()=>{$('#dlg').close();setTimeout(newInvDialog,30)}}
+function newInvDialog(){dialog(`<h3 style="margin-top:0">Nuevo control</h3>${newInvForm()}`,'Empezar control',f=>{if(cur!=='scan')show('scan');createInv(f.n.value.trim(),f.d.value||today(),f.z.value.trim(),'',f.ds.value.trim(),f.cm.value.trim())})}
 $('#switchInv').onclick=openInvs;$('#openInvs').onclick=openInvs;
 async function getLog(inv){let log=inv.log||[];if(root){try{const q=await root.collection('inventarios').doc(inv.id).collection('lecturas').get();log=q.docs.map(d=>d.data()).sort((a,b)=>String(a.ts).localeCompare(String(b.ts)))}catch(e){}}return log}
 const countRows=inv=>{const F=cfg().fields||[],N=inv.notes||{};return Object.keys(inv.counts).map(e=>{const p=byCode(e)||{ean:e,name:''};const o={Codigo:p.ean,Referencia:p.ref||'',Producto:p.name,Formato:p.format||'',Categoria:p.cat||'',Subcategoria:p.sub||'',Cantidad:inv.counts[e],Unidad:unitOf(p),Nota:N[e]||''};F.forEach((f,i)=>{if(f)o[f]=(p.cf||[])[i]||''});return o}).sort((a,b)=>a.Producto.localeCompare(b.Producto))};
@@ -788,7 +862,7 @@ function setDot(){const d=$('#syncDot');d.hidden=!root;if(!root)return;const val
 addEventListener('online',setDot);addEventListener('offline',setDot);
 
 function remoteChanged(){saveLocal();clearTimeout(rtimer);rtimer=setTimeout(()=>{if($('#dlg').open&&cur!=='scan')return;
-  if(cur==='scan'){const ae=document.activeElement;$('#invPill').textContent=activeInv()?`${activeInv().name} · ${fdate(cdate(activeInv()))}`:'Sin control abierto';
+  if(cur==='scan'){const ae=document.activeElement;chrome();$('#invPill').textContent=activeInv()?`${activeInv().name} · ${fdate(cdate(activeInv()))}`:'Sin control abierto';
     if(!!activeInv()!==!$('#inInv').hidden)renderScan();else{renderCounts();if(!(ae&&ae.closest('#lastCard')))renderLast()}}
   else render[cur]&&render[cur]()},120)}
 
@@ -908,7 +982,7 @@ $('#loginLeave').onclick=()=>dialog('<h3 style="margin-top:0">Desconectar este m
 
 function applyRole(){document.querySelectorAll('[data-r]').forEach(el=>el.hidden=!can(el.dataset.r));
   for(const s of['stock','cmp','mov'])document.querySelector(`nav button[data-s=${s}]`).hidden=!can('responsable');
-  $('#nav').style.gridTemplateColumns=`repeat(${can('responsable')?5:2},minmax(0,1fr))`;
+
   $('#noInvWait').hidden=can('responsable');document.querySelectorAll('table.cnt').forEach(t=>t.classList.toggle('blind',!can('responsable')));
   if(!can('responsable')&&['stock','cmp','mov'].includes(cur))show('scan')}
 
