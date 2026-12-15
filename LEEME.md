@@ -53,6 +53,9 @@ Todos los móviles comparten catálogo, stock, ventas, contactos e inventarios a
 - **Fotos de producto:** se hacen con la cámara y se reducen al tamaño elegido.
 - **Exportar recuento:** a Excel (recuento, por ubicación y lecturas) o a CSV con punto y coma.
 - **Más → Configuración:** ubicaciones, categorías con subcategorías, unidades, tres campos propios en la ficha del producto, textos rápidos, tamaño de foto y decimales en las cantidades (para litros o kilos).
+- **Abrir control:** lista de todos los controles, por fecha o por nombre, con el número de productos contados. Los abiertos se siguen contando; los terminados abren su cuadre. Cada control lleva nombre, descripción, fecha, ubicación y comentario.
+- **Enviar por correo:** desde Exportar recuento, manda el CSV adjunto con un resumen. El destinatario es el «Email del responsable» de Más.
+- **Más → Importar:** catálogo, fotos de productos (el nombre de cada archivo es su código o referencia), un control, ventas, compras y copia de seguridad. Los archivos se pueden elegir desde Archivos, iCloud, Drive o Dropbox.
 - **Más → Este móvil:** tipos de código que lee la cámara (EAN, UPC, Code 128, Code 39, Code 93, ITF, GS1 DataBar, QR, Data Matrix) y memoria usada.
 
 ## Usuarios y permisos
