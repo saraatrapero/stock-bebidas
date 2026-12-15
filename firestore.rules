@@ -1,10 +1,57 @@
 rules_version = '2';
+// Reglas de seguridad de Stock de bebidas.
+// Cada empresa vive en /empresas/{codigo}. Solo entran los usuarios dados de alta
+// en /empresas/{codigo}/usuarios/{uid}, y cada rol solo puede hacer lo suyo:
+//   admin        -> todo, incluida la gestión de usuarios
+//   responsable  -> controles, ventas y compras, catálogo, contactos
+//   contador     -> leer el catálogo y los controles, contar en el control abierto
+//                   y dar de alta códigos nuevos. No ve ventas, compras ni lecturas.
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Cada empresa vive bajo un código secreto largo (el que va dentro del QR).
-    // No se puede listar /empresas, así que sin el código no se llega a los datos.
-    match /empresas/{codigo}/{document=**} {
-      allow read, write: if codigo.size() >= 16;
+    match /empresas/{codigo} {
+      function uref() { return /databases/$(database)/documents/empresas/$(codigo)/usuarios/$(request.auth.uid); }
+      function member() { return request.auth != null && exists(uref()); }
+      function rol() { return get(uref()).data.rol; }
+      function admin() { return member() && rol() == 'admin'; }
+      function resp() { return member() && rol() in ['admin', 'responsable']; }
+
+      allow read: if member();
+      // Alta de la empresa: quien la crea queda como propietario.
+      allow create: if request.auth != null && request.resource.data.owner == request.auth.uid;
+      allow update: if admin();
+
+      match /usuarios/{uid} {
+        allow read: if member();
+        // El administrador da de alta usuarios; el primer administrador se da de alta
+        // a sí mismo en el mismo momento en que crea la empresa.
+        allow create: if admin() || (request.auth != null && request.auth.uid == uid
+          && request.resource.data.rol == 'admin'
+          && getAfter(/databases/$(database)/documents/empresas/$(codigo)).data.owner == request.auth.uid);
+        // Nadie puede cambiar su propio rol ni quitarse el acceso.
+        allow update, delete: if admin() && uid != request.auth.uid;
+      }
+      match /productos/{id} {
+        allow read, create: if member();
+        allow update, delete: if resp();
+      }
+      match /movimientos/{id} {
+        allow read, write: if resp();
+      }
+      match /ajustes/{id} {
+        allow read: if member();
+        allow write: if resp();
+      }
+      match /inventarios/{id} {
+        allow read: if member();
+        allow create, delete: if resp();
+        // El contador solo puede cambiar las cantidades contadas de un control abierto.
+        allow update: if resp() || (member() && resource.data.closed == null
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['counts']));
+        match /lecturas/{l} {
+          allow read: if resp();
+          allow create: if member();
+        }
+      }
     }
   }
 }

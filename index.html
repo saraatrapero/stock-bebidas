@@ -17,6 +17,9 @@
 :root{color-scheme:light dark;--bg:light-dark(#ffe3dc,#1c1512);--card:light-dark(#fff6f3,#2a201c);--ink:light-dark(#1a1817,#f6ece8);--mute:light-dark(#6b5f5a,#b6a7a0);--line:light-dark(#efc9bf,#45342e);--teal:light-dark(#0d7680,#3fb3bd);--claret:light-dark(#990f3d,#ff7aa2);--ok:light-dark(#0d7680,#3fb3bd)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+table.blind th:nth-child(n+3),table.blind td:nth-child(n+3){display:none}
+#login{position:fixed;inset:0;z-index:50;background:var(--bg);overflow:auto;padding:24px 16px}#login .lbox{max-width:420px;margin:6vh auto 0;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}#login summary{cursor:pointer;color:var(--teal);font-weight:600;padding:10px 0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Libre Franklin",system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
 h1,h2,h3{font-weight:800;line-height:1.1;margin:0}
 h1{font-size:22px}h2{font-size:clamp(26px,5vw,36px);margin:4px 0 12px}h3{font-size:18px;margin:18px 0 8px}
@@ -103,10 +106,13 @@ pre,.scroll{overflow-x:auto}
   <div id="noInv" class="card">
     <h2>Nuevo control de stock</h2>
     <p class="hint">Cuenta lo que hay en el almacén escaneando cada producto. Al terminar, la app lo cuadra con el control anterior: <b>control anterior + compras − ventas = lo que debería haber</b>. Lo que no coincida queda marcado como descuadre.</p>
+    <p id="noInvWait" hidden><b>No hay ningún control abierto.</b> Cuando un responsable lo empiece, aparecerá aquí para contar.</p>
+    <div data-r="responsable">
     <div class="row"><label class="f grow">Nombre<input id="newInvName" placeholder="Control de diciembre"></label><label class="f grow">Fecha del control<input type="date" id="newInvDate"></label></div>
     <div class="row"><label class="f grow">Zona<input id="newInvZone" placeholder="Almacén principal"></label><label class="f grow">Quién cuenta<input id="newInvWho" placeholder="Nombre o dispositivo"></label></div>
     <div class="row"><button class="b" id="startInv">Empezar control</button><label class="b alt sm" for="ctrlIn">Importar un control desde Excel</label><input type="file" id="ctrlIn" accept=".xlsx,.xls,.csv" hidden><button class="b alt sm" id="tplCtrl">Plantilla</button></div>
     <p class="hint" id="lastCtrlHint" style="margin-bottom:0"></p>
+    </div>
   </div>
   <div id="inInv" hidden>
     <div class="card">
@@ -128,12 +134,12 @@ pre,.scroll{overflow-x:auto}
     <div class="card">
       <div class="row"><h3 class="grow" style="margin:0">Contado en este control</h3><span class="hint" id="progress"></span></div>
       <input id="countSearch" placeholder="Buscar en el recuento" style="margin:10px 0">
-      <table class="stack"><thead><tr><th>Producto</th><th class="r">Contado</th><th class="r">Debería</th><th class="r">Dif.</th></tr></thead><tbody id="countBody"></tbody></table>
+      <table class="stack cnt"><thead><tr><th>Producto</th><th class="r">Contado</th><th class="r">Debería</th><th class="r">Dif.</th></tr></thead><tbody id="countBody"></tbody></table>
       <div class="row" style="margin-top:14px">
-        <button class="b alt sm" id="exportCount">Enviar mi recuento</button>
-        <label class="b alt sm" for="mergeIn">Juntar recuento de otro móvil</label>
+        <button class="b alt sm" id="exportCount" data-r="responsable">Enviar mi recuento</button>
+        <label class="b alt sm" for="mergeIn" data-r="responsable">Juntar recuento de otro móvil</label>
         <input type="file" id="mergeIn" accept=".json,application/json" hidden>
-        <button class="b warn sm" id="closeInv">Terminar control</button>
+        <button class="b warn sm" id="closeInv" data-r="responsable">Terminar control</button>
       </div>
     </div>
   </div>
@@ -203,26 +209,28 @@ pre,.scroll{overflow-x:auto}
     <div id="joinReader"></div>
     <input type="file" id="joinPhoto" accept="image/*" capture="environment" hidden>
   </div>
-  <div class="card">
+  <div class="card" id="accCard" hidden><h3 style="margin-top:0">Mi cuenta</h3><div id="accBody"></div></div>
+  <div class="card" id="usersCard"><h3 style="margin-top:0">Usuarios y permisos</h3><div id="usersBody"></div></div>
+  <div class="card" data-r="responsable">
     <div class="row"><input class="grow" id="prodSearch" placeholder="Buscar producto"><button class="b sm" id="newProd">Nuevo producto</button></div>
     <div class="scroll"><table class="stack" style="margin-top:10px"><thead><tr><th>Producto</th><th>Código</th><th>Formato</th><th class="r">Coste</th><th class="r">PVP</th><th></th></tr></thead><tbody id="prodBody"></tbody></table></div>
     <div class="row" style="margin-top:12px"><label class="b alt sm" for="prodIn">Importar catálogo Excel</label><input type="file" id="prodIn" accept=".xlsx,.xls,.csv" hidden><button class="b alt sm" id="tplProd">Plantilla catálogo</button></div>
   </div>
-  <div class="card">
+  <div class="card" data-r="responsable">
     <h3 style="margin-top:0">Contactos para enviar informes</h3>
     <div class="row"><label class="f grow">Email del responsable<input id="cEmail" type="email" placeholder="almacen@empresa.es"></label><label class="f grow">WhatsApp responsable (con prefijo)<input id="cPhone" inputmode="tel" placeholder="34600000000"></label></div>
     <div class="row"><label class="f grow">Email proveedor<input id="sEmail" type="email"></label><label class="f grow">WhatsApp proveedor<input id="sPhone" inputmode="tel"></label></div>
     <label class="f">Nombre de la empresa<input id="cName" placeholder="Distribuciones…"></label>
   </div>
-  <div class="card">
+  <div class="card" data-r="responsable">
     <h3 style="margin-top:0">Datos</h3>
     <p class="hint" id="dataHint">Los datos se guardan en este dispositivo. Haz copia de seguridad o pásala a otro móvil con los botones de abajo.</p>
     <div class="row">
       <button class="b" id="xlsAll">Excel completo</button>
       <button class="b alt" id="backup">Copia de seguridad</button>
-      <label class="b alt" for="restoreIn">Restaurar copia</label><input type="file" id="restoreIn" accept=".json" hidden>
-      <button class="b alt" id="sample">Cargar ejemplo</button>
-      <button class="b warn" id="wipe">Borrar todo</button>
+      <label class="b alt" for="restoreIn" data-r="admin">Restaurar copia</label><input type="file" id="restoreIn" accept=".json" hidden>
+      <button class="b alt" id="sample" data-r="admin">Cargar ejemplo</button>
+      <button class="b warn" id="wipe" data-r="admin">Borrar todo</button>
     </div>
   </div>
 </section>
@@ -236,6 +244,15 @@ pre,.scroll{overflow-x:auto}
   <button data-s="more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>Más</button>
 </nav>
 
+<div id="login" hidden><div class="lbox">
+  <h2>Entrar</h2><p class="hint" id="loginEmp" style="margin-top:-6px"></p>
+  <form id="loginForm"><label class="f">Usuario o email<input name="u" required autocomplete="username" autocapitalize="none"></label><label class="f">Contraseña<input name="p" type="password" required autocomplete="current-password"></label><button class="b" style="width:100%">Entrar</button></form>
+  <p id="loginMsg" class="neg" style="min-height:1.5em;margin:10px 0" aria-live="polite"></p>
+  <button type="button" class="b alt sm" id="loginForgot">He olvidado la contraseña</button>
+  <details style="margin-top:12px"><summary>Primera vez en esta empresa: crear la cuenta de administrador</summary>
+    <form id="adminForm"><p class="hint">Solo funciona si la empresa aún no tiene administrador.</p><label class="f">Tu nombre<input name="n" required></label><label class="f">Usuario o email<input name="u" required autocapitalize="none" autocomplete="username"></label><label class="f">Contraseña (mínimo 6)<input name="p" type="password" minlength="6" required autocomplete="new-password"></label><button class="b" style="width:100%">Crear administrador</button></form></details>
+  <button type="button" class="b alt sm" id="loginLeave" style="margin-top:14px">Desconectar este móvil de la empresa</button>
+</div></div>
 <div id="pad" hidden role="dialog" aria-modal="true" aria-labelledby="padName"><div class="sheet">
   <div class="ph"><img id="padImg" alt="" hidden><div><b id="padName"></b><span id="padInfo" class="hint"></span></div></div>
   <div id="padVal" aria-live="polite">0</div>
@@ -251,6 +268,7 @@ pre,.scroll{overflow-x:auto}
 <script src="lib/xlsx.core.min.js"></script>
 <script src="lib/qrcode.js"></script>
 <script src="lib/firebase-app-compat.js"></script>
+<script src="lib/firebase-auth-compat.js"></script>
 <script src="lib/firebase-firestore-compat.js"></script>
 <script>
 {
@@ -299,7 +317,7 @@ function stockMap(){const last=controls().filter(i=>i.closed).pop(),from=last?ad
 
 let lastEan=null,cur='scan';
 const activeInv=()=>{let i=db.inventories.find(i=>i.id===db.activeInv&&!i.closed);if(!i&&root)i=db.inventories.filter(i=>!i.closed).sort((a,b)=>b.start.localeCompare(a.start))[0];return i};
-const who=inv=>(sync&&sync.device)||inv.who||'';
+const who=inv=>(me&&me.nombre)||(sync&&sync.device)||inv.who||'';
 
 /* ---------- navegación ---------- */
 function show(s){cur=s;if(s==='scan')setTimeout(autoCam,0);document.querySelectorAll('section').forEach(x=>x.classList.toggle('on',x.id==='s-'+s));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.s===s));if(s!=='scan')stopCam();render[s]&&render[s]();scrollTo(0,0)}
@@ -375,14 +393,14 @@ function onCode(code,manual){if(!manual&&($('#dlg').open||!$('#pad').hidden))ret
 function addCount(ean,d){const inv=activeInv();inv.counts[ean]=Math.max(0,(inv.counts[ean]||0)+d);lastEan=ean;inv.log=inv.log||[];inv.log.push({ean,d,ts:nowIso(),who:who(inv)});save();renderLast(true);renderCounts()}
 function setCount(ean,v){const inv=activeInv();inv.counts[ean]=Math.max(0,Number(v)||0);inv.log.push({ean,set:inv.counts[ean],ts:nowIso(),who:who(inv)});save();renderLast();renderCounts()}
 
-function renderLast(flash){const inv=activeInv(),c=$('#lastCard');if(!inv||!lastEan){c.hidden=true;return}const p=byCode(lastEan);c.hidden=false;const n=inv.counts[lastEan]||0,em=expectedMap(inv),th=em?em[lastEan]:undefined;
-  c.innerHTML=`<div class="prod"><div>${p?.img?`<img src="${esc(p.img)}" alt="" style="float:left;width:56px;height:56px;object-fit:contain;background:#fff;border-radius:8px;margin-right:10px">`:''}<div class="n">${esc(label(p))}</div><div class="m">${esc(p?.ean)} · ${esc(p?.cat||'')} · ${th==null?(em?'no estaba en el control anterior':'primer control: será la base'):'debería haber '+num(th)}${p?.pack>1?' · caja de '+p.pack:''}</div></div><div class="big ${flash?'flash':''}">${num(n)}</div></div>
+function renderLast(flash){const inv=activeInv(),c=$('#lastCard');if(!inv||!lastEan){c.hidden=true;return}const p=byCode(lastEan);c.hidden=false;const n=inv.counts[lastEan]||0,em=can('responsable')?expectedMap(inv):null,th=em?em[lastEan]:undefined;
+  c.innerHTML=`<div class="prod"><div>${p?.img?`<img src="${esc(p.img)}" alt="" style="float:left;width:56px;height:56px;object-fit:contain;background:#fff;border-radius:8px;margin-right:10px">`:''}<div class="n">${esc(label(p))}</div><div class="m">${esc(p?.ean)} · ${esc(p?.cat||'')} ${can('responsable')?' · '+(th==null?(em?'no estaba en el control anterior':'primer control: será la base'):'debería haber '+num(th)):''}${p?.pack>1?' · caja de '+p.pack:''}</div></div><div class="big ${flash?'flash':''}">${num(n)}</div></div>
   <div class="qty"><button type="button" class="neg" data-d="-1">−1</button><button type="button" data-d="1">+1</button><button type="button" data-d="6">+6</button><button type="button" data-d="12">+12</button>${p?.pack>1&&![6,12].includes(p.pack)?`<button type="button" data-d="${p.pack}">+${p.pack} caja</button>`:'<button type="button" data-d="24">+24</button>'}</div>
   <div class="row" style="margin-top:10px"><input class="grow" id="exactQty" type="number" inputmode="numeric" placeholder="Total exacto contado"><button class="b sm" type="button" id="setExact">Fijar</button></div>`;
   c.querySelector('.qty').onclick=e=>{const b=e.target.closest('button');if(b)addCount(lastEan,Number(b.dataset.d))};
   c.querySelector('#setExact').onclick=()=>{const v=c.querySelector('#exactQty').value;if(v!=='')setCount(lastEan,v)}}
 
-function renderCounts(){const inv=activeInv();if(!inv)return;const q=$('#countSearch').value.toLowerCase();const em=expectedMap(inv);const rows=Object.keys(inv.counts).map(e=>({p:byCode(e),e,c:inv.counts[e],t:em?em[e]:undefined})).filter(r=>!q||(label(r.p)+r.e).toLowerCase().includes(q)).sort((a,b)=>label(a.p).localeCompare(label(b.p)));
+function renderCounts(){const inv=activeInv();if(!inv)return;const q=$('#countSearch').value.toLowerCase();const em=can('responsable')?expectedMap(inv):null;const rows=Object.keys(inv.counts).map(e=>({p:byCode(e),e,c:inv.counts[e],t:em?em[e]:undefined})).filter(r=>!q||(label(r.p)+r.e).toLowerCase().includes(q)).sort((a,b)=>label(a.p).localeCompare(label(b.p)));
   $('#countBody').innerHTML=rows.map(r=>{const d=r.t==null?null:r.c-r.t;return`<tr data-e="${esc(r.e)}" style="cursor:pointer"><td>${esc(label(r.p))}</td><td class="r"><b>${num(r.c)}</b></td><td class="r">${r.t==null?'—':num(r.t)}</td><td class="r ${d<0?'neg':d>0?'pos':''}">${d==null?'':(d>0?'+':'')+num(d)}</td></tr>`}).join('')||'<tr><td colspan="4" class="hint">Aún no hay nada contado. Abre la cámara y apunta a un código de barras.</td></tr>';
   $('#progress').textContent=`${Object.keys(inv.counts).length} de ${db.products.length} productos`}
 $('#countBody').onclick=e=>{const tr=e.target.closest('tr[data-e]');if(!tr)return;lastEan=tr.dataset.e;renderLast();$('#lastCard').scrollIntoView({behavior:'smooth',block:'center'})};
@@ -482,7 +500,7 @@ $('#xlsMov').onclick=()=>{const wb=XLSX.utils.book_new();XLSX.utils.book_append_
 const movSheet=()=>db.movements.map(v=>({Fecha:v.date,Tipo:TN[v.type]||v.type,Codigo:v.ean,Producto:byCode(v.ean)?.name||'',Cantidad:sign[v.type]*v.qty,Nota:v.note||''}));
 
 /* ---------- productos ---------- */
-function renderMore(){renderSync();const q=$('#prodSearch').value.toLowerCase();$('#prodBody').innerHTML=[...db.products].sort((a,b)=>a.name.localeCompare(b.name)).filter(p=>!q||(p.name+p.ean+p.cat+p.format).toLowerCase().includes(q)).map(p=>`<tr><td>${esc(p.name)}<br><span class="hint">${esc(p.cat)}</span></td><td>${esc(p.ean)}</td><td>${esc(p.format)}${p.pack>1?' · caja '+p.pack:''}</td><td class="r">${eur(p.cost||0)}</td><td class="r">${eur(p.price||0)}</td><td><button class="b alt sm" data-ed="${esc(p.ean)}">Editar</button></td></tr>`).join('')||'<tr><td colspan="6" class="hint">Sin productos. Crea uno, importa tu catálogo o carga el ejemplo.</td></tr>';
+function renderMore(){renderSync();renderUsers();const q=$('#prodSearch').value.toLowerCase();$('#prodBody').innerHTML=[...db.products].sort((a,b)=>a.name.localeCompare(b.name)).filter(p=>!q||(p.name+p.ean+p.cat+p.format).toLowerCase().includes(q)).map(p=>`<tr><td>${esc(p.name)}<br><span class="hint">${esc(p.cat)}</span></td><td>${esc(p.ean)}</td><td>${esc(p.format)}${p.pack>1?' · caja '+p.pack:''}</td><td class="r">${eur(p.cost||0)}</td><td class="r">${eur(p.price||0)}</td><td><button class="b alt sm" data-ed="${esc(p.ean)}">Editar</button></td></tr>`).join('')||'<tr><td colspan="6" class="hint">Sin productos. Crea uno, importa tu catálogo o carga el ejemplo.</td></tr>';
   for(const k of['cEmail','cPhone','sEmail','sPhone','cName'])$('#'+k).value=db.contacts[k]||''}
 $('#prodSearch').oninput=renderMore;
 $('#prodBody').onclick=e=>{const b=e.target.closest('[data-ed]');if(b)editProduct(byCode(b.dataset.ed))};
@@ -516,8 +534,8 @@ function editProduct(p,after){const isNew=!byCode(p.ean||'');const v=k=>esc(p[k]
   <div class="row"><label class="f grow">Formato<input name="format" value="${v('format')}" placeholder="Botella 1,5 L"></label><label class="f grow">Categoría<input name="cat" value="${v('cat')}" list="catList" placeholder="Agua"></label></div>
   <datalist id="catList">${[...new Set(db.products.map(x=>x.cat).filter(Boolean))].map(c=>`<option value="${esc(c)}">`).join('')}</datalist>
   <div class="row"><label class="f grow">Uds por caja<input name="pack" type="number" inputmode="numeric" value="${v('pack')||1}"></label><label class="f grow">Stock mínimo<input name="min" type="number" inputmode="numeric" value="${v('min')||0}"></label></div>
-  <div class="row"><label class="f grow">Coste (€)<input name="cost" type="number" step="0.01" inputmode="decimal" value="${v('cost')}"></label><label class="f grow">PVP (€)<input name="price" type="number" step="0.01" inputmode="decimal" value="${v('price')}"></label></div>
-  ${isNew?'':'<button type="button" class="b warn sm" id="delProd">Eliminar producto</button>'}`,'Guardar',f=>{
+  <div class="row"${can('responsable')?'':' hidden'}><label class="f grow">Coste (€)<input name="cost" type="number" step="0.01" inputmode="decimal" value="${v('cost')}"></label><label class="f grow">PVP (€)<input name="price" type="number" step="0.01" inputmode="decimal" value="${v('price')}"></label></div>
+  ${isNew||!can('responsable')?'':'<button type="button" class="b warn sm" id="delProd">Eliminar producto</button>'}`,'Guardar',f=>{
     const np={ean:f.ean.value.trim(),name:f.name.value.trim(),img:f.img.value||'',format:f.format.value.trim(),cat:f.cat.value.trim(),pack:Number(f.pack.value)||1,min:Number(f.min.value)||0,cost:Number(f.cost.value)||0,price:Number(f.price.value)||0};
     if(!np.ean||!np.name){toast('Faltan código o nombre');return false}
     const i=db.products.findIndex(x=>x.ean===(p.ean||np.ean));if(i>=0){if(p.ean&&p.ean!==np.ean)for(const m of db.movements)if(m.ean===p.ean)m.ean=np.ean;db.products[i]=np}else db.products.push(np);save();renderMore();toast('Producto guardado');after&&after(np)});
@@ -608,27 +626,24 @@ function remoteChanged(){saveLocal();clearTimeout(rtimer);rtimer=setTimeout(()=>
 
 function listen(col,apply){meta[col]={cache:true};unsubs.push(root.collection(col).onSnapshot({includeMetadataChanges:true},snap=>{
   meta[col]={cache:snap.metadata.fromCache,pend:snap.metadata.hasPendingWrites};if(snap.docChanges().length){apply(snap);remoteChanged()}setDot()},
-  err=>{meta[col]={err:true};setDot();toast('Sincronización: '+(err.code==='permission-denied'?'sin permiso (revisa las reglas de Firestore)':err.message))}))}
+  err=>{meta[col]={err:true};setDot();if(err.code==='permission-denied'&&!me)return;toast('Sincronización: '+(err.code==='permission-denied'?'sin permiso (revisa las reglas de Firestore)':err.message))}))}
 
-function startSync(mode){
-  try{if(!firebase.apps.length)firebase.initializeApp(sync.cfg);fs=firebase.firestore();
-    if(/[?&]emu=1/.test(location.search))fs.useEmulator(location.hostname,8080);
-    fs.enablePersistence({synchronizeTabs:true}).catch(()=>{})}catch(e){toast('No se pudo conectar: '+e.message);return false}
-  root=fs.collection('empresas').doc(sync.code);
+function startSync(mode){if(!fbInit())return false;root=eRef();
   if(mode==='join'){db={products:[],movements:[],inventories:[],contacts:{},activeInv:null};emptyBase();saveLocal();renderAll()}
   else if(mode==='create'){emptyBase();pushSync()}
   else baseFromLocal();
+  const sales=can('responsable');if(!sales){db.movements=[];base.movements={}}
   listen('productos',snap=>{db.products=snap.docs.map(d=>d.data());base.products={};for(const p of db.products)base.products[docId(p.ean)]=JSON.stringify(p)});
-  listen('movimientos',snap=>{db.movements=snap.docs.map(d=>d.data());base.movements={};for(const m of db.movements)base.movements[m.id]=JSON.stringify(m)});
+  if(sales)listen('movimientos',snap=>{db.movements=snap.docs.map(d=>d.data());base.movements={};for(const m of db.movements)base.movements[m.id]=JSON.stringify(m)});
   listen('inventarios',snap=>{const old={};for(const i of db.inventories)old[i.id]=i;base.inventories={};
-    db.inventories=snap.docs.map(d=>{const v=d.data();v.counts=v.counts||{};v.snapshot=v.snapshot||{};v.log=old[v.id]?.log||[];base.inventories[v.id]=JSON.stringify(invDoc(v));if(base.logLen[v.id]==null)base.logLen[v.id]=v.log.length;return v})});
+    db.inventories=snap.docs.map(d=>{const v=d.data();v.counts=v.counts||{};v.log=old[v.id]?.log||[];base.inventories[v.id]=JSON.stringify(invDoc(v));if(base.logLen[v.id]==null)base.logLen[v.id]=v.log.length;return v})});
   meta.ajustes={cache:true};unsubs.push(root.collection('ajustes').doc('contactos').onSnapshot({includeMetadataChanges:true},d=>{meta.ajustes={cache:d.metadata.fromCache,pend:d.metadata.hasPendingWrites};
     if(d.exists){const c=d.data();const j=JSON.stringify(c);if(j!==base.contacts){db.contacts=c;base.contacts=j;remoteChanged()}}setDot()},()=>{meta.ajustes={err:true};setDot()}));
-  setDot();return true}
+  watchUsers();setDot();return true}
 
-function stopSync(){for(const u of unsubs)try{u()}catch(e){}unsubs=[];meta={};root=null;try{firebase.apps.forEach(a=>a.delete())}catch(e){}fs=null;setDot()}
+function stopSync(){for(const u of unsubs)try{u()}catch(e){}unsubs=[];meta={};root=null;if(unsubMe)unsubMe();unsubMe=null;if(unsubUsers)unsubUsers();unsubUsers=null;try{auth&&auth.signOut()}catch(e){}try{firebase.apps.forEach(a=>a.delete())}catch(e){}fs=null;auth=null;authBooted=false;me=null;role=null;setDot()}
 
-function pushSync(){if(!root||!base)return;const ops=[];
+function pushSync(){if(!root||!base||!me)return;const ops=[];
   for(const [k,col,idf] of [['products','productos',p=>docId(p.ean)],['movements','movimientos',m=>m.id]]){const seen=new Set();
     for(const x of db[k]){const id=idf(x);seen.add(id);const j=JSON.stringify(x);if(base[k][id]!==j){base[k][id]=j;const ref=root.collection(col).doc(id),v=clean(x);ops.push(b=>b.set(ref,v))}}
     for(const id in base[k])if(!seen.has(id)){delete base[k][id];const ref=root.collection(col).doc(id);ops.push(b=>b.delete(ref))}}
@@ -654,35 +669,103 @@ function qrSvg(text){const q=qrcode(0,'L');q.addData(text);q.make();return q.cre
 
 let joinScanner=null;
 async function stopJoinScan(){if(joinScanner){try{await joinScanner.stop()}catch(e){}try{joinScanner.clear()}catch(e){}joinScanner=null}}
-function doJoin(o){stopJoinScan();const go=()=>{sync={cfg:o.f,code:o.c,device:($('#devName')?.value||'').trim()};try{localStorage.setItem(SKEY,JSON.stringify(sync))}catch(e){}
-  if(startSync('join')){toast('Móvil unido: descargando datos de la empresa');renderMore()}};
+function doJoin(o){stopJoinScan();const go=()=>{sync={cfg:o.f,code:o.c,device:($('#devName')?.value||'').trim()};persistSync();pendingMode='join';role='contador';
+  db={products:[],movements:[],inventories:[],contacts:{},activeInv:null};saveLocal();applyRole();renderAll();if(fbInit()){bootAuth();toast('Móvil unido. Entra con tu usuario.')}};
   if(db.products.length||db.movements.length)dialog('<h3 style="margin-top:0">Unirse a la empresa</h3><p>Los datos que hay ahora en este móvil se sustituirán por los compartidos de la empresa. Si los necesitas, haz antes una copia de seguridad.</p>','Unirme',go);else go()}
 
 function renderSync(){const b=$('#syncBody');$('#dataHint').textContent=root?'Los datos se comparten en tiempo real con todos los móviles unidos y también se guardan en este, para trabajar sin cobertura.':'Los datos se guardan en este dispositivo. Haz copia de seguridad o pásala a otro móvil con los botones de abajo.';
   if(root){b.innerHTML=`<p class="hint">Todos los móviles unidos ven el mismo catálogo, ventas, compras y controles al momento, y pueden contar a la vez el mismo control. Sin cobertura se sigue trabajando y se envía al volver la conexión.</p>
-    <p><b>Para unir otro móvil:</b> instala la app en él, ve a Más → «Unirme con QR» y escanea este código.</p><div class="qrbox">${qrSvg(joinString())}</div>
+    ${can('admin')?`<p><b>Para unir otro móvil:</b> instala la app en él, ve a Más → «Unirme con QR», escanea este código y entra con el usuario que le crees abajo.</p><div class="qrbox">${qrSvg(joinString())}</div>`:''}
     <label class="f">Nombre de este móvil (aparece en las lecturas)<input id="devName" value="${esc(sync.device||'')}" placeholder="Móvil de Ana"></label>
-    <div class="row"><button class="b alt sm" id="shareJoin">Enviar código de unión</button><button class="b warn sm" id="unsync">Desconectar este móvil</button></div>
-    <p class="hint">Trata este QR y el código como una llave: quien los tenga puede ver y cambiar los datos.</p>`;
+    <div class="row">${can('admin')?'<button class="b alt sm" id="shareJoin">Enviar código de unión</button>':''}<button class="b warn sm" id="unsync">Desconectar este móvil</button></div>
+    ${can('admin')?'<p class="hint">El QR solo une el móvil a la empresa; para ver los datos hace falta además usuario y contraseña.</p>':''}`;
     $('#devName').onchange=e=>{sync.device=e.target.value.trim();try{localStorage.setItem(SKEY,JSON.stringify(sync))}catch(e){}};
-    $('#shareJoin').onclick=()=>sendText(joinString(),'Código para unir un móvil a Stock de bebidas',db.contacts.cEmail,'');
-    $('#unsync').onclick=()=>dialog('<h3 style="margin-top:0">Desconectar este móvil</h3><p>Dejará de recibir y enviar cambios. Los datos actuales se quedan en este móvil. Los demás siguen sincronizados.</p>','Desconectar',()=>{stopSync();sync=null;try{localStorage.removeItem(SKEY)}catch(e){}renderMore();toast('Móvil desconectado')});
+    if($('#shareJoin'))$('#shareJoin').onclick=()=>sendText(joinString(),'Código para unir un móvil a Stock de bebidas',db.contacts.cEmail,'');
+    $('#unsync').onclick=()=>dialog('<h3 style="margin-top:0">Desconectar este móvil</h3><p>Dejará de recibir y enviar cambios y se cerrará la sesión. Los demás siguen sincronizados.</p>','Desconectar',()=>{stopSync();sync=null;try{localStorage.removeItem(SKEY)}catch(e){}applyRole();renderAll();toast('Móvil desconectado')});
   }else{b.innerHTML=`<p class="hint">Conecta todos los móviles de la empresa para compartir datos en tiempo real. Se configura una sola vez en un móvil y los demás se unen escaneando un QR.</p>
     <label class="f">Nombre de este móvil<input id="devName" placeholder="Móvil de Ana"></label>
     <div class="row"><button class="b" id="joinQr">Unirme con QR</button><label class="b alt" for="joinPhoto">Foto del QR</label><button class="b alt" id="joinCode">Pegar código</button><button class="b alt" id="setupFb">Configurar por primera vez</button></div>`;
     $('#joinQr').onclick=async()=>{await stopJoinScan();joinScanner=new Html5Qrcode('joinReader',{formatsToSupport:[Html5QrcodeSupportedFormats.QR_CODE],verbose:false});
       try{await joinScanner.start({facingMode:'environment'},{fps:10,qrbox:220},t=>{const o=parseJoin(t);if(o)doJoin(o);else toast('Ese QR no es de esta app')},()=>{})}catch(e){toast('Sin acceso a la cámara: usa «Foto del QR» o «Pegar código»');stopJoinScan()}};
     $('#joinCode').onclick=()=>dialog('<h3 style="margin-top:0">Pegar código de unión</h3><textarea name="t" rows="5" placeholder="STK1:…"></textarea>','Unirme',f=>{const o=parseJoin(f.t.value);if(!o){toast('Código no válido');return false}setTimeout(()=>doJoin(o),50)});
-    $('#setupFb').onclick=()=>dialog(`<h3 style="margin-top:0">Configurar sincronización</h3><p class="hint">Solo en el primer móvil. En la consola de Firebase, abre tu proyecto → Configuración del proyecto → Tus apps → app web, copia el bloque <b>firebaseConfig</b> y pégalo aquí. Los datos de este móvil se subirán como punto de partida.</p><textarea name="t" rows="8" placeholder="const firebaseConfig = { apiKey: &quot;…&quot;, projectId: &quot;…&quot;, … }"></textarea>`,'Conectar',f=>{
+    $('#setupFb').onclick=()=>dialog(`<h3 style="margin-top:0">Configurar sincronización</h3><p class="hint">Solo en el primer móvil. En la consola de Firebase, abre tu proyecto → Configuración del proyecto → Tus apps → app web, copia el bloque <b>firebaseConfig</b> y pégalo aquí. Los datos de este móvil se subirán como punto de partida.</p><textarea name="t" rows="6" placeholder="const firebaseConfig = { apiKey: &quot;…&quot;, projectId: &quot;…&quot;, … }"></textarea>
+      <h3>Tu cuenta de administrador</h3><label class="f">Tu nombre<input name="n" required></label><label class="f">Usuario o email<input name="u" required autocapitalize="none" autocomplete="username"></label><label class="f">Contraseña (mínimo 6)<input name="p" type="password" minlength="6" required autocomplete="new-password"></label>`,'Conectar',f=>{
       const cfg=parseCfg(f.t.value);if(!cfg){toast('No encuentro apiKey y projectId en lo pegado');return false}
-      sync={cfg,code:randCode(),device:($('#devName')?.value||'').trim()};try{localStorage.setItem(SKEY,JSON.stringify(sync))}catch(e){}
-      if(startSync('create')){renderMore();toast('Sincronización activada. Une los demás móviles con el QR.')}})}}
+      const n=f.n.value.trim(),u=f.u.value.trim(),p=f.p.value;sync={cfg,code:randCode(),device:($('#devName')?.value||'').trim()};persistSync();pendingMode='create';
+      if(!fbInit())return;creating=true;bootAuth();toast('Conectando…');
+      createAdmin(n,u,p).then(()=>toast('Sincronización activada. Crea los usuarios y une los demás móviles con el QR.'),e=>{toast(authMsg(e));stopSync();sync=null;try{localStorage.removeItem(SKEY)}catch(x){}applyRole();renderAll()})})}}
 $('#joinPhoto').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const h=new Html5Qrcode('joinReader',{formatsToSupport:[Html5QrcodeSupportedFormats.QR_CODE],verbose:false});const t=await h.scanFile(f,false);const o=parseJoin(t);o?doJoin(o):toast('Ese QR no es de esta app')}catch(err){toast('No se ha leído el QR en la foto')}};
+/* ---------- usuarios, contraseñas y roles (Firebase Authentication) ---------- */
+let auth=null,me=null,role=null,unsubMe=null,unsubUsers=null,users=[],pendingMode=null,creating=false,authBooted=false;
+const LV={contador:0,responsable:1,admin:2},RN={admin:'Administrador',responsable:'Responsable',contador:'Contador'};
+const can=r=>!role||LV[role]>=LV[r];
+const emu=/[?&]emu=1/.test(location.search);
+const persistSync=()=>{try{localStorage.setItem(SKEY,JSON.stringify(sync))}catch(e){}};
+const toEmail=l=>{l=String(l||'').trim().toLowerCase();return l.includes('@')?l:l.replace(/[^a-z0-9._-]/g,'')+'@e-'+sync.code.slice(0,10)+'.stock'};
+const eRef=()=>fs.collection('empresas').doc(sync.code);
+const authMsg=e=>({'auth/wrong-password':'Usuario o contraseña incorrectos','auth/user-not-found':'Usuario o contraseña incorrectos','auth/invalid-credential':'Usuario o contraseña incorrectos','auth/invalid-login-credentials':'Usuario o contraseña incorrectos','auth/weak-password':'La contraseña debe tener al menos 6 caracteres','auth/invalid-email':'Usuario no válido: usa letras, números, punto o guion, o un email','auth/network-request-failed':'Sin conexión. Para entrar la primera vez hace falta internet','auth/too-many-requests':'Demasiados intentos. Espera unos minutos','auth/email-already-in-use':'Ese usuario ya existe','permission-denied':'Sin permiso para esta empresa','auth/operation-not-allowed':'Activa «Correo electrónico/contraseña» en Firebase → Authentication → Método de acceso'}[e&&e.code]||(e&&e.message)||'Error');
+function fbInit(){if(fs)return true;try{if(!firebase.apps.some(a=>a.name==='[DEFAULT]'))firebase.initializeApp(sync.cfg);auth=firebase.auth();fs=firebase.firestore();
+  if(emu){fs.useEmulator(location.hostname,8080);auth.useEmulator('http://'+location.hostname+':9099',{disableWarnings:true})}fs.enablePersistence({synchronizeTabs:true}).catch(()=>{});return true}
+  catch(e){toast('No se pudo conectar: '+e.message);return false}}
+function bootAuth(){if(authBooted)return;authBooted=true;auth.onAuthStateChanged(u=>{if(creating)return;if(u)enterAs(u);else showLogin()})}
+async function enterAs(u){let d=null;try{d=await eRef().collection('usuarios').doc(u.uid).get()}catch(e){}
+  let data=d&&d.exists?d.data():null;if(!d&&sync.me&&sync.me.uid===u.uid)data=sync.me;
+  if(!data){toast('Este usuario no tiene acceso a esta empresa');await auth.signOut();return}
+  me=Object.assign({uid:u.uid},data,{uid:u.uid});role=me.rol;sync.me=me;persistSync();hideLogin();
+  if(unsubMe)unsubMe();unsubMe=eRef().collection('usuarios').doc(u.uid).onSnapshot(s=>{if(!s.exists){if(!s.metadata.fromCache){toast('Se ha retirado tu acceso a esta empresa');logout()}return}
+    const r=s.data().rol;if(r!==role){role=r;me.rol=r;sync.me=me;persistSync();restartSync();toast('Tu rol ahora es '+RN[r])}},err=>{if(err&&err.code==='permission-denied'&&me){toast('Se ha retirado tu acceso a esta empresa');logout()}});
+  const mode=pendingMode||'resume';pendingMode=null;if(!root)startSync(mode);applyRole();renderAll()}
+function restartSync(){for(const u of unsubs)try{u()}catch(e){}unsubs=[];meta={};root=null;startSync('resume');applyRole();renderAll()}
+async function logout(){for(const u of unsubs)try{u()}catch(e){}unsubs=[];meta={};root=null;if(unsubMe)unsubMe();unsubMe=null;if(unsubUsers)unsubUsers();unsubUsers=null;
+  me=null;role='contador';if(sync){sync.me=null;persistSync()}db={products:[],movements:[],inventories:[],contacts:{},activeInv:null};base=null;saveLocal();stopCam();
+  try{await auth.signOut()}catch(e){showLogin()}setDot();renderAll()}
+function showLogin(){stopCam();const L=$('#login');L.hidden=false;$('#loginMsg').textContent='';$('#loginEmp').textContent=(db.contacts&&db.contacts.name)||'Empresa conectada'}
+function hideLogin(){$('#login').hidden=true}
+$('#loginForm').onsubmit=async e=>{e.preventDefault();const f=e.target;$('#loginMsg').textContent='Entrando…';
+  try{await auth.signInWithEmailAndPassword(toEmail(f.u.value),f.p.value);f.p.value=''}catch(err){$('#loginMsg').textContent=authMsg(err)}};
+async function createAdmin(nombre,login,pw){creating=true;try{let cred;const email=toEmail(login);
+    try{cred=await auth.createUserWithEmailAndPassword(email,pw)}catch(e){if(e.code==='auth/email-already-in-use')cred=await auth.signInWithEmailAndPassword(email,pw);else throw e}
+    const uid=cred.user.uid,b=fs.batch();b.set(eRef(),{owner:uid,nombre:(db.contacts&&db.contacts.name)||'',creado:nowIso()});b.set(eRef().collection('usuarios').doc(uid),{nombre,login:String(login).trim(),rol:'admin',alta:nowIso()});
+    try{await b.commit()}catch(e){await auth.signOut();throw new Error('Esta empresa ya tiene administrador: entra con tu usuario o pídele uno.')}
+    creating=false;await enterAs(cred.user);toast('Cuenta de administrador creada')}
+  catch(e){creating=false;throw e}}
+$('#adminForm').onsubmit=async e=>{e.preventDefault();const f=e.target;$('#loginMsg').textContent='Creando…';try{await createAdmin(f.n.value.trim(),f.u.value,f.p.value)}catch(err){$('#loginMsg').textContent=authMsg(err)}};
+$('#loginForgot').onclick=async()=>{const u=$('#loginForm').u.value.trim();if(u.includes('@')){try{await auth.sendPasswordResetEmail(u);$('#loginMsg').textContent='Te hemos enviado un correo para cambiar la contraseña.'}catch(e){$('#loginMsg').textContent=authMsg(e)}}
+  else $('#loginMsg').textContent='Pide al administrador que te dé un usuario nuevo. Si entras con un email, aquí puedes recibir un enlace para cambiar la contraseña.'};
+$('#loginLeave').onclick=()=>dialog('<h3 style="margin-top:0">Desconectar este móvil</h3><p>Este móvil dejará de estar unido a la empresa. Podrás volver a unirlo con el QR.</p>','Desconectar',()=>{stopSync();sync=null;me=null;role=null;try{localStorage.removeItem(SKEY)}catch(e){}hideLogin();applyRole();renderAll()});
+
+function applyRole(){document.querySelectorAll('[data-r]').forEach(el=>el.hidden=!can(el.dataset.r));
+  for(const s of['stock','cmp','mov'])document.querySelector(`nav button[data-s=${s}]`).hidden=!can('responsable');
+  $('#nav').style.gridTemplateColumns=`repeat(${can('responsable')?5:2},minmax(0,1fr))`;
+  $('#noInvWait').hidden=can('responsable');document.querySelectorAll('table.cnt').forEach(t=>t.classList.toggle('blind',!can('responsable')));
+  if(!can('responsable')&&['stock','cmp','mov'].includes(cur))show('scan')}
+
+async function addUser(nombre,login,pw,rol){const email=toEmail(login);const sec=firebase.apps.find(a=>a.name==='alta')||firebase.initializeApp(sync.cfg,'alta');const sa=sec.auth();
+  if(emu&&!sa.__emu){sa.useEmulator('http://'+location.hostname+':9099',{disableWarnings:true});sa.__emu=1}try{await sa.setPersistence(firebase.auth.Auth.Persistence.NONE)}catch(e){}
+  let cred;try{cred=await sa.createUserWithEmailAndPassword(email,pw)}catch(e){if(e.code!=='auth/email-already-in-use')throw e;try{cred=await sa.signInWithEmailAndPassword(email,pw)}catch(e2){throw new Error('Ese usuario ya existe con otra contraseña. Usa otro nombre de usuario.')}}
+  const uid=cred.user.uid;await sa.signOut();await eRef().collection('usuarios').doc(uid).set({nombre,login:String(login).trim(),rol,alta:nowIso()})}
+function watchUsers(){if(unsubUsers)unsubUsers();unsubUsers=null;users=[];if(!root||!can('admin'))return;unsubUsers=eRef().collection('usuarios').onSnapshot(s=>{users=s.docs.map(d=>Object.assign({uid:d.id},d.data()));if(cur==='more')renderUsers()},()=>{})}
+function renderUsers(){const c=$('#usersCard'),b=$('#usersBody');
+  if(!root||!me){c.hidden=false;b.innerHTML='<p class="hint">Los usuarios con contraseña funcionan con la sincronización activada (arriba): así cada persona entra con su usuario en cualquier móvil.</p>';$('#accBody').innerHTML='';$('#accCard').hidden=true;return}
+  $('#accCard').hidden=false;$('#accBody').innerHTML=`<p>Has entrado como <b>${esc(me.nombre||me.login)}</b> · ${esc(RN[role]||role)}</p><div class="row"><button class="b alt sm" id="pwBtn">Cambiar mi contraseña</button><button class="b warn sm" id="outBtn">Cerrar sesión</button></div>`;
+  $('#outBtn').onclick=()=>dialog('<h3 style="margin-top:0">Cerrar sesión</h3><p>Para volver a usar la app en este móvil habrá que entrar con usuario y contraseña.</p>','Cerrar sesión',()=>{logout()});
+  $('#pwBtn').onclick=()=>dialog('<h3 style="margin-top:0">Cambiar contraseña</h3><label class="f">Contraseña actual<input type="password" name="a" required autocomplete="current-password"></label><label class="f">Nueva contraseña (mínimo 6)<input type="password" name="n" minlength="6" required autocomplete="new-password"></label>','Cambiar',f=>{const a=f.a.value,n=f.n.value;(async()=>{try{const u=auth.currentUser;await u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email,a));await u.updatePassword(n);toast('Contraseña cambiada')}catch(e){toast(authMsg(e))}})()});
+  c.hidden=!can('admin');if(!can('admin'))return;
+  const opts=r=>Object.keys(RN).map(k=>`<option value="${k}"${k===r?' selected':''}>${RN[k]}</option>`).join('');
+  b.innerHTML=`<table class="stack"><thead><tr><th>Nombre</th><th>Usuario</th><th>Rol</th><th></th></tr></thead><tbody>${users.slice().sort((x,y)=>String(x.nombre).localeCompare(String(y.nombre))).map(u=>`<tr><td>${esc(u.nombre)}${u.uid===me.uid?' <span class="tag">tú</span>':''}</td><td>${esc(u.login)}</td><td><select data-role="${esc(u.uid)}" style="min-height:40px;padding:6px 10px"${u.uid===me.uid?' disabled':''}>${opts(u.rol)}</select></td><td>${u.uid===me.uid?'':`<button class="b alt sm" data-rm="${esc(u.uid)}">Quitar acceso</button>`}</td></tr>`).join('')}</tbody></table>
+    <div class="row" style="margin-top:12px"><button class="b" id="addUser">Añadir usuario</button></div>
+    <p class="hint"><b>Administrador:</b> todo, incluidos usuarios y datos. <b>Responsable:</b> controles, ventas y compras, cuadre, stock, catálogo y Excel. <b>Contador:</b> solo escanea en el control abierto, sin ver lo que debería haber ni las ventas (recuento a ciegas).</p>`;
+  b.querySelectorAll('[data-role]').forEach(s=>s.onchange=async()=>{try{await eRef().collection('usuarios').doc(s.dataset.role).update({rol:s.value});toast('Rol cambiado')}catch(e){toast(authMsg(e))}});
+  b.querySelectorAll('[data-rm]').forEach(x=>x.onclick=()=>{const u=users.find(y=>y.uid===x.dataset.rm);dialog(`<h3 style="margin-top:0">Quitar acceso a ${esc(u.nombre)}</h3><p>No podrá entrar ni ver los datos de la empresa. Sus lecturas anteriores se conservan.</p>`,'Quitar acceso',()=>{eRef().collection('usuarios').doc(u.uid).delete().then(()=>toast('Acceso retirado'),e=>toast(authMsg(e)))})});
+  $('#addUser').onclick=()=>dialog(`<h3 style="margin-top:0">Añadir usuario</h3><label class="f">Nombre<input name="n" required placeholder="Ana López"></label><label class="f">Usuario o email para entrar<input name="u" required autocapitalize="none" placeholder="ana"></label><label class="f">Contraseña inicial (mínimo 6)<input name="p" required minlength="6" autocomplete="new-password"></label><label class="f">Rol<select name="r">${opts('contador')}</select></label><p class="hint">Dale el usuario y la contraseña a la persona. Podrá cambiarla en Más → Mi cuenta. Si usas un email real, podrá recuperarla si la olvida.</p>`,'Crear usuario',f=>{
+    const n=f.n.value.trim(),u=f.u.value.trim(),p=f.p.value,r=f.r.value;toast('Creando usuario…');addUser(n,u,p,r).then(()=>toast('Usuario '+u+' creado'),e=>toast(authMsg(e)))})}
+
 const confirmShared=(msg,fn)=>root?dialog(`<h3 style="margin-top:0">Afecta a todos los móviles</h3><p>${msg}</p>`,'Continuar',fn):fn();
 
 const render={scan:renderScan,stock:renderStock,cmp:renderCmp,mov:renderMov,more:renderMore};
 function renderAll(){renderScan();renderStock();renderCmp();renderMov();renderMore()}
-if(sync&&!startSync('resume')){}
+if(sync){role=(sync.me&&sync.me.rol)||'contador';if(fbInit())bootAuth()}
+applyRole();
 renderAll();
 modeUi();
 autoCam();

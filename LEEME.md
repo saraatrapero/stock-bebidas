@@ -33,14 +33,33 @@ Para probar en local: `python3 -m http.server` y abre http://localhost:8000.
 Todos los móviles comparten catálogo, stock, ventas, contactos e inventarios al momento. Varias personas pueden contar a la vez el mismo inventario sin pisarse, porque cada lectura se suma de forma atómica. Sin cobertura se sigue trabajando y los cambios se envían al volver la conexión. Cada lectura guarda qué móvil la hizo, y aparece en la hoja «Lecturas» del Excel.
 
 ### Configuración (una sola vez, unos 10 minutos)
-1. Entra en https://console.firebase.google.com → **Crear proyecto** (Google Analytics no hace falta).
-2. **Compilación → Firestore Database → Crear base de datos**. Elige una ubicación en Europa (por ejemplo `europe-southwest1`, Madrid) y el **modo de producción**.
-3. En la pestaña **Reglas**, sustituye el contenido por el del archivo `firestore.rules` de este repositorio y pulsa **Publicar**.
-4. ⚙ **Configuración del proyecto → Tus apps →** icono **</>** (web). Registra la app con cualquier nombre y copia el bloque `firebaseConfig`.
-5. En el primer móvil: **Más → Configurar por primera vez** y pega ese bloque. Los datos de ese móvil se suben como punto de partida.
-6. En cada uno de los demás móviles: instala la app y entra en **Más → Unirme con QR** para escanear el QR que muestra el primero. También puedes usar «Foto del QR» o «Pegar código» si te lo envían por WhatsApp.
+1. Entra en https://console.firebase.google.com → **Crear proyecto**. Google Analytics no hace falta.
+2. **Compilación → Authentication → Comenzar → Método de acceso → Correo electrónico/contraseña → Habilitar** y guardar.
+3. **Compilación → Firestore Database → Crear base de datos**. Ubicación en Europa (por ejemplo `europe-southwest1`, Madrid) y **modo de producción**.
+4. En la pestaña **Reglas** de Firestore, sustituye todo por el contenido de `firestore.rules` de este repositorio y pulsa **Publicar**.
+5. ⚙ **Configuración del proyecto → Tus apps →** icono **</>**: registra una app web y copia el bloque `firebaseConfig`.
+6. En el primer móvil: **Más → Configurar por primera vez**. Pega el bloque y crea tu **cuenta de administrador** (nombre, usuario y contraseña).
+7. **Más → Usuarios y permisos → Añadir usuario** para cada persona, con su rol.
+8. En cada móvil: **Más → Unirme con QR** y escanea el QR del administrador. Después, cada persona entra con su usuario y contraseña.
 
-El QR o código de unión funciona como una llave: quien lo tenga puede ver y cambiar los datos. No lo publiques.
+## Usuarios y permisos
+| | Administrador | Responsable | Contador |
+|---|---|---|---|
+| Escanear y contar en el control abierto | ✔ | ✔ | ✔ |
+| Ver lo que «debería haber» mientras cuenta | ✔ | ✔ | ✘ (recuento a ciegas) |
+| Dar de alta un código nuevo | ✔ | ✔ | ✔ (sin coste ni precio) |
+| Empezar y terminar controles | ✔ | ✔ | ✘ |
+| Ventas, compras, cuadre, stock y Excel | ✔ | ✔ | ✘ |
+| Editar el catálogo y los contactos | ✔ | ✔ | ✘ |
+| Usuarios, QR de unión, cargar ejemplo, borrar y restaurar datos | ✔ | ✘ | ✘ |
+
+- **Seguridad real:** los permisos los comprueba el servidor de Firebase con las reglas de `firestore.rules`, no solo la app. Un contador no puede leer las ventas aunque manipule el móvil.
+- **El QR:** solo une el móvil a la empresa. Para ver los datos hace falta además usuario y contraseña.
+- **Usuario:** puede ser un nombre corto («ana») o un email real. Con email, quien olvide la contraseña puede recibir un enlace para cambiarla. Con nombre corto, el administrador le crea un usuario nuevo.
+- **Mi cuenta:** cada persona cambia su contraseña en Más → Mi cuenta.
+- **Quitar acceso o cambiar el rol:** se aplica al momento en el móvil de esa persona.
+- **Cerrar sesión:** borra los datos guardados en ese móvil.
+- **Sin sincronización:** la app funciona en un solo móvil sin usuarios, con todos los permisos.
 
 Coste: el plan gratuito de Firebase (Spark) incluye 50.000 lecturas y 20.000 escrituras al día, suficiente para una empresa pequeña. Cada vez que un móvil abre la app vuelve a descargar los movimientos. Si el historial crece mucho y se supera el límite, el plan de pago cuesta céntimos al mes.
 
