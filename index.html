@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Stock de bebidas</title>
-<meta name="claude:search" content="Aplicación de control de stock e inventario para una distribuidora de bebidas. Se escanean códigos de barras con la cámara del móvil para contar existencias, se compara el recuento con el stock teórico y las ventas, y se exportan informes a Excel o se envían por WhatsApp o correo. Interfaz móvil con pestañas inferiores, tarjetas de producto y tablas de diferencias.">
+<meta name="claude:search" content="Aplicación de control de stock para una distribuidora de bebidas. Se escanean códigos de barras con la cámara del móvil para hacer cada control de stock, y se cuadra con el anterior: control anterior más compras menos ventas debe dar el control actual, marcando los descuadres. Exporta a Excel y envía resúmenes por WhatsApp o correo. Interfaz móvil con pestañas inferiores, tarjetas de producto y tablas de diferencias.">
 <meta name="theme-color" content="#0d7680">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Stock">
@@ -67,7 +67,8 @@ td{padding:9px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
 td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
 .neg{color:var(--claret);font-weight:700}.pos{color:var(--teal);font-weight:700}
 .tag{font-size:12px;padding:2px 8px;border-radius:99px;background:var(--line);white-space:nowrap}
-.tag.low{background:var(--claret);color:#fff}
+.tag.low{background:var(--claret);color:#fff}.tag.ok{background:var(--teal);color:#fff}.tag.over{background:#e8a33d;color:#1a1817}
+tr.bad td{background:light-dark(#ffd3cf,#3a1d22)}
 .bars div{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 4.5em;gap:8px;align-items:center;font-size:14px;margin:5px 0}
 .bars i{display:block;height:14px;border-radius:3px;background:var(--claret)}
 .bars span:last-child{text-align:right;font-weight:700}
@@ -85,17 +86,18 @@ pre,.scroll{overflow-x:auto}
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
-<header><h1>Stock de bebidas</h1><span id="syncDot" hidden role="status" aria-label="Sincronización"></span><span class="pill" id="invPill">Sin inventario abierto</span></header>
+<header><h1>Stock de bebidas</h1><span id="syncDot" hidden role="status" aria-label="Sincronización"></span><span class="pill" id="invPill">Sin control abierto</span></header>
 <main>
 
 <!-- ESCANEAR -->
 <section id="s-scan" class="on">
   <div id="noInv" class="card">
-    <h2>Empieza un recuento</h2>
-    <p class="hint">Cada inventario guarda el stock teórico de ese momento y lo compara con lo que contáis. Varios móviles pueden contar zonas distintas y luego juntar los recuentos.</p>
-    <label class="f">Nombre del inventario<input id="newInvName" placeholder="Inventario mensual"></label>
+    <h2>Nuevo control de stock</h2>
+    <p class="hint">Cuenta lo que hay en el almacén escaneando cada producto. Al terminar, la app lo cuadra con el control anterior: <b>control anterior + compras − ventas = lo que debería haber</b>. Lo que no coincida queda marcado como descuadre.</p>
+    <div class="row"><label class="f grow">Nombre<input id="newInvName" placeholder="Control de diciembre"></label><label class="f grow">Fecha del control<input type="date" id="newInvDate"></label></div>
     <div class="row"><label class="f grow">Zona<input id="newInvZone" placeholder="Almacén principal"></label><label class="f grow">Quién cuenta<input id="newInvWho" placeholder="Nombre o dispositivo"></label></div>
-    <button class="b" id="startInv">Abrir inventario</button>
+    <div class="row"><button class="b" id="startInv">Empezar control</button><label class="b alt sm" for="ctrlIn">Importar un control desde Excel</label><input type="file" id="ctrlIn" accept=".xlsx,.xls,.csv" hidden><button class="b alt sm" id="tplCtrl">Plantilla</button></div>
+    <p class="hint" id="lastCtrlHint" style="margin-bottom:0"></p>
   </div>
   <div id="inInv" hidden>
     <div class="card">
@@ -114,14 +116,14 @@ pre,.scroll{overflow-x:auto}
     </div>
     <div class="card" id="lastCard" hidden></div>
     <div class="card">
-      <div class="row"><h3 class="grow" style="margin:0">Contado en este inventario</h3><span class="hint" id="progress"></span></div>
+      <div class="row"><h3 class="grow" style="margin:0">Contado en este control</h3><span class="hint" id="progress"></span></div>
       <input id="countSearch" placeholder="Buscar en el recuento" style="margin:10px 0">
-      <table class="stack"><thead><tr><th>Producto</th><th class="r">Contado</th><th class="r">Teórico</th><th class="r">Dif.</th></tr></thead><tbody id="countBody"></tbody></table>
+      <table class="stack"><thead><tr><th>Producto</th><th class="r">Contado</th><th class="r">Debería</th><th class="r">Dif.</th></tr></thead><tbody id="countBody"></tbody></table>
       <div class="row" style="margin-top:14px">
         <button class="b alt sm" id="exportCount">Enviar mi recuento</button>
         <label class="b alt sm" for="mergeIn">Juntar recuento de otro móvil</label>
         <input type="file" id="mergeIn" accept=".json,application/json" hidden>
-        <button class="b warn sm" id="closeInv">Cerrar inventario</button>
+        <button class="b warn sm" id="closeInv">Terminar control</button>
       </div>
     </div>
   </div>
@@ -129,7 +131,8 @@ pre,.scroll{overflow-x:auto}
 
 <!-- STOCK -->
 <section id="s-stock">
-  <h2>Stock teórico</h2>
+  <h2>Stock esperado hoy</h2>
+  <p class="hint" id="stockHint"></p>
   <div class="kpis" id="stockKpis"></div>
   <div class="card">
     <div class="row"><input class="grow" id="stockSearch" placeholder="Buscar producto, código o categoría"><select id="stockFilter" style="width:auto"><option value="">Todos</option><option value="low">Bajo mínimo</option><option value="zero">Sin stock</option></select></div>
@@ -138,26 +141,31 @@ pre,.scroll{overflow-x:auto}
   </div>
 </section>
 
-<!-- COMPARATIVA -->
+<!-- CUADRE -->
 <section id="s-cmp">
-  <h2 id="cmpTitle">Comparativa</h2>
-  <div class="card"><label class="f" style="margin:0">Inventario<select id="cmpSel"></select></label>
-  <label class="row hint" style="margin-top:8px"><input type="checkbox" id="cmpOnlyDiff" checked style="width:22px;min-height:22px"> Solo productos con diferencia</label></div>
+  <h2 id="cmpTitle">Cuadre de stock</h2>
+  <div class="card">
+    <label class="f">Control actual<select id="cmpSel"></select></label>
+    <p id="cmpPrev" style="margin:0 0 10px"></p>
+    <div class="row"><label class="f grow">Ventas y compras desde<input type="date" id="pFrom"></label><label class="f grow">hasta (incluido)<input type="date" id="pTo"></label></div>
+    <div class="row"><label class="b alt sm" for="cuV">Importar ventas del periodo</label><input type="file" id="cuV" accept=".xlsx,.xls,.csv" hidden><label class="b alt sm" for="cuC">Importar compras del periodo</label><input type="file" id="cuC" accept=".xlsx,.xls,.csv" hidden></div>
+    <div class="row" style="margin-top:8px"><label class="row hint"><input type="checkbox" id="cmpOnlyDiff" checked style="width:22px;min-height:22px"> Solo descuadres y pendientes</label><label class="row hint"><input type="checkbox" id="cmpZero" style="width:22px;min-height:22px"> Lo no contado cuenta como 0</label></div>
+  </div>
   <div class="kpis" id="cmpKpis"></div>
   <div class="card" id="cmpBarsCard"><h3 style="margin-top:0">Donde más falta (en €)</h3><div class="bars" id="cmpBars"></div></div>
   <div class="card">
-    <div class="scroll"><table class="stack"><thead><tr><th>Producto</th><th class="r">Teórico</th><th class="r">Contado</th><th class="r">Dif.</th><th class="r">Valor dif.</th><th class="r">Vendido periodo</th></tr></thead><tbody id="cmpBody"></tbody></table></div>
-    <p class="hint">Teórico = stock calculado al abrir el inventario (entradas − ventas − mermas ± ajustes). "Vendido periodo" son las ventas desde el inventario cerrado anterior: una diferencia grande frente a pocas ventas apunta a error de registro; frente a muchas, a ventas sin anotar o pérdidas.</p>
-    <div class="row"><button class="b" id="xlsCmp">Exportar a Excel</button><button class="b alt" id="shareCmp">Enviar resumen</button></div>
+    <div class="scroll"><table class="stack"><thead><tr><th>Producto</th><th class="r">Control anterior</th><th class="r">+ Compras</th><th class="r">− Ventas</th><th class="r">− Mermas</th><th class="r">= Debería haber</th><th class="r">Control actual</th><th class="r">Descuadre</th><th class="r">Valor</th></tr></thead><tbody id="cmpBody"></tbody></table></div>
+    <p class="hint">Control anterior + compras − ventas − mermas = lo que debería haber. Si lo contado en el control actual no coincide, es un descuadre: <b class="neg">falta</b> si hay menos de lo que debería y <b class="pos">sobra</b> si hay más. Las ventas y compras se cuentan desde el día siguiente al control anterior hasta el día del control actual; puedes cambiar las fechas arriba.</p>
+    <div class="row"><button class="b" id="xlsCmp">Exportar cuadre a Excel</button><button class="b alt" id="shareCmp">Enviar resumen</button></div>
   </div>
 </section>
 
 <!-- MOVIMIENTOS -->
 <section id="s-mov">
-  <h2>Ventas y entradas</h2>
+  <h2>Ventas y compras</h2>
   <div class="card">
     <div class="row">
-      <label class="f grow">Tipo<select id="movType"><option value="venta">Venta / salida</option><option value="entrada">Entrada / compra</option><option value="merma">Merma / rotura</option><option value="ajuste">Ajuste (±)</option></select></label>
+      <label class="f grow">Tipo<select id="movType"><option value="venta">Venta</option><option value="entrada">Compra</option><option value="merma">Merma / rotura</option></select></label>
       <label class="f grow">Fecha<input type="date" id="movDate"></label>
     </div>
     <label class="f">Producto (código o nombre)<input id="movProd" list="prodList" placeholder="Escribe o escanea en la pestaña Escanear"></label>
@@ -166,9 +174,9 @@ pre,.scroll{overflow-x:auto}
     <button class="b" id="addMov">Registrar</button>
   </div>
   <div class="card">
-    <h3 style="margin-top:0">Importar ventas o compras desde Excel / CSV</h3>
-    <p class="hint">Columnas reconocidas: <b>codigo</b> (o EAN), <b>cantidad</b>, <b>fecha</b> y opcionalmente <b>tipo</b> (venta/entrada/merma). Sirve para volcar el listado de ventas del TPV o del ERP.</p>
-    <div class="row"><label class="b alt" for="salesIn">Elegir archivo</label><input type="file" id="salesIn" accept=".xlsx,.xls,.csv" hidden><button class="b alt sm" id="tplSales">Descargar plantilla</button></div>
+    <h3 style="margin-top:0">Importar ventas y compras desde Excel / CSV</h3>
+    <p class="hint">Columnas: <b>codigo</b> (o EAN) y <b>cantidad</b>; opcional <b>fecha</b>. Si el archivo no trae fecha, se te pregunta. Sirve el listado de ventas del TPV o del programa de gestión y el de compras a proveedores.</p>
+    <div class="row"><label class="b" for="salesIn">Importar ventas</label><input type="file" id="salesIn" accept=".xlsx,.xls,.csv" hidden><label class="b" for="buyIn">Importar compras</label><input type="file" id="buyIn" accept=".xlsx,.xls,.csv" hidden><button class="b alt sm" id="tplSales">Descargar plantilla</button></div>
   </div>
   <div class="card">
     <div class="row"><h3 class="grow" style="margin:0">Últimos movimientos</h3><button class="b alt sm" id="xlsMov">Excel</button></div>
@@ -213,7 +221,7 @@ pre,.scroll{overflow-x:auto}
 <nav id="nav">
   <button data-s="scan" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7V4h3M21 7V4h-3M3 17v3h3M21 17v3h-3M7 8v8M10 8v8M13 8v8M17 8v8"/></svg>Escanear</button>
   <button data-s="stock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8l8-4 8 4v10l-8 4-8-4zM4 8l8 4 8-4M12 12v10"/></svg>Stock</button>
-  <button data-s="cmp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>Comparar</button>
+  <button data-s="cmp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12l5 5L20 6"/></svg>Cuadre</button>
   <button data-s="mov"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h13l-3-3M20 17H7l3 3"/></svg>Ventas</button>
   <button data-s="more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>Más</button>
 </nav>
@@ -248,7 +256,30 @@ const byCode=c=>db.products.find(p=>p.ean===String(c).trim());
 const findProd=q=>{q=String(q||'').trim();if(!q)return null;return byCode(q)||db.products.find(p=>p.name.toLowerCase()===q.toLowerCase())||db.products.find(p=>(p.name+' '+p.format).toLowerCase()===q.toLowerCase())};
 const label=p=>p?p.name+(p.format?' · '+p.format:''):'Desconocido';
 const sign={entrada:1,venta:-1,merma:-1,ajuste:1};
-function stockMap(untilIso){const m={};for(const p of db.products)m[p.ean]=0;for(const v of db.movements){if(untilIso&&v.ts>untilIso)continue;m[v.ean]=(m[v.ean]||0)+sign[v.type]*Number(v.qty)}return m}
+/* ---------- cuadre: control anterior + compras − ventas = debería haber ---------- */
+const ldate=iso=>{const d=new Date(iso);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const addDay=(s,n)=>{const d=new Date(s+'T12:00:00');d.setDate(d.getDate()+n);return ldate(d.toISOString())};
+const fdate=s=>s?s.slice(8,10)+'/'+s.slice(5,7)+'/'+s.slice(0,4):'';
+const cdate=i=>i.date||ldate(i.start);
+const controls=()=>[...db.inventories].sort((a,b)=>cdate(a).localeCompare(cdate(b))||a.start.localeCompare(b.start));
+function prevControl(inv){const l=controls().filter(i=>i.closed&&i.id!==inv.id&&(cdate(i)<cdate(inv)||(cdate(i)===cdate(inv)&&i.start<inv.start)));return l[l.length-1]||null}
+function period(inv,prev){const dFrom=prev?addDay(cdate(prev),1):'',dTo=cdate(inv);return{from:inv.pFrom||dFrom,to:inv.pTo||dTo,dFrom,dTo}}
+function movSum(from,to){const m={};for(const v of db.movements){if(v.type==='ajuste')continue;if(from&&v.date<from)continue;if(to&&v.date>to)continue;
+  const o=m[v.ean]||(m[v.ean]={c:0,v:0,mr:0});const q=Number(v.qty)||0;if(v.type==='entrada')o.c+=q;else if(v.type==='venta')o.v+=q;else if(v.type==='merma')o.mr+=q}return m}
+function cuadre(inv,zero){const prev=prevControl(inv),per=period(inv,prev),mv=movSum(per.from,per.to);
+  const keys=new Set([...Object.keys(inv.counts),...(prev?Object.keys(prev.counts):[]),...Object.keys(mv)]);const rows=[];
+  for(const e of keys){const p=byCode(e)||{name:'Código '+e,ean:e,cost:0};const m=mv[e]||{c:0,v:0,mr:0};
+    const a=prev?(e in prev.counts?prev.counts[e]:null):null;let cur=e in inv.counts?inv.counts[e]:(zero?0:null);
+    const exp=a==null?null:a+m.c-m.v-m.mr;let st,d=null;
+    if(!prev)st='base';else if(a==null)st='sinbase';else if(cur==null)st='nocontado';else{d=cur-exp;st=d===0?'ok':d<0?'falta':'sobra'}
+    rows.push({p,e,a,c:m.c,v:m.v,mr:m.mr,exp,cur,d,val:d==null?0:d*(p.cost||0),st})}
+  const ord={falta:0,sobra:1,nocontado:2,sinbase:3,ok:4,base:5};rows.sort((x,y)=>ord[x.st]-ord[y.st]||x.val-y.val||label(x.p).localeCompare(label(y.p)));
+  return{prev,per,rows}}
+function expectedMap(inv){const prev=prevControl(inv);if(!prev)return null;const per=period(inv,prev),mv=movSum(per.from,per.to),m={};
+  for(const e of new Set([...Object.keys(prev.counts),...Object.keys(mv)])){if(!(e in prev.counts))continue;const x=mv[e]||{c:0,v:0,mr:0};m[e]=prev.counts[e]+x.c-x.v-x.mr}return m}
+function stockMap(){const last=controls().filter(i=>i.closed).pop(),from=last?addDay(cdate(last),1):'',m={};for(const p of db.products)m[p.ean]=0;
+  if(last)for(const e in last.counts)m[e]=last.counts[e];for(const v of db.movements){if(v.type==='ajuste'||(from&&v.date<from))continue;m[v.ean]=(m[v.ean]||0)+sign[v.type]*Number(v.qty)}return m}
+
 let lastEan=null,cur='scan';
 const activeInv=()=>{let i=db.inventories.find(i=>i.id===db.activeInv&&!i.closed);if(!i&&root)i=db.inventories.filter(i=>!i.closed).sort((a,b)=>b.start.localeCompare(a.start))[0];return i};
 const who=inv=>(sync&&sync.device)||inv.who||'';
@@ -286,7 +317,7 @@ async function startCam(){if(camOn||camBusy||!activeInv())return;camBusy=true;
     catch(e){if(e.name==='NotAllowedError'||e.name==='SecurityError')throw e;stream=await navigator.mediaDevices.getUserMedia({audio:false,video:true})}
     const tr=stream.getVideoTracks()[0];try{const c=tr.getCapabilities?tr.getCapabilities():{};if(c.focusMode&&c.focusMode.includes('continuous'))await tr.applyConstraints({advanced:[{focusMode:'continuous'}]})}catch(e){}
     vid.srcObject=stream;camOn=true;camDenied=false;torchOn=false;camUi();try{await vid.play()}catch(e){}tick()}
-  catch(e){camDenied=true;camOn=false;toast('No hay acceso a la cámara. Revisa el permiso o usa «Usar foto».')}
+  catch(e){camDenied=true;camOn=false;if(cur==='scan')toast('No hay acceso a la cámara. Revisa el permiso o usa «Usar foto».')}
   camBusy=false;camUi();if(cur!=='scan'||!activeInv())stopCam()}
 async function stopCam(){camOn=false;clearTimeout(loopT);if(stream){for(const t of stream.getTracks())t.stop();stream=null}vid.srcObject=null;camUi()}
 const autoCam=()=>{if(cur==='scan'&&activeInv()&&camWanted&&!camDenied&&!document.hidden)startCam()};
@@ -306,37 +337,39 @@ function onCode(code,manual){if(!manual&&$('#dlg').open)return;code=String(code)
 function addCount(ean,d){const inv=activeInv();inv.counts[ean]=Math.max(0,(inv.counts[ean]||0)+d);lastEan=ean;inv.log=inv.log||[];inv.log.push({ean,d,ts:nowIso(),who:who(inv)});save();renderLast(true);renderCounts()}
 function setCount(ean,v){const inv=activeInv();inv.counts[ean]=Math.max(0,Number(v)||0);inv.log.push({ean,set:inv.counts[ean],ts:nowIso(),who:who(inv)});save();renderLast();renderCounts()}
 
-function renderLast(flash){const inv=activeInv(),c=$('#lastCard');if(!inv||!lastEan){c.hidden=true;return}const p=byCode(lastEan);c.hidden=false;const n=inv.counts[lastEan]||0,th=inv.snapshot[lastEan]??0;
-  c.innerHTML=`<div class="prod"><div>${p?.img?`<img src="${esc(p.img)}" alt="" style="float:left;width:56px;height:56px;object-fit:contain;background:#fff;border-radius:8px;margin-right:10px">`:''}<div class="n">${esc(label(p))}</div><div class="m">${esc(p?.ean)} · ${esc(p?.cat||'')} · teórico ${num(th)}${p?.pack>1?' · caja de '+p.pack:''}</div></div><div class="big ${flash?'flash':''}">${num(n)}</div></div>
+function renderLast(flash){const inv=activeInv(),c=$('#lastCard');if(!inv||!lastEan){c.hidden=true;return}const p=byCode(lastEan);c.hidden=false;const n=inv.counts[lastEan]||0,em=expectedMap(inv),th=em?em[lastEan]:undefined;
+  c.innerHTML=`<div class="prod"><div>${p?.img?`<img src="${esc(p.img)}" alt="" style="float:left;width:56px;height:56px;object-fit:contain;background:#fff;border-radius:8px;margin-right:10px">`:''}<div class="n">${esc(label(p))}</div><div class="m">${esc(p?.ean)} · ${esc(p?.cat||'')} · ${th==null?(em?'no estaba en el control anterior':'primer control: será la base'):'debería haber '+num(th)}${p?.pack>1?' · caja de '+p.pack:''}</div></div><div class="big ${flash?'flash':''}">${num(n)}</div></div>
   <div class="qty"><button type="button" class="neg" data-d="-1">−1</button><button type="button" data-d="1">+1</button><button type="button" data-d="6">+6</button><button type="button" data-d="12">+12</button>${p?.pack>1&&![6,12].includes(p.pack)?`<button type="button" data-d="${p.pack}">+${p.pack} caja</button>`:'<button type="button" data-d="24">+24</button>'}</div>
   <div class="row" style="margin-top:10px"><input class="grow" id="exactQty" type="number" inputmode="numeric" placeholder="Total exacto contado"><button class="b sm" type="button" id="setExact">Fijar</button></div>`;
   c.querySelector('.qty').onclick=e=>{const b=e.target.closest('button');if(b)addCount(lastEan,Number(b.dataset.d))};
   c.querySelector('#setExact').onclick=()=>{const v=c.querySelector('#exactQty').value;if(v!=='')setCount(lastEan,v)}}
 
-function renderCounts(){const inv=activeInv();if(!inv)return;const q=$('#countSearch').value.toLowerCase();const rows=Object.keys(inv.counts).map(e=>({p:byCode(e),e,c:inv.counts[e],t:inv.snapshot[e]??0})).filter(r=>!q||(label(r.p)+r.e).toLowerCase().includes(q)).sort((a,b)=>label(a.p).localeCompare(label(b.p)));
-  $('#countBody').innerHTML=rows.map(r=>{const d=r.c-r.t;return`<tr data-e="${esc(r.e)}" style="cursor:pointer"><td>${esc(label(r.p))}</td><td class="r"><b>${num(r.c)}</b></td><td class="r">${num(r.t)}</td><td class="r ${d<0?'neg':d>0?'pos':''}">${d>0?'+':''}${num(d)}</td></tr>`}).join('')||'<tr><td colspan="4" class="hint">Aún no hay nada contado. Abre la cámara y apunta a un código de barras.</td></tr>';
+function renderCounts(){const inv=activeInv();if(!inv)return;const q=$('#countSearch').value.toLowerCase();const em=expectedMap(inv);const rows=Object.keys(inv.counts).map(e=>({p:byCode(e),e,c:inv.counts[e],t:em?em[e]:undefined})).filter(r=>!q||(label(r.p)+r.e).toLowerCase().includes(q)).sort((a,b)=>label(a.p).localeCompare(label(b.p)));
+  $('#countBody').innerHTML=rows.map(r=>{const d=r.t==null?null:r.c-r.t;return`<tr data-e="${esc(r.e)}" style="cursor:pointer"><td>${esc(label(r.p))}</td><td class="r"><b>${num(r.c)}</b></td><td class="r">${r.t==null?'—':num(r.t)}</td><td class="r ${d<0?'neg':d>0?'pos':''}">${d==null?'':(d>0?'+':'')+num(d)}</td></tr>`}).join('')||'<tr><td colspan="4" class="hint">Aún no hay nada contado. Abre la cámara y apunta a un código de barras.</td></tr>';
   $('#progress').textContent=`${Object.keys(inv.counts).length} de ${db.products.length} productos`}
 $('#countBody').onclick=e=>{const tr=e.target.closest('tr[data-e]');if(!tr)return;lastEan=tr.dataset.e;renderLast();$('#lastCard').scrollIntoView({behavior:'smooth',block:'center'})};
 $('#countSearch').oninput=renderCounts;
 
 /* ---------- inventarios ---------- */
-function renderScan(){const inv=activeInv();$('#noInv').hidden=!!inv;$('#inInv').hidden=!inv;$('#invPill').textContent=inv?`${inv.name} · ${inv.zone||''}`:'Sin inventario abierto';if(inv){renderLast();renderCounts();autoCam()}else stopCam()}
-$('#startInv').onclick=()=>{if(!db.products.length){toast('Primero añade productos o carga el ejemplo (pestaña Más)')}const inv={id:uid(),name:$('#newInvName').value.trim()||'Inventario '+today(),zone:$('#newInvZone').value.trim(),who:$('#newInvWho').value.trim(),start:nowIso(),snapshot:stockMap(),counts:{},log:[],closed:null};db.inventories.push(inv);db.activeInv=inv.id;save();renderScan();toast('Inventario abierto');camWanted=true;autoCam()};
+function renderScan(){const inv=activeInv();$('#noInv').hidden=!!inv;$('#inInv').hidden=!inv;$('#invPill').textContent=inv?`${inv.name} · ${fdate(cdate(inv))}`:'Sin control abierto';$('#newInvDate').value=$('#newInvDate').value||today();const lc=controls().filter(i=>i.closed).pop();$('#lastCtrlHint').textContent=lc?`Último control terminado: ${lc.name} (${fdate(cdate(lc))}). El nuevo se cuadrará con ese.`:'Aún no hay ningún control terminado: el primero servirá de base para cuadrar los siguientes. Si ya tienes el último recuento en Excel, impórtalo.';if(inv){renderLast();renderCounts();autoCam()}else stopCam()}
+$('#startInv').onclick=()=>{if(!db.products.length){toast('Primero añade productos o carga el ejemplo (pestaña Más)')}const dt=$('#newInvDate').value||today();const inv={id:uid(),name:$('#newInvName').value.trim()||'Control '+fdate(dt),date:dt,zone:$('#newInvZone').value.trim(),who:$('#newInvWho').value.trim(),start:nowIso(),counts:{},log:[],closed:null};db.inventories.push(inv);db.activeInv=inv.id;$('#newInvName').value='';save();renderScan();toast('Control empezado');camWanted=true;autoCam()};
 $('#closeInv').onclick=()=>{const inv=activeInv();const missing=db.products.filter(p=>!(p.ean in inv.counts)).length;
-  dialog(`<h3 style="margin-top:0">Cerrar "${esc(inv.name)}"</h3><p>Has contado ${Object.keys(inv.counts).length} productos. Faltan ${missing} por contar.</p>
-  <label class="row"><input type="checkbox" name="adj" checked style="width:22px;min-height:22px"> Ajustar el stock teórico a lo contado</label>
-  <label class="row" style="margin-top:8px"><input type="checkbox" name="zero" style="width:22px;min-height:22px"> Los productos no contados pasan a 0</label>
-  <p class="hint">El inventario quedará en Comparar para consultarlo y exportarlo.</p>`,'Cerrar inventario',f=>{
-    const adj=f.adj.checked,zero=f.zero.checked;inv.closed=nowIso();
-    if(zero)for(const p of db.products)if(!(p.ean in inv.counts))inv.counts[p.ean]=0;
-    if(adj){const cur=stockMap();for(const e in inv.counts){const d=inv.counts[e]-(inv.snapshot[e]??0);if(d)db.movements.push({id:uid(),ts:inv.closed,date:today(),type:'ajuste',ean:e,qty:d,note:'Regularización '+inv.name})}}
-    db.activeInv=null;save();stopCam();renderScan();$('#cmpSel').value=inv.id;show('cmp');toast('Inventario cerrado')})};
+  dialog(`<h3 style="margin-top:0">Terminar "${esc(inv.name)}"</h3><p>Has contado ${Object.keys(inv.counts).length} productos.${missing?` Hay ${missing} del catálogo sin contar.`:''}</p>
+  <label class="row"><input type="checkbox" name="zero" style="width:22px;min-height:22px"> Los productos no contados cuentan como 0 (no hay ninguno)</label>
+  <p class="hint">Verás el cuadre con el control anterior y este control será la base del siguiente.</p>`,'Terminar control',f=>{
+    inv.closed=nowIso();if(f.zero.checked)for(const p of db.products)if(!(p.ean in inv.counts))inv.counts[p.ean]=0;
+    db.activeInv=null;save();stopCam();renderScan();$('#cmpSel').value=inv.id;show('cmp');toast('Control terminado')})};
+$('#tplCtrl').onclick=()=>{const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet((db.products.length?db.products:[{ean:'8410000000016',name:'Agua mineral'}]).map(p=>({codigo:p.ean,producto:p.name,cantidad:''}))),'Control');xlsOut(wb,'plantilla-control.xlsx')};
+$('#ctrlIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const rows=await readSheet(f);const counts={},unk=[];for(const r of rows){const code=String(pick(r,['codigo','ean','codigobarras','cod','barcode','sku'])??'').trim();const raw=pick(r,['cantidad','unidades','uds','stock','existencias','contado','qty']);if(!code||raw===''||raw==null)continue;const q=Number(String(raw).replace(',','.'));if(isNaN(q))continue;if(!byCode(code))unk.push(code);counts[code]=(counts[code]||0)+q}
+  if(!Object.keys(counts).length)return toast('No encuentro columnas codigo y cantidad');
+  dialog(`<h3 style="margin-top:0">Importar control</h3><p>${Object.keys(counts).length} productos con cantidad.${unk.length?` ${unk.length} códigos no están en el catálogo (se importan igualmente).`:''}</p><label class="f">Nombre<input name="n" value="Control importado"></label><label class="f">Fecha en que se contó<input type="date" name="d" value="${today()}" required></label>`,'Importar',fm=>{
+    const d=fm.d.value||today();db.inventories.push({id:uid(),name:fm.n.value.trim()||'Control importado',date:d,zone:'Importado de '+f.name,who:'',start:d+'T20:00:00.000Z',counts,log:[],closed:nowIso()});save();renderScan();toast('Control importado como terminado')})}catch(err){toast('No se pudo leer el archivo')}};
 $('#exportCount').onclick=()=>{const inv=activeInv();const data={type:'recuento',inv:{id:inv.id,name:inv.name,zone:inv.zone,who:inv.who},counts:inv.counts,products:db.products.filter(p=>p.ean in inv.counts),ts:nowIso()};shareFile(new Blob([JSON.stringify(data)],{type:'application/json'}),`recuento-${slug(inv.zone||inv.who||'zona')}-${today()}.json`,`Recuento de ${inv.zone||inv.who}`)};
 $('#mergeIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const d=JSON.parse(await f.text());if(d.type!=='recuento')throw 0;const inv=activeInv();let n=0;for(const p of d.products||[])if(!byCode(p.ean)){db.products.push(p)}
   dialog(`<h3 style="margin-top:0">Juntar recuento</h3><p>${esc(d.inv.zone||'')} ${esc(d.inv.who?'· '+d.inv.who:'')}: ${Object.keys(d.counts).length} productos.</p><label class="row"><input type="radio" name="m" value="sum" checked style="width:22px;min-height:22px"> Sumar (zonas distintas)</label><label class="row"><input type="radio" name="m" value="max" style="width:22px;min-height:22px"> Quedarse con el mayor (recuento repetido)</label>`,'Juntar',fm=>{const mode=fm.m.value;for(const e in d.counts){const a=inv.counts[e]||0,b=d.counts[e];inv.counts[e]=mode==='sum'?a+b:Math.max(a,b);n++}inv.log.push({merge:d.inv,ts:nowIso()});save();renderCounts();toast(`${n} productos incorporados`)})}catch(err){toast('El archivo no es un recuento válido')}};
 
 /* ---------- stock ---------- */
-function renderStock(){const m=stockMap(),q=$('#stockSearch').value.toLowerCase(),f=$('#stockFilter').value;let units=0,val=0,low=0;
+function renderStock(){const lc=controls().filter(i=>i.closed).pop();$('#stockHint').textContent=lc?`Último control (${lc.name}, ${fdate(cdate(lc))}) + compras − ventas − mermas registradas desde entonces.`:'Aún no hay ningún control terminado: se calcula solo con compras − ventas registradas.';const m=stockMap(),q=$('#stockSearch').value.toLowerCase(),f=$('#stockFilter').value;let units=0,val=0,low=0;
   const rows=db.products.map(p=>({p,s:m[p.ean]||0})).sort((a,b)=>a.p.name.localeCompare(b.p.name));
   for(const r of rows){units+=r.s;val+=r.s*(r.p.cost||0);if(r.s<=(r.p.min||0))low++}
   $('#stockKpis').innerHTML=`<div class="kpi"><b>${num(db.products.length)}</b><span>referencias</span></div><div class="kpi"><b>${num(units)}</b><span>unidades en stock</span></div><div class="kpi good"><b>${eur(val)}</b><span>valor a coste</span></div><div class="kpi ${low?'bad':''}"><b>${low}</b><span>bajo mínimo</span></div>`;
@@ -345,29 +378,47 @@ $('#stockSearch').oninput=renderStock;$('#stockFilter').onchange=renderStock;
 $('#orderBtn').onclick=()=>{const m=stockMap();const lines=db.products.filter(p=>(m[p.ean]||0)<=(p.min||0)).map(p=>{const pack=p.pack>1?p.pack:1;let need=Math.max((p.min||0)*2-(m[p.ean]||0),pack);need=Math.ceil(need/pack)*pack;return`• ${label(p)} (${p.ean}): ${need} uds${pack>1?' = '+need/pack+' cajas':''}`});
   if(!lines.length)return toast('Nada bajo mínimo');const c=db.contacts;sendText(`Pedido ${c.name?'de '+c.name+' ':''}${today()}\n\n${lines.join('\n')}`,'Pedido sugerido',c.sEmail,c.sPhone)};
 
-/* ---------- comparativa ---------- */
-function prevClosed(inv){return db.inventories.filter(i=>i.closed&&i.id!==inv.id&&i.closed<inv.start).sort((a,b)=>b.closed.localeCompare(a.closed))[0]}
-function cmpRows(inv){const prev=prevClosed(inv),from=prev?prev.closed:'',to=inv.closed||nowIso();const sold={};for(const v of db.movements)if(v.type==='venta'&&v.ts>from&&v.ts<=to)sold[v.ean]=(sold[v.ean]||0)+Number(v.qty);
-  return Object.keys(inv.counts).map(e=>{const p=byCode(e)||{name:'Desconocido',ean:e,cost:0};const t=inv.snapshot[e]??0,c=inv.counts[e];return{p,e,t,c,d:c-t,v:(c-t)*(p.cost||0),s:sold[e]||0}}).sort((a,b)=>a.v-b.v)}
-function renderCmp(){const sel=$('#cmpSel'),prevV=sel.value;const invs=[...db.inventories].sort((a,b)=>b.start.localeCompare(a.start));
-  sel.innerHTML=invs.map(i=>`<option value="${esc(i.id)}">${esc(i.name)} · ${esc(i.zone||'')} · ${i.start.slice(0,10)}${i.closed?'':' (abierto)'}</option>`).join('');
+/* ---------- cuadre (pantalla) ---------- */
+const ST={ok:['ok','Cuadra'],falta:['low','Falta'],sobra:['over','Sobra'],nocontado:['','No contado'],sinbase:['','Sin control anterior'],base:['','Base']};
+const nn=v=>v==null?'—':num(v);
+function renderCmp(){const sel=$('#cmpSel'),prevV=sel.value;const invs=controls().reverse();
+  sel.innerHTML=invs.map(i=>`<option value="${esc(i.id)}">${esc(i.name)} · ${fdate(cdate(i))}${i.closed?'':' (en curso)'}</option>`).join('');
   if(prevV&&invs.some(i=>i.id===prevV))sel.value=prevV;const inv=db.inventories.find(i=>i.id===sel.value);
-  if(!inv){$('#cmpKpis').innerHTML='';$('#cmpBody').innerHTML='<tr><td colspan="6" class="hint">Todavía no hay inventarios. Abre uno en Escanear.</td></tr>';$('#cmpBarsCard').hidden=true;$('#cmpTitle').textContent='Comparativa';return}
-  const rows=cmpRows(inv),miss=rows.filter(r=>r.d<0),over=rows.filter(r=>r.d>0);const vm=miss.reduce((a,r)=>a+r.v,0),vo=over.reduce((a,r)=>a+r.v,0);
-  $('#cmpTitle').textContent=miss.length?`Faltan ${num(-miss.reduce((a,r)=>a+r.d,0))} unidades: ${eur(-vm)} a coste`:'Sin faltantes en lo contado';
-  $('#cmpKpis').innerHTML=`<div class="kpi"><b>${rows.length}</b><span>productos contados</span></div><div class="kpi ${miss.length?'bad':''}"><b>${miss.length}</b><span>con faltante</span></div><div class="kpi"><b>${over.length}</b><span>con sobrante (${eur(vo)})</span></div><div class="kpi ${vm+vo<0?'bad':'good'}"><b>${eur(vm+vo)}</b><span>diferencia neta</span></div>`;
-  const top=miss.slice(0,8),mx=Math.max(1,...top.map(r=>-r.v));$('#cmpBarsCard').hidden=!top.length;
-  $('#cmpBars').innerHTML=top.map(r=>`<div><span>${esc(r.p.name)}</span><i style="width:${(-r.v/mx*100).toFixed(1)}%"></i><span>${eur(-r.v)}</span></div>`).join('');
-  const only=$('#cmpOnlyDiff').checked;$('#cmpBody').innerHTML=rows.filter(r=>!only||r.d).map(r=>`<tr><td>${esc(label(r.p))}</td><td class="r">${num(r.t)}</td><td class="r">${num(r.c)}</td><td class="r ${r.d<0?'neg':r.d>0?'pos':''}">${r.d>0?'+':''}${num(r.d)}</td><td class="r ${r.v<0?'neg':''}">${eur(r.v)}</td><td class="r">${num(r.s)}</td></tr>`).join('')||'<tr><td colspan="6" class="hint">Todo cuadra.</td></tr>'}
-$('#cmpSel').onchange=renderCmp;$('#cmpOnlyDiff').onchange=renderCmp;
-const cmpSheet=inv=>cmpRows(inv).map(r=>({Codigo:r.e,Producto:r.p.name,Formato:r.p.format||'',Categoria:r.p.cat||'','Stock teorico':r.t,Contado:r.c,Diferencia:r.d,'Coste unitario':r.p.cost||0,'Valor diferencia':Math.round(r.v*100)/100,'Vendido en periodo':r.s}));
-$('#xlsCmp').onclick=async()=>{const inv=db.inventories.find(i=>i.id===$('#cmpSel').value);if(!inv)return;let log=inv.log||[];if(root){try{const q=await root.collection('inventarios').doc(inv.id).collection('lecturas').get();log=q.docs.map(d=>d.data()).sort((a,b)=>String(a.ts).localeCompare(String(b.ts)))}catch(e){}}const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(cmpSheet(inv)),'Comparativa');XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(log.filter(l=>l.ean).map(l=>({Fecha:l.ts,Codigo:l.ean,Producto:byCode(l.ean)?.name||'',Cambio:l.d??'',Fijado:l.set??'',Quien:l.who||l.dev||''}))),'Lecturas');xlsOut(wb,`inventario-${slug(inv.name)}-${inv.start.slice(0,10)}.xlsx`,'Inventario '+inv.name)};
-$('#shareCmp').onclick=()=>{const inv=db.inventories.find(i=>i.id===$('#cmpSel').value);if(!inv)return;const rows=cmpRows(inv).filter(r=>r.d);const vm=rows.reduce((a,r)=>a+r.v,0);const c=db.contacts;
-  sendText(`${c.name?c.name+' – ':''}${inv.name} (${inv.zone||''}) ${inv.start.slice(0,10)}\nContados: ${Object.keys(inv.counts).length} productos · Con diferencia: ${rows.length} · Neto: ${eur(vm)}\n\n${rows.slice(0,25).map(r=>`${r.d>0?'+':''}${r.d}  ${label(r.p)} (${eur(r.v)})`).join('\n')}${rows.length>25?'\n…':''}`,'Resumen de inventario',c.cEmail,c.cPhone)};
+  if(!inv){$('#cmpKpis').innerHTML='';$('#cmpPrev').textContent='';$('#cmpBody').innerHTML='<tr><td colspan="9" class="hint">Todavía no hay controles. Empieza uno en Escanear.</td></tr>';$('#cmpBarsCard').hidden=true;$('#cmpTitle').textContent='Cuadre de stock';return}
+  const {prev,per,rows}=cuadre(inv,$('#cmpZero').checked);
+  $('#pFrom').value=per.from;$('#pTo').value=per.to;$('#pFrom').disabled=!prev;
+  $('#cmpPrev').innerHTML=prev?`Se cuadra con <b>${esc(prev.name)}</b> (${fdate(cdate(prev))}). Ventas y compras del ${fdate(per.from)} al ${fdate(per.to)}${inv.pFrom||inv.pTo?' · <a href="#" id="pReset">volver a las fechas automáticas</a>':''}.`:'<b>Este es el primer control.</b> No hay uno anterior con el que cuadrar: servirá de base para el siguiente.';
+  const r$=$('#pReset');if(r$)r$.onclick=e=>{e.preventDefault();delete inv.pFrom;delete inv.pTo;save();renderCmp()};
+  const f=rows.filter(r=>r.st==='falta'),o=rows.filter(r=>r.st==='sobra'),ok=rows.filter(r=>r.st==='ok'),nc=rows.filter(r=>r.st==='nocontado');
+  const vf=f.reduce((a,r)=>a+r.val,0),vo=o.reduce((a,r)=>a+r.val,0);
+  $('#cmpTitle').textContent=!prev?'Primer control: base para el siguiente':(f.length||o.length)?`${f.length+o.length} descuadres · ${vf+vo<0?'faltan':'sobran'} ${eur(Math.abs(vf+vo))}`:nc.length?`Todo lo contado cuadra · ${nc.length} sin contar`:'Todo cuadra';
+  $('#cmpKpis').innerHTML=prev?`<div class="kpi good"><b>${ok.length}</b><span>cuadran</span></div><div class="kpi ${f.length?'bad':''}"><b>${f.length}</b><span>con falta (${eur(-vf)})</span></div><div class="kpi"><b>${o.length}</b><span>con sobra (${eur(vo)})</span></div><div class="kpi"><b>${nc.length}</b><span>sin contar</span></div>`:`<div class="kpi"><b>${Object.keys(inv.counts).length}</b><span>productos contados</span></div>`;
+  const top=f.slice().sort((a,b)=>a.val-b.val).slice(0,8),mx=Math.max(1,...top.map(r=>-r.val));$('#cmpBarsCard').hidden=!top.length;
+  $('#cmpBars').innerHTML=top.map(r=>`<div><span>${esc(r.p.name)}</span><i style="width:${(-r.val/mx*100).toFixed(1)}%"></i><span>${eur(-r.val)}</span></div>`).join('');
+  const only=$('#cmpOnlyDiff').checked&&prev;
+  $('#cmpBody').innerHTML=rows.filter(r=>!only||!['ok'].includes(r.st)).map(r=>{const [c,t]=ST[r.st];return`<tr class="${r.st==='falta'||r.st==='sobra'?'bad':''}"><td>${esc(label(r.p))}<br><span class="tag ${c}">${t}${r.d?' '+Math.abs(r.d):''}</span></td><td class="r">${nn(r.a)}</td><td class="r">${r.c?'+'+num(r.c):'0'}</td><td class="r">${r.v?'−'+num(r.v):'0'}</td><td class="r">${r.mr?'−'+num(r.mr):'0'}</td><td class="r"><b>${nn(r.exp)}</b></td><td class="r"><b>${nn(r.cur)}</b></td><td class="r ${r.d<0?'neg':r.d>0?'pos':''}">${r.d==null?'':(r.d>0?'+':'')+num(r.d)}</td><td class="r ${r.val<0?'neg':''}">${r.d?eur(r.val):''}</td></tr>`}).join('')||`<tr><td colspan="9" class="hint">${prev?'Todo cuadra.':'Sin datos.'}</td></tr>`}
+$('#cmpSel').onchange=renderCmp;$('#cmpOnlyDiff').onchange=renderCmp;$('#cmpZero').onchange=renderCmp;
+const selInv=()=>db.inventories.find(i=>i.id===$('#cmpSel').value);
+$('#pFrom').onchange=e=>{const inv=selInv();if(!inv)return;const per=period(inv,prevControl(inv));if(e.target.value&&e.target.value!==per.dFrom)inv.pFrom=e.target.value;else delete inv.pFrom;save();renderCmp()};
+$('#pTo').onchange=e=>{const inv=selInv();if(!inv)return;const per=period(inv,prevControl(inv));if(e.target.value&&e.target.value!==per.dTo)inv.pTo=e.target.value;else delete inv.pTo;save();renderCmp()};
+$('#cuV').onchange=e=>{const f=e.target.files[0];e.target.value='';const inv=selInv();if(f)importMovs(f,'venta',inv?period(inv,prevControl(inv)).to:today(),renderCmp)};
+$('#cuC').onchange=e=>{const f=e.target.files[0];e.target.value='';const inv=selInv();if(f)importMovs(f,'entrada',inv?period(inv,prevControl(inv)).to:today(),renderCmp)};
+const stName={ok:'Cuadra',falta:'Falta',sobra:'Sobra',nocontado:'No contado',sinbase:'Sin control anterior',base:'Base'};
+const cmpSheet=(inv,zero)=>cuadre(inv,zero).rows.map(r=>({Codigo:r.e,Producto:r.p.name,Formato:r.p.format||'','Control anterior':r.a??'',Compras:r.c,Ventas:r.v,Mermas:r.mr,'Deberia haber':r.exp??'','Control actual':r.cur??'','Descuadre (uds)':r.d??'','Coste unitario':r.p.cost||0,'Descuadre (EUR)':r.d?Math.round(r.val*100)/100:'',Estado:stName[r.st]}));
+$('#xlsCmp').onclick=async()=>{const inv=selInv();if(!inv)return;const zero=$('#cmpZero').checked;const {prev,per,rows}=cuadre(inv,zero);let log=inv.log||[];if(root){try{const q=await root.collection('inventarios').doc(inv.id).collection('lecturas').get();log=q.docs.map(d=>d.data()).sort((a,b)=>String(a.ts).localeCompare(String(b.ts)))}catch(e){}}
+  const tot=k=>rows.filter(r=>r.st===k);const wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['Cuadre de stock',db.contacts.name||''],[],['Control anterior',prev?prev.name:'(ninguno: primer control)',prev?fdate(cdate(prev)):''],['Control actual',inv.name,fdate(cdate(inv))],['Ventas y compras',prev?`del ${fdate(per.from)} al ${fdate(per.to)}`:''],[],['Productos que cuadran',tot('ok').length],['Productos con falta',tot('falta').length,Math.round(tot('falta').reduce((a,r)=>a+r.val,0)*100)/100],['Productos con sobra',tot('sobra').length,Math.round(tot('sobra').reduce((a,r)=>a+r.val,0)*100)/100],['Productos sin contar',tot('nocontado').length],[],['Formula','Control anterior + Compras - Ventas - Mermas = Deberia haber; Descuadre = Control actual - Deberia haber']]),'Resumen');
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(cmpSheet(inv,zero)),'Cuadre');
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(log.filter(l=>l.ean).map(l=>({Fecha:l.ts,Codigo:l.ean,Producto:byCode(l.ean)?.name||'',Cambio:l.d??'',Fijado:l.set??'',Quien:l.who||l.dev||''}))),'Lecturas');
+  xlsOut(wb,`cuadre-${slug(inv.name)}-${cdate(inv)}.xlsx`,'Cuadre '+inv.name)};
+$('#shareCmp').onclick=()=>{const inv=selInv();if(!inv)return;const {prev,per,rows}=cuadre(inv,$('#cmpZero').checked);const c=db.contacts;const bad=rows.filter(r=>r.st==='falta'||r.st==='sobra');const nc=rows.filter(r=>r.st==='nocontado').length;
+  const head=`${c.name?c.name+' – ':''}Cuadre ${inv.name} (${fdate(cdate(inv))})`+(prev?`\nFrente a ${prev.name} (${fdate(cdate(prev))}). Ventas y compras del ${fdate(per.from)} al ${fdate(per.to)}.\nCuadran: ${rows.filter(r=>r.st==='ok').length} · Descuadres: ${bad.length} · Sin contar: ${nc} · Neto: ${eur(bad.reduce((a,r)=>a+r.val,0))}`:'\nPrimer control (base).');
+  sendText(head+(bad.length?'\n\n'+bad.slice(0,25).map(r=>`${r.d<0?'FALTA':'SOBRA'} ${Math.abs(r.d)} · ${label(r.p)}: ${r.a} + ${r.c} − ${r.v}${r.mr?' − '+r.mr:''} = ${r.exp}, contado ${r.cur} (${eur(r.val)})`).join('\n')+(bad.length>25?'\n…':''):''),'Cuadre de stock',c.cEmail,c.cPhone)};
 
 /* ---------- movimientos ---------- */
+const TN={venta:'Venta',entrada:'Compra',merma:'Merma',ajuste:'Ajuste'};
 function renderMov(){$('#movDate').value=$('#movDate').value||today();$('#prodList').innerHTML=db.products.map(p=>`<option value="${esc(p.ean)}">${esc(label(p))}</option>`).join('');
-  $('#movBody').innerHTML=[...db.movements].sort((a,b)=>b.ts.localeCompare(a.ts)).slice(0,60).map(v=>`<tr><td>${esc(v.date)}</td><td><span class="tag">${esc(v.type)}</span></td><td>${esc(label(byCode(v.ean)))}${v.note?'<br><span class="hint">'+esc(v.note)+'</span>':''}</td><td class="r ${sign[v.type]*v.qty<0?'neg':'pos'}">${sign[v.type]*v.qty>0?'+':''}${num(sign[v.type]*v.qty)}</td><td><button class="b alt sm" data-del="${esc(v.id)}" aria-label="Borrar">✕</button></td></tr>`).join('')||'<tr><td colspan="5" class="hint">Sin movimientos.</td></tr>'}
+  $('#movBody').innerHTML=[...db.movements].sort((a,b)=>b.ts.localeCompare(a.ts)).slice(0,60).map(v=>`<tr><td>${esc(v.date)}</td><td><span class="tag">${esc(TN[v.type]||v.type)}</span></td><td>${esc(label(byCode(v.ean)))}${v.note?'<br><span class="hint">'+esc(v.note)+'</span>':''}</td><td class="r ${sign[v.type]*v.qty<0?'neg':'pos'}">${sign[v.type]*v.qty>0?'+':''}${num(sign[v.type]*v.qty)}</td><td><button class="b alt sm" data-del="${esc(v.id)}" aria-label="Borrar">✕</button></td></tr>`).join('')||'<tr><td colspan="5" class="hint">Sin movimientos.</td></tr>'}
 $('#movBody').onclick=e=>{const b=e.target.closest('[data-del]');if(!b)return;const i=db.movements.findIndex(v=>v.id===b.dataset.del);const [r]=db.movements.splice(i,1);save();renderMov();undoToast('Movimiento borrado',()=>{db.movements.push(r);save();renderMov()})};
 $('#addMov').onclick=()=>{const p=findProd($('#movProd').value);if(!p)return toast('Producto no encontrado');const q=Number($('#movQty').value);if(!q)return toast('Indica una cantidad');const d=$('#movDate').value||today();
   db.movements.push({id:uid(),ts:d===today()?nowIso():d+'T12:00:00.000Z',date:d,type:$('#movType').value,ean:p.ean,qty:q,note:$('#movNote').value.trim()});save();$('#movProd').value='';$('#movQty').value=1;$('#movNote').value='';renderMov();toast('Registrado: '+label(p))};
@@ -375,13 +426,22 @@ const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').re
 const pick=(o,keys)=>{for(const k in o)if(keys.includes(norm(k)))return o[k]};
 async function readSheet(f){let wb;if(/\.(csv|txt)$/i.test(f.name)){const t=(await f.text()).replace(/^\ufeff/,'');const l=t.split('\n')[0];const fs=(l.split(';').length>l.split(',').length)?';':(l.split('\t').length>l.split(',').length?'\t':',');wb=XLSX.read(t,{type:'string',FS:fs,raw:true})}else wb=XLSX.read(await f.arrayBuffer(),{cellDates:true});return XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:''})}
 const toDate=v=>{if(v instanceof Date)return v.getFullYear()+'-'+String(v.getMonth()+1).padStart(2,'0')+'-'+String(v.getDate()).padStart(2,'0');const s=String(v).trim();let m=s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})/);if(m)return(m[3].length===2?'20'+m[3]:m[3])+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0');m=s.match(/^\d{4}-\d{2}-\d{2}/);return m?m[0]:today()};
-$('#salesIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const rows=await readSheet(f);let ok=0,unk=new Set();for(const r of rows){const code=String(pick(r,['codigo','ean','codigobarras','cod','barcode','sku'])??'').trim();const q=Number(String(pick(r,['cantidad','unidades','uds','qty','cant'])??'').replace(',','.'));if(!code||!q)continue;if(!byCode(code)){unk.add(code);continue}
-  let t=norm(pick(r,['tipo','type'])||'venta');t=t.startsWith('ent')||t.startsWith('comp')?'entrada':t.startsWith('mer')||t.startsWith('rot')?'merma':t.startsWith('aju')?'ajuste':'venta';const d=toDate(pick(r,['fecha','date','dia'])||today());
-  db.movements.push({id:uid(),ts:d+'T12:00:00.000Z',date:d,type:t,ean:code,qty:q,note:'Importado '+f.name});ok++}
-  save();renderMov();toast(`${ok} líneas importadas${unk.size?` · ${unk.size} códigos desconocidos`:''}`);if(unk.size)dialog(`<h3 style="margin-top:0">Códigos sin producto</h3><p class="hint">Dalos de alta en Más → Nuevo producto y vuelve a importar esas líneas.</p><pre>${esc([...unk].join('\n'))}</pre>`,'Entendido',()=>{})}catch(err){toast('No se pudo leer el archivo')}};
-$('#tplSales').onclick=()=>{const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet([{fecha:today(),codigo:db.products[0]?.ean||'8410000000016',cantidad:12,tipo:'venta'}]),'Ventas');xlsOut(wb,'plantilla-ventas.xlsx')};
+async function importMovs(f,type,defDate,after){try{const rows=await readSheet(f);const lines=[],unk=new Set();let hasDate=false;
+  for(const r of rows){const code=String(pick(r,['codigo','ean','codigobarras','cod','barcode','sku'])??'').trim();const q=Number(String(pick(r,['cantidad','unidades','uds','qty','cant'])??'').replace(',','.'));if(!code||!q)continue;if(!byCode(code)){unk.add(code);continue}
+    let t=type;if(!t){t=norm(pick(r,['tipo','type'])||'venta');t=t.startsWith('ent')||t.startsWith('comp')?'entrada':t.startsWith('mer')||t.startsWith('rot')?'merma':'venta'}
+    const fd=pick(r,['fecha','date','dia']);if(fd)hasDate=true;lines.push({code,q,t,fd})}
+  if(!lines.length){toast(unk.size?'Ningún código del archivo está en el catálogo':'No encuentro columnas codigo y cantidad');return}
+  const nm=type==='entrada'?'compras':type==='venta'?'ventas':'movimientos';
+  const go=d=>{for(const l of lines){const dt=l.fd?toDate(l.fd):d;db.movements.push({id:uid(),ts:dt+'T12:00:00.000Z',date:dt,type:l.t,ean:l.code,qty:l.q,note:'Importado '+f.name})}save();renderMov();after&&after();
+    toast(`${lines.length} líneas de ${nm} importadas${unk.size?` · ${unk.size} códigos desconocidos`:''}`);
+    if(unk.size)setTimeout(()=>dialog(`<h3 style="margin-top:0">Códigos sin producto</h3><p class="hint">Estas líneas no se han importado. Da de alta los productos en Más → Nuevo producto y vuelve a importarlas.</p><pre>${esc([...unk].join('\n'))}</pre>`,'Entendido',()=>{}),400)};
+  if(hasDate)go(defDate||today());else dialog(`<h3 style="margin-top:0">Importar ${nm}</h3><p>${lines.length} líneas sin fecha. ¿A qué día las apunto?</p><label class="f">Fecha<input type="date" name="d" value="${defDate||today()}" required></label><p class="hint">Para el cuadre basta con que la fecha caiga dentro del periodo entre los dos controles.</p>`,'Importar',fm=>go(fm.d.value||today()))}
+  catch(err){toast('No se pudo leer el archivo')}}
+$('#salesIn').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)importMovs(f,'venta',today())};
+$('#buyIn').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)importMovs(f,'entrada',today())};
+$('#tplSales').onclick=()=>{const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet((db.products.length?db.products:[{ean:'8410000000016',name:'Agua mineral'}]).map(p=>({codigo:p.ean,producto:p.name,cantidad:'',fecha:''}))),'Ventas o compras');xlsOut(wb,'plantilla-ventas-compras.xlsx')};
 $('#xlsMov').onclick=()=>{const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(movSheet()),'Movimientos');xlsOut(wb,`movimientos-${today()}.xlsx`,'Movimientos')};
-const movSheet=()=>db.movements.map(v=>({Fecha:v.date,Tipo:v.type,Codigo:v.ean,Producto:byCode(v.ean)?.name||'',Cantidad:sign[v.type]*v.qty,Nota:v.note||''}));
+const movSheet=()=>db.movements.map(v=>({Fecha:v.date,Tipo:TN[v.type]||v.type,Codigo:v.ean,Producto:byCode(v.ean)?.name||'',Cantidad:sign[v.type]*v.qty,Nota:v.note||''}));
 
 /* ---------- productos ---------- */
 function renderMore(){renderSync();const q=$('#prodSearch').value.toLowerCase();$('#prodBody').innerHTML=[...db.products].sort((a,b)=>a.name.localeCompare(b.name)).filter(p=>!q||(p.name+p.ean+p.cat+p.format).toLowerCase().includes(q)).map(p=>`<tr><td>${esc(p.name)}<br><span class="hint">${esc(p.cat)}</span></td><td>${esc(p.ean)}</td><td>${esc(p.format)}${p.pack>1?' · caja '+p.pack:''}</td><td class="r">${eur(p.cost||0)}</td><td class="r">${eur(p.price||0)}</td><td><button class="b alt sm" data-ed="${esc(p.ean)}">Editar</button></td></tr>`).join('')||'<tr><td colspan="6" class="hint">Sin productos. Crea uno, importa tu catálogo o carga el ejemplo.</td></tr>';
@@ -435,28 +495,32 @@ function editProduct(p,after){const isNew=!byCode(p.ean||'');const v=k=>esc(p[k]
   $('#lookBtn').onclick=()=>look(false);
   if(isNew&&p.ean&&!p.name)look(true);
   const d=$('#delProd');if(d)d.onclick=()=>{if(db.movements.some(m=>m.ean===p.ean)){toast('Tiene movimientos: no se puede eliminar');return}db.products=db.products.filter(x=>x.ean!==p.ean);save();$('#dlg').close();renderMore()}}
-$('#prodIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const rows=await readSheet(f);let n=0;for(const r of rows){const ean=String(pick(r,['codigo','ean','codigobarras','barcode','sku'])??'').trim(),name=String(pick(r,['nombre','producto','descripcion','name'])??'').trim();if(!ean||!name)continue;
+$('#prodIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const rows=await readSheet(f);let n=0;const stk={};for(const r of rows){const ean=String(pick(r,['codigo','ean','codigobarras','barcode','sku'])??'').trim(),name=String(pick(r,['nombre','producto','descripcion','name'])??'').trim();if(!ean||!name)continue;
   const np={ean,name,format:String(pick(r,['formato','envase','format'])??''),cat:String(pick(r,['categoria','familia','category'])??''),pack:Number(pick(r,['udscaja','unidadescaja','pack','caja']))||1,min:Number(pick(r,['minimo','stockminimo','min']))||0,cost:Number(String(pick(r,['coste','costo','cost','preciocompra'])??'').replace(',','.'))||0,price:Number(String(pick(r,['pvp','precio','price','precioventa'])??'').replace(',','.'))||0};
-  const i=db.products.findIndex(x=>x.ean===ean);i>=0?db.products[i]=np:db.products.push(np);n++;const st=Number(pick(r,['stock','existencias','stockinicial']));if(st)db.movements.push({id:uid(),ts:nowIso(),date:today(),type:'ajuste',ean,qty:st,note:'Stock inicial importado'})}
-  save();renderMore();toast(n+' productos importados')}catch(err){toast('No se pudo leer el archivo')}};
+  const i=db.products.findIndex(x=>x.ean===ean);i>=0?db.products[i]=np:db.products.push(np);n++;const sr=pick(r,['stock','existencias','stockinicial']);if(sr!==''&&sr!=null&&!isNaN(Number(sr)))stk[ean]=Number(sr)}
+  if(Object.keys(stk).length)db.inventories.push({id:uid(),name:'Stock inicial (catálogo)',date:today(),zone:'Importado de '+f.name,who:'',start:nowIso(),counts:stk,log:[],closed:nowIso()});
+  save();renderMore();renderScan();toast(n+' productos importados'+(Object.keys(stk).length?' y su stock como control inicial':''))}catch(err){toast('No se pudo leer el archivo')}};
 $('#tplProd').onclick=()=>{const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet([{codigo:'8410000000016',nombre:'Agua mineral',formato:'Botella 1,5 L',categoria:'Agua',uds_caja:6,minimo:60,coste:0.22,pvp:0.6,stock:0}]),'Catalogo');xlsOut(wb,'plantilla-catalogo.xlsx')};
 
 /* ---------- Excel completo, copias ---------- */
 $('#xlsAll').onclick=()=>{const m=stockMap(),wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(stockSheet(m)),'Stock');XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(movSheet()),'Movimientos');
-  for(const inv of [...db.inventories].sort((a,b)=>b.start.localeCompare(a.start)).slice(0,10))XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(cmpSheet(inv)),('Inv '+inv.start.slice(0,10)+' '+inv.id.slice(-3)).slice(0,31));xlsOut(wb,`stock-completo-${today()}.xlsx`,'Informe de stock')};
+  for(const inv of controls().reverse().slice(0,10))XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(cmpSheet(inv,false)),('Cuadre '+cdate(inv)+' '+inv.id.slice(-3)).slice(0,31));xlsOut(wb,`stock-completo-${today()}.xlsx`,'Informe de stock')};
 const stockSheet=m=>db.products.map(p=>({Codigo:p.ean,Producto:p.name,Formato:p.format,Categoria:p.cat,'Uds caja':p.pack,Stock:m[p.ean]||0,Minimo:p.min,'Bajo minimo':(m[p.ean]||0)<=(p.min||0)?'SI':'','Coste':p.cost,'Valor coste':Math.round((m[p.ean]||0)*(p.cost||0)*100)/100,PVP:p.price}));
 $('#xlsStock').onclick=()=>{const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(stockSheet(stockMap())),'Stock');xlsOut(wb,`stock-${today()}.xlsx`,'Stock')};
 $('#backup').onclick=()=>shareFile(new Blob([JSON.stringify(db)],{type:'application/json'}),`copia-stock-${today()}.json`,'Copia de seguridad');
 $('#restoreIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const d=JSON.parse(await f.text());if(!Array.isArray(d.products))throw 0;dialog('<h3 style="margin-top:0">Restaurar copia</h3><p>'+(root?'Se sustituirán los datos de <b>todos los móviles</b> de la empresa.':'Se sustituirán todos los datos de este dispositivo.')+'</p>','Restaurar',()=>{db=Object.assign({products:[],movements:[],inventories:[],contacts:{},activeInv:null},d);save();renderAll();toast('Copia restaurada')})}catch(err){toast('Archivo no válido')}};
-$('#wipe').onclick=()=>dialog('<h3 style="margin-top:0">Borrar todos los datos</h3><p>'+(root?'Se borrarán para <b>todos los móviles</b> de la empresa.':'Productos, movimientos e inventarios de este dispositivo.')+' Haz antes una copia de seguridad.</p>','Borrar todo',()=>{const old=JSON.stringify(db);db={products:[],movements:[],inventories:[],contacts:{},activeInv:null};save();renderAll();undoToast('Datos borrados',()=>{db=JSON.parse(old);save();renderAll()})});
-$('#sample').onclick=()=>confirmShared('Los datos de ejemplo sustituirán el catálogo, las ventas y los inventarios de toda la empresa.',loadSample);
+$('#wipe').onclick=()=>dialog('<h3 style="margin-top:0">Borrar todos los datos</h3><p>'+(root?'Se borrarán para <b>todos los móviles</b> de la empresa.':'Productos, ventas, compras y controles de este dispositivo.')+' Haz antes una copia de seguridad.</p>','Borrar todo',()=>{const old=JSON.stringify(db);db={products:[],movements:[],inventories:[],contacts:{},activeInv:null};save();renderAll();undoToast('Datos borrados',()=>{db=JSON.parse(old);save();renderAll()})});
+$('#sample').onclick=()=>confirmShared('Los datos de ejemplo sustituirán el catálogo, las ventas y los controles de toda la empresa.',loadSample);
 function loadSample(){const P=[['8410000000016','Agua mineral','Botella 1,5 L','Agua',6,60,.22,.6],['8410000000023','Agua mineral','Botella 0,5 L','Agua',24,96,.14,.45],['8410000000030','Refresco de cola','Lata 33 cl','Refrescos',24,96,.38,1.1],['8410000000047','Refresco de cola zero','Lata 33 cl','Refrescos',24,72,.38,1.1],['8410000000054','Refresco de naranja','Lata 33 cl','Refrescos',24,48,.35,1],['8410000000061','Tónica','Botella 20 cl','Refrescos',24,48,.42,1.3],['8410000000078','Cerveza lager','Botella 33 cl','Cerveza',24,120,.48,1.4],['8410000000085','Cerveza sin alcohol','Lata 33 cl','Cerveza',24,48,.45,1.3],['8410000000092','Cerveza lager','Barril 30 L','Cerveza',1,4,58,0],['8410000000108','Vino tinto crianza','Botella 75 cl','Vino',6,24,3.9,9.5],['8410000000115','Vino blanco verdejo','Botella 75 cl','Vino',6,18,3.2,8],['8410000000122','Zumo de naranja','Brik 1 L','Zumos',12,24,.85,2.1],['8410000000139','Bebida isotónica','Botella 50 cl','Refrescos',12,24,.6,1.6],['8410000000146','Ginebra','Botella 70 cl','Destilados',6,6,9.8,19],['8410000000153','Ron añejo','Botella 70 cl','Destilados',6,6,11.5,22]];
   db.products=P.map(([ean,name,format,cat,pack,min,cost,price])=>({ean,name,format,cat,pack,min,cost,price}));db.movements=[];db.inventories=[];db.activeInv=null;
-  const d0=new Date();d0.setDate(d0.getDate()-30);const ds=k=>{const d=new Date(d0);d.setDate(d.getDate()+k);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
-  let seed=7;const rnd=()=>(seed=(seed*9301+49297)%233280)/233280;
-  for(const p of db.products){db.movements.push({id:uid(),ts:ds(0)+'T08:00:00.000Z',date:ds(0),type:'entrada',ean:p.ean,qty:p.min*3,note:'Stock inicial (ejemplo)'});for(let k=1;k<28;k+=3)db.movements.push({id:uid(),ts:ds(k)+'T12:00:00.000Z',date:ds(k),type:'venta',ean:p.ean,qty:Math.max(1,Math.round(p.min*.22*rnd())),note:'Ventas TPV (ejemplo)'})}
-  const snap=stockMap(),counts={};db.products.forEach((p,i)=>{if(i<12)counts[p.ean]=Math.max(0,snap[p.ean]-(i%4===1?Math.ceil(p.pack/2):i%5===2?p.pack:0)+(i===6?2:0))});
-  db.inventories.push({id:uid(),name:'Inventario de ejemplo',zone:'Almacén principal',who:'Demo',start:ds(28)+'T18:00:00.000Z',snapshot:snap,counts,log:[],closed:null});db.activeInv=db.inventories[0].id;
+  const d1=addDay(today(),-30),d2=today();let seed=7;const rnd=()=>(seed=(seed*9301+49297)%233280)/233280;
+  const c1={},c2={};db.products.forEach((p,i)=>{c1[p.ean]=p.min*2+Math.round(rnd()*p.min);
+    db.movements.push({id:uid(),ts:addDay(d1,12)+'T09:00:00.000Z',date:addDay(d1,12),type:'entrada',ean:p.ean,qty:p.pack*Math.max(1,Math.round(p.min/p.pack)),note:'Compra proveedor (ejemplo)'});
+    let sold=0;for(let k=2;k<=29;k+=3){const q=Math.max(1,Math.round(p.min*.2*rnd()));sold+=q;db.movements.push({id:uid(),ts:addDay(d1,k)+'T12:00:00.000Z',date:addDay(d1,k),type:'venta',ean:p.ean,qty:q,note:'Ventas TPV (ejemplo)'})}
+    if(i===9)db.movements.push({id:uid(),ts:addDay(d1,20)+'T10:00:00.000Z',date:addDay(d1,20),type:'merma',ean:p.ean,qty:1,note:'Botella rota (ejemplo)'})});
+  db.inventories.push({id:uid(),name:'Control de noviembre',date:d1,zone:'Almacén principal',who:'Demo',start:d1+'T19:00:00.000Z',counts:c1,log:[],closed:d1+'T20:00:00.000Z'});
+  const cur={id:uid(),name:'Control de diciembre',date:d2,zone:'Almacén principal',who:'Demo',start:nowIso(),counts:c2,log:[],closed:null};db.inventories.push(cur);
+  const em=expectedMap(cur);db.products.forEach((p,i)=>{if(i<12)c2[p.ean]=Math.max(0,em[p.ean]-(i%4===1?Math.ceil(p.pack/2):i%5===2?p.pack:0)+(i===6?2:0))});db.activeInv=cur.id;
   db.contacts=Object.assign({name:'Distribuciones de ejemplo'},db.contacts);save();renderAll();toast('Datos de ejemplo cargados')}
 
 /* ---------- compartir / descargar ---------- */
@@ -500,7 +564,7 @@ function setDot(){const d=$('#syncDot');d.hidden=!root;if(!root)return;const val
 addEventListener('online',setDot);addEventListener('offline',setDot);
 
 function remoteChanged(){saveLocal();clearTimeout(rtimer);rtimer=setTimeout(()=>{if($('#dlg').open&&cur!=='scan')return;
-  if(cur==='scan'){const ae=document.activeElement;$('#invPill').textContent=activeInv()?`${activeInv().name} · ${activeInv().zone||''}`:'Sin inventario abierto';
+  if(cur==='scan'){const ae=document.activeElement;$('#invPill').textContent=activeInv()?`${activeInv().name} · ${fdate(cdate(activeInv()))}`:'Sin control abierto';
     if(!!activeInv()!==!$('#inInv').hidden)renderScan();else{renderCounts();if(!(ae&&ae.closest('#lastCard')))renderLast()}}
   else render[cur]&&render[cur]()},120)}
 
@@ -535,7 +599,7 @@ function pushSync(){if(!root||!base)return;const ops=[];
     if(prevJ!==j){if(!prevJ){const v=clean(d);ops.push(b=>b.set(ref,v))}
       else{const prev=JSON.parse(prevJ),pc=prev.counts||{},nc=d.counts||{};delete prev.counts;const rest=Object.assign({},d);delete rest.counts;
         if(JSON.stringify(prev)!==JSON.stringify(rest)){const v=clean(rest);ops.push(b=>b.set(ref,v,{merge:true}))}
-        const upd=[];for(const e of new Set([...Object.keys(pc),...Object.keys(nc)])){const fp=new firebase.firestore.FieldPath('counts',e);
+        const upd=[];for(const k in prev)if(!(k in rest))upd.push(k,FV().delete());for(const e of new Set([...Object.keys(pc),...Object.keys(nc)])){const fp=new firebase.firestore.FieldPath('counts',e);
           if(!(e in nc))upd.push(fp,FV().delete());else if(!(e in pc)||nc[e]!==pc[e])upd.push(fp,FV().increment(nc[e]-(pc[e]||0)))}
         if(upd.length)ops.push(b=>b.update(ref,...upd))}
       base.inventories[inv.id]=j}
@@ -557,7 +621,7 @@ function doJoin(o){stopJoinScan();const go=()=>{sync={cfg:o.f,code:o.c,device:($
   if(db.products.length||db.movements.length)dialog('<h3 style="margin-top:0">Unirse a la empresa</h3><p>Los datos que hay ahora en este móvil se sustituirán por los compartidos de la empresa. Si los necesitas, haz antes una copia de seguridad.</p>','Unirme',go);else go()}
 
 function renderSync(){const b=$('#syncBody');$('#dataHint').textContent=root?'Los datos se comparten en tiempo real con todos los móviles unidos y también se guardan en este, para trabajar sin cobertura.':'Los datos se guardan en este dispositivo. Haz copia de seguridad o pásala a otro móvil con los botones de abajo.';
-  if(root){b.innerHTML=`<p class="hint">Todos los móviles unidos ven el mismo catálogo, stock, ventas e inventarios al momento, y pueden contar a la vez el mismo inventario. Sin cobertura se sigue trabajando y se envía al volver la conexión.</p>
+  if(root){b.innerHTML=`<p class="hint">Todos los móviles unidos ven el mismo catálogo, ventas, compras y controles al momento, y pueden contar a la vez el mismo control. Sin cobertura se sigue trabajando y se envía al volver la conexión.</p>
     <p><b>Para unir otro móvil:</b> instala la app en él, ve a Más → «Unirme con QR» y escanea este código.</p><div class="qrbox">${qrSvg(joinString())}</div>
     <label class="f">Nombre de este móvil (aparece en las lecturas)<input id="devName" value="${esc(sync.device||'')}" placeholder="Móvil de Ana"></label>
     <div class="row"><button class="b alt sm" id="shareJoin">Enviar código de unión</button><button class="b warn sm" id="unsync">Desconectar este móvil</button></div>

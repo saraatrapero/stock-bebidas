@@ -2,15 +2,23 @@
 
 Es una web instalable (PWA): funciona en iPhone, Android, tablet y ordenador con el mismo código, sin pasar por App Store ni Google Play, y sigue funcionando sin cobertura dentro del almacén.
 
-## Qué hace
-- **Escanear**: abre un inventario (nombre, zona, quién cuenta). La cámara se abre sola y lee en directo, sin hacer foto: en Android con el detector nativo del sistema y en iPhone con ZXing a resolución completa. Lee códigos EAN-13, EAN-8, UPC, Code128, Code39, ITF y QR con la cámara trasera, pita y vibra en cada lectura y suma unidades (+1, +6, +12, una caja o un total exacto). Si el código no está en el catálogo, la app lo busca en internet (Open Food Facts, base de datos abierta con millones de productos) y rellena sola el nombre, la marca, el formato, la categoría y la foto, que solo hay que revisar y guardar. Si no lo encuentra, ofrece buscarlo en Google. También acepta una foto del código o un lector de códigos USB o Bluetooth, que escribe en el campo de texto.
-- **Varios móviles**: cada persona cuenta su zona, pulsa «Enviar mi recuento» (por WhatsApp, correo, Drive…) y el responsable lo junta con «Juntar recuento de otro móvil», sumando o quedándose con el mayor.
-- **Stock**: el stock teórico sale de entradas − ventas − mermas ± ajustes, con valor a coste, avisos de bajo mínimo y un pedido sugerido al proveedor redondeado a cajas.
-- **Comparar**: muestra el teórico frente a lo contado, la diferencia en unidades y en euros, las ventas del periodo y dónde falta más.
-- **Ventas**: registro manual, o importación desde Excel o CSV del TPV o del ERP (columnas `codigo`, `cantidad`, `fecha` y `tipo`).
-- **Cerrar inventario**: regulariza el stock teórico a lo contado.
-- **Exportar**: Excel de comparativa con hoja de lecturas, de stock, de movimientos o completo. Resúmenes por WhatsApp o correo a los contactos guardados.
-- **Datos**: copia de seguridad o restauración en JSON e importación del catálogo desde Excel.
+## Cómo funciona: el cuadre de stock
+La app cuadra cada **control de stock** con el anterior:
+
+**Control anterior + compras − ventas − mermas = lo que debería haber**
+
+Si lo contado en el control actual no coincide, se marca como **descuadre**: *falta* si hay menos de lo que debería y *sobra* si hay más. Cada descuadre se muestra en unidades y en euros a coste.
+
+1. **Escanear → Empezar control.** Contáis el almacén escaneando cada producto con la cámara. Se lee en directo, sin hacer foto, y varios móviles pueden contar a la vez.
+2. **Ventas → Importar ventas / Importar compras.** Cargáis los Excel o CSV que os da vuestro sistema, con las columnas `codigo` y `cantidad` y, si la hay, `fecha`. Si no traen fecha, la app pregunta a qué día apuntarlas. También se puede hacer desde la pestaña **Cuadre** con «Importar ventas/compras del periodo».
+3. **Cuadre.** Para cada producto muestra: control anterior, + compras, − ventas, − mermas, = debería haber, control actual, descuadre y su valor en €. Se pueden filtrar solo los descuadres, ver dónde falta más, exportar a Excel (hojas Resumen, Cuadre y Lecturas) y enviar el resumen por WhatsApp o correo.
+4. **Terminar control.** Ese control pasa a ser la base del siguiente.
+
+- **Periodo:** se cuentan las ventas y compras desde el día siguiente al control anterior hasta el día del control actual, ambos incluidos. Las fechas se pueden cambiar en la pestaña Cuadre.
+- **Primer control:** si aún no tenéis ninguno, el primero sirve de base. Si ya tenéis el último recuento en Excel, usad **Importar un control desde Excel**, o la columna `stock` de la plantilla de catálogo.
+- **Productos sin contar:** aparecen como «No contado», no como descuadre. Se puede marcar «Lo no contado cuenta como 0».
+- **Stock:** la pestaña Stock muestra el stock esperado hoy: último control + compras − ventas desde entonces, con avisos de bajo mínimo y un pedido sugerido.
+- **Códigos nuevos:** si escaneáis un código que no está en el catálogo, la app lo busca en internet (Open Food Facts) y rellena sola el nombre, el formato, la categoría y la foto.
 
 ## Publicarla (hace falta HTTPS para la cámara)
 Sube esta carpeta tal cual a cualquier hosting estático con HTTPS: GitHub Pages, Netlify o Cloudflare Pages. Después:
