@@ -44,9 +44,9 @@ service cloud.firestore {
       match /inventarios/{id} {
         allow read: if member();
         allow create, delete: if resp();
-        // El contador solo puede cambiar las cantidades contadas de un control abierto.
+        // El contador solo puede cambiar las cantidades contadas y las notas de un control abierto.
         allow update: if resp() || (member() && resource.data.closed == null
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['counts']));
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['counts', 'notes']));
         match /lecturas/{l} {
           allow read: if resp();
           allow create: if member();

@@ -85,7 +85,24 @@ tr.bad td{background:light-dark(#ffd3cf,#3a1d22)}
 #pad .presets{display:flex;gap:6px;margin-bottom:8px}#pad .presets button{flex:1;font:700 16px "Libre Franklin",sans-serif;min-height:44px;border-radius:10px;border:2px solid var(--teal);background:transparent;color:var(--teal);cursor:pointer}
 #pad .keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}#pad .keys button{font:700 24px "Libre Franklin",sans-serif;min-height:56px;border-radius:10px;border:1px solid var(--line);background:light-dark(#fff,#1c1512);color:var(--ink);cursor:pointer}
 #pad .keys button.go{background:var(--teal);color:#fff;border:0;font-size:20px}
-.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;font-weight:600;z-index:20;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
+:is(.thumb,.nothumb){width:44px;height:44px;border-radius:8px;flex:none;object-fit:contain;background:#fff;display:inline-block;vertical-align:middle}
+.nothumb{background:var(--line);display:inline-grid;place-items:center;color:var(--mute)}.nothumb svg{width:24px;height:24px}
+.pcell{display:flex;gap:10px;align-items:center}.pcell small{display:block;color:var(--mute);font-size:13px}
+.badge{display:inline-block;min-width:2.2em;text-align:center;background:var(--claret);color:#fff;font-weight:800;border-radius:99px;padding:2px 9px}.badge+small{display:block;color:var(--mute);font-size:12px}
+.plist{list-style:none;margin:8px 0 0;padding:0;max-height:55vh;overflow:auto}.plist li button{all:unset;box-sizing:border-box;display:flex;gap:10px;align-items:center;width:100%;padding:8px 4px;border-bottom:1px solid var(--line);cursor:pointer}.plist li button:focus-visible{outline:3px solid var(--claret)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.chips button{font:600 14px "Libre Franklin",sans-serif;border:1px solid var(--teal);color:var(--teal);background:transparent;border-radius:99px;padding:6px 12px;min-height:36px;cursor:pointer}
+.elist{list-style:none;padding:0;margin:8px 0}.elist li{display:flex;gap:8px;align-items:center;padding:4px 0}
+.cfg{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+#fsBar,#fsInfo{display:none}
+#scanBox.fs{position:fixed;inset:0;z-index:25;background:#000;display:flex;flex-direction:column}
+#scanBox.fs #reader{flex:1;max-width:none;aspect-ratio:auto;border-radius:0;margin:0}
+#scanBox.fs #reader .band{top:38%;bottom:38%}
+#scanBox.fs #fsInfo{display:block;position:absolute;top:0;left:0;right:0;z-index:2;color:#fff;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;background:linear-gradient(rgba(0,0,0,.65),transparent);font-size:15px;line-height:1.35}
+#fsInfo b{display:block;font-size:17px}
+#scanBox.fs #fsBar{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));background:var(--teal);padding-bottom:env(safe-area-inset-bottom)}
+#fsBar button{background:none;border:0;color:#fff;font:600 12px "Libre Franklin",sans-serif;min-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer}#fsBar svg{width:24px;height:24px}
+#fsBar button[aria-pressed=true]{background:rgba(255,255,255,.22)}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:40!important;background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;font-weight:600;z-index:20;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
 .toast.on{opacity:1}
 dialog{border:0;border-radius:16px;padding:0;width:min(520px,94vw);background:var(--card);color:var(--ink)}
 dialog::backdrop{background:rgba(0,0,0,.45)}
@@ -109,33 +126,46 @@ pre,.scroll{overflow-x:auto}
     <p id="noInvWait" hidden><b>No hay ningún control abierto.</b> Cuando un responsable lo empiece, aparecerá aquí para contar.</p>
     <div data-r="responsable">
     <div class="row"><label class="f grow">Nombre<input id="newInvName" placeholder="Control de diciembre"></label><label class="f grow">Fecha del control<input type="date" id="newInvDate"></label></div>
-    <div class="row"><label class="f grow">Zona<input id="newInvZone" placeholder="Almacén principal"></label><label class="f grow">Quién cuenta<input id="newInvWho" placeholder="Nombre o dispositivo"></label></div>
+    <div class="row"><label class="f grow">Ubicación<input id="newInvZone" list="locList" placeholder="Almacén principal"></label><label class="f grow">Quién cuenta<input id="newInvWho" placeholder="Nombre o dispositivo"></label></div>
     <div class="row"><button class="b" id="startInv">Empezar control</button><label class="b alt sm" for="ctrlIn">Importar un control desde Excel</label><input type="file" id="ctrlIn" accept=".xlsx,.xls,.csv" hidden><button class="b alt sm" id="tplCtrl">Plantilla</button></div>
     <p class="hint" id="lastCtrlHint" style="margin-bottom:0"></p>
     </div>
   </div>
   <div id="inInv" hidden>
     <div class="card">
-      <div id="reader" hidden><video id="vid" playsinline muted autoplay></video><div class="band"></div><div id="ov" hidden></div></div><div id="fileReader" hidden></div>
+      <div id="scanBox"><div id="reader" hidden><video id="vid" playsinline muted autoplay></video><div class="band"></div><div id="ov" hidden></div><div id="fsInfo" aria-live="polite"></div></div>
+        <div id="fsBar">
+          <button type="button" id="fsClose"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></svg>Cerrar</button>
+          <button type="button" id="fsLight" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/></svg>Luz</button>
+          <button type="button" id="fsMode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6v12M7 6v12M11 6v12M14 6v12M18 6v12M20 6v12"/></svg><span>Modo</span></button>
+          <button type="button" id="fsPick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>Lista</button>
+          <button type="button" id="fsType"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h.01M11 10h.01M15 10h.01M7 14h10"/></svg>Teclear</button>
+          <button type="button" id="fsLoc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9H3z"/><path d="M9 20v-6h6v6"/></svg>Ubicación</button>
+        </div></div><div id="fileReader" hidden></div>
       <p class="hint" id="camHint" style="text-align:center;margin:8px 0 0">Apunta al código de barras: se lee solo, sin hacer foto.</p>
       <div class="row" style="margin-top:10px">
         <button class="b" id="camBtn">Abrir cámara</button>
         <button class="b alt" id="torchBtn" hidden>Linterna</button>
+        <button class="b alt sm" id="fsBtn">Pantalla completa</button>
+        <button class="b alt sm" id="pickBtn">Elegir de la lista</button>
         <label class="b alt sm" for="photoIn">Usar foto</label>
         <input type="file" id="photoIn" accept="image/*" capture="environment" hidden>
         <label class="f grow" style="margin:0"><input id="manualCode" inputmode="numeric" placeholder="O escribe / usa lector USB-Bluetooth"></label>
       </div>
       <div class="row" style="margin-top:10px">
         <div class="seg" role="radiogroup" aria-label="Modo de recuento"><button type="button" data-m="one" role="radio">Uno a uno</button><button type="button" data-m="qty" role="radio">Con cantidad</button></div>
+        <label class="row hint" id="locRow">Ubicación <select id="locSel" style="width:auto;min-height:40px;padding:6px 10px"></select></label>
         <label class="row hint" id="pauseRow">Pausa con el mismo código <select id="pauseSel" style="width:auto;min-height:40px;padding:6px 10px"><option value="500">0,5 s</option><option value="800">0,8 s</option><option value="1200">1,2 s</option><option value="2000">2 s</option><option value="3000">3 s</option></select></label>
       </div>
     </div>
     <div class="card" id="lastCard" hidden></div>
     <div class="card">
       <div class="row"><h3 class="grow" style="margin:0">Contado en este control</h3><span class="hint" id="progress"></span></div>
-      <input id="countSearch" placeholder="Buscar en el recuento" style="margin:10px 0">
+      <div class="row" style="margin:10px 0"><input class="grow" id="countSearch" placeholder="Buscar en el recuento"><select id="countSort" style="width:auto" aria-label="Ordenar"><option value="name">Nombre</option><option value="code">Código</option><option value="qty">Cantidad</option><option value="recent">Últimos leídos</option></select></div>
       <table class="stack cnt"><thead><tr><th>Producto</th><th class="r">Contado</th><th class="r">Debería</th><th class="r">Dif.</th></tr></thead><tbody id="countBody"></tbody></table>
       <div class="row" style="margin-top:14px">
+        <button class="b alt sm" id="xlsCount" data-r="responsable">Exportar recuento</button>
+        <button class="b alt sm" id="switchInv">Cambiar de control</button>
         <button class="b alt sm" id="exportCount" data-r="responsable">Enviar mi recuento</button>
         <label class="b alt sm" for="mergeIn" data-r="responsable">Juntar recuento de otro móvil</label>
         <input type="file" id="mergeIn" accept=".json,application/json" hidden>
@@ -213,8 +243,17 @@ pre,.scroll{overflow-x:auto}
   <div class="card" id="usersCard"><h3 style="margin-top:0">Usuarios y permisos</h3><div id="usersBody"></div></div>
   <div class="card" data-r="responsable">
     <div class="row"><input class="grow" id="prodSearch" placeholder="Buscar producto"><button class="b sm" id="newProd">Nuevo producto</button></div>
-    <div class="scroll"><table class="stack" style="margin-top:10px"><thead><tr><th>Producto</th><th>Código</th><th>Formato</th><th class="r">Coste</th><th class="r">PVP</th><th></th></tr></thead><tbody id="prodBody"></tbody></table></div>
+    <div class="scroll"><table class="stack" style="margin-top:10px"><thead><tr><th>Producto</th><th>Códigos</th><th>Formato</th><th class="r">Coste</th><th class="r">PVP</th><th></th></tr></thead><tbody id="prodBody"></tbody></table></div>
     <div class="row" style="margin-top:12px"><label class="b alt sm" for="prodIn">Importar catálogo Excel</label><input type="file" id="prodIn" accept=".xlsx,.xls,.csv" hidden><button class="b alt sm" id="tplProd">Plantilla catálogo</button></div>
+  </div>
+  <div class="card" data-r="responsable">
+    <h3 style="margin-top:0">Configuración</h3>
+    <p class="hint">Listas que se usan al dar de alta productos y al contar. Se comparten con todos los móviles de la empresa.</p>
+    <div class="cfg"><button class="b alt sm" data-cfg="locs">Ubicaciones</button><button class="b alt sm" data-cfg="cats">Categorías</button><button class="b alt sm" data-cfg="units">Unidades</button><button class="b alt sm" data-cfg="fields">Campos propios</button><button class="b alt sm" data-cfg="snips">Textos rápidos</button><button class="b alt sm" data-cfg="opts">Fotos y decimales</button></div>
+  </div>
+  <div class="card">
+    <h3 style="margin-top:0">Este móvil</h3>
+    <div class="cfg"><button class="b alt sm" id="fmtBtn">Tipos de código</button><button class="b alt sm" id="memBtn">Memoria</button></div>
   </div>
   <div class="card" data-r="responsable">
     <h3 style="margin-top:0">Contactos para enviar informes</h3>
@@ -253,6 +292,7 @@ pre,.scroll{overflow-x:auto}
     <form id="adminForm"><p class="hint">Solo funciona si la empresa aún no tiene administrador.</p><label class="f">Tu nombre<input name="n" required></label><label class="f">Usuario o email<input name="u" required autocapitalize="none" autocomplete="username"></label><label class="f">Contraseña (mínimo 6)<input name="p" type="password" minlength="6" required autocomplete="new-password"></label><button class="b" style="width:100%">Crear administrador</button></form></details>
   <button type="button" class="b alt sm" id="loginLeave" style="margin-top:14px">Desconectar este móvil de la empresa</button>
 </div></div>
+<datalist id="locList"></datalist>
 <div id="pad" hidden role="dialog" aria-modal="true" aria-labelledby="padName"><div class="sheet">
   <div class="ph"><img id="padImg" alt="" hidden><div><b id="padName"></b><span id="padInfo" class="hint"></span></div></div>
   <div id="padVal" aria-live="polite">0</div>
@@ -280,6 +320,10 @@ const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth
 const nowIso=()=>new Date().toISOString();
 const eur=n=>(Math.round(n*100)/100).toLocaleString('es-ES',{style:'currency',currency:'EUR'});
 const num=n=>Number(n||0).toLocaleString('es-ES');
+const CFG0={locs:[],cats:[],units:['uds','cajas','l','kg'],fields:['','',''],snips:[],decQty:0,imgSize:256,autoLoc:true};
+const cfg=()=>Object.assign({},CFG0,db.config||{});
+const setCfg=o=>{db.config=Object.assign({},db.config||{},o);save()};
+const rq=n=>{const k=10**(cfg().decQty||0);return Math.round(n*k)/k};
 
 let db={products:[],movements:[],inventories:[],contacts:{},activeInv:null};
 try{const s=localStorage.getItem(KEY);if(s)db=Object.assign(db,JSON.parse(s))}catch(e){}
@@ -287,7 +331,12 @@ const saveLocal=()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){t
 const save=()=>{saveLocal();pushSync()};
 
 const toast=(m)=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2200)};
-const byCode=c=>db.products.find(p=>p.ean===String(c).trim());
+const z0=c=>c.replace(/^0+(?=\d)/,'');
+const byCode=c=>{c=String(c??'').trim();if(!c)return undefined;const p=db.products.find(p=>p.ean===c);if(p)return p;const zc=/^\d+$/.test(c)?z0(c):null;
+  return db.products.find(p=>p.ref===c||p.boxCode===c||(p.codes||[]).includes(c)||(zc&&/^\d+$/.test(p.ean)&&z0(p.ean)===zc))};
+const unitOf=p=>(p&&p.unit)||'uds';
+const codesTxt=p=>p?[p.ref&&p.ref===p.ean?'':p.ean,p.ref?'Ref. '+p.ref:'',p.boxCode?'Caja '+p.boxCode:''].filter(Boolean).join(' · '):'';
+const thumb=p=>p&&p.img?`<img class="thumb" src="${esc(p.img)}" alt="" loading="lazy">`:'<span class="nothumb" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 17l5-5 4 4 3-3 6 6"/><circle cx="16" cy="9" r="1.5"/></svg></span>';
 const findProd=q=>{q=String(q||'').trim();if(!q)return null;return byCode(q)||db.products.find(p=>p.name.toLowerCase()===q.toLowerCase())||db.products.find(p=>(p.name+' '+p.format).toLowerCase()===q.toLowerCase())};
 const label=p=>p?p.name+(p.format?' · '+p.format:''):'Desconocido';
 const sign={entrada:1,venta:-1,merma:-1,ajuste:1};
@@ -320,7 +369,7 @@ const activeInv=()=>{let i=db.inventories.find(i=>i.id===db.activeInv&&!i.closed
 const who=inv=>(me&&me.nombre)||(sync&&sync.device)||inv.who||'';
 
 /* ---------- navegación ---------- */
-function show(s){cur=s;if(s==='scan')setTimeout(autoCam,0);document.querySelectorAll('section').forEach(x=>x.classList.toggle('on',x.id==='s-'+s));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.s===s));if(s!=='scan')stopCam();render[s]&&render[s]();scrollTo(0,0)}
+function show(s){cur=s;if(s==='scan')setTimeout(autoCam,0);document.querySelectorAll('section').forEach(x=>x.classList.toggle('on',x.id==='s-'+s));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.s===s));if(s!=='scan'){stopCam();if(scanFs)fsSet(false)}render[s]&&render[s]();scrollTo(0,0)}
 $('#nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.s)});
 
 /* ---------- sonido y vibración ---------- */
@@ -328,24 +377,27 @@ let actx;function beep(ok=true){try{actx=actx||new (window.AudioContext||window.
 
 /* ---------- escáner ---------- */
 let stream=null,camOn=false,camBusy=false,camWanted=true,camDenied=false,resumeCam=false,torchOn=false,lastCode='',lastAt=0,loopT=null,detector=null,zr=null;
-const FMT=()=>{const F=Html5QrcodeSupportedFormats;return[F.EAN_13,F.EAN_8,F.UPC_A,F.UPC_E,F.CODE_128,F.CODE_39,F.ITF,F.QR_CODE]};
+const BT=[['ean13','EAN-13 / ISBN','ean_13','EAN_13'],['ean8','EAN-8','ean_8','EAN_8'],['upca','UPC-A','upc_a','UPC_A'],['upce','UPC-E','upc_e','UPC_E'],['c128','Code 128 / GS1-128','code_128','CODE_128'],['c39','Code 39','code_39','CODE_39'],['c93','Code 93','code_93','CODE_93'],['itf','ITF / Interleaved 2 of 5','itf','ITF'],['rss','GS1 DataBar','','RSS_14'],['rssx','GS1 DataBar Expanded','','RSS_EXPANDED'],['qr','QR','qr_code','QR_CODE'],['dm','Data Matrix','data_matrix','DATA_MATRIX']];
+const FMT0=['ean13','ean8','upca','upce','c128','c39','itf','qr'];
+const fmtOn=()=>{const f=prefs.fmt&&prefs.fmt.length?prefs.fmt:FMT0;return BT.filter(b=>f.includes(b[0]))};
+const FMT=()=>{const F=Html5QrcodeSupportedFormats;return fmtOn().map(b=>F[b[3]]).filter(x=>x!=null)};
 const cv=document.createElement('canvas'),cx=cv.getContext('2d',{willReadFrequently:true}),vid=$('#vid');
-async function initDecoders(){
-  if(!detector&&'BarcodeDetector' in window){try{const sup=await BarcodeDetector.getSupportedFormats();const f=['ean_13','ean_8','upc_a','upc_e','code_128','code_39','itf','qr_code'].filter(x=>sup.includes(x));if(f.includes('ean_13'))detector=new BarcodeDetector({formats:f})}catch(e){}}
-  if(!zr&&window.ZXing){const Z=ZXing,B=Z.BarcodeFormat,h=new Map();h.set(Z.DecodeHintType.POSSIBLE_FORMATS,[B.EAN_13,B.EAN_8,B.UPC_A,B.UPC_E,B.CODE_128,B.CODE_39,B.ITF,B.QR_CODE]);h.set(Z.DecodeHintType.TRY_HARDER,true);zr=new Z.MultiFormatReader();zr.setHints(h)}}
+async function initDecoders(){const on=fmtOn();
+  if(!detector&&'BarcodeDetector' in window){try{const sup=await BarcodeDetector.getSupportedFormats();if(on.every(b=>b[2]&&sup.includes(b[2])))detector=new BarcodeDetector({formats:on.map(b=>b[2])})}catch(e){}}
+  if(!zr&&window.ZXing){const Z=ZXing,B=Z.BarcodeFormat,h=new Map();h.set(Z.DecodeHintType.POSSIBLE_FORMATS,on.map(b=>B[b[3]]).filter(x=>x!=null));h.set(Z.DecodeHintType.TRY_HARDER,true);zr=new Z.MultiFormatReader();zr.setHints(h)}}
 function zDecode(w,h){const d=cx.getImageData(0,0,w,h).data,l=new Uint8ClampedArray(w*h);for(let i=0,j=0;j<l.length;i+=4,j++)l[j]=(d[i]+2*d[i+1]+d[i+2])>>2;
   try{return zr.decodeWithState(new ZXing.BinaryBitmap(new ZXing.HybridBinarizer(new ZXing.RGBLuminanceSource(l,w,h)))).getText()}catch(e){return null}finally{try{zr.reset()}catch(e){}}}
 async function tick(){if(!camOn)return;const t0=performance.now();
   try{if(vid.readyState>=2&&vid.videoWidth){let text=null;
     if(detector){const r=await detector.detect(vid);if(r.length)text=r[0].rawValue}
-    else if(zr){const vw=vid.videoWidth,vh=vid.videoHeight,R=$('#reader'),CW=R.clientWidth,CH=R.clientHeight,sc=Math.max(CW/vw,CH/vh);
-      const bw=Math.min(vw,.9*CW/sc),bh=Math.min(vh,.46*CH/sc),k=Math.min(1,1100/bw),w=Math.round(bw*k),h=Math.round(bh*k);
+    else if(zr){const vw=vid.videoWidth,vh=vid.videoHeight,R=$('#reader'),bd=R.querySelector('.band'),sc=Math.max(R.clientWidth/vw,R.clientHeight/vh);
+      const bw=Math.min(vw,R.clientWidth/sc),bh=Math.min(vh,bd.offsetHeight*1.4/sc),k=Math.min(1,1100/bw),w=Math.round(bw*k),h=Math.round(bh*k);
       cv.width=w;cv.height=h;cx.drawImage(vid,(vw-bw)/2,(vh-bh)/2,bw,bh,0,0,w,h);text=zDecode(w,h)}
     if(text)onCode(text)}}catch(e){}
   if(camOn)loopT=setTimeout(tick,Math.max(40,130-(performance.now()-t0)))}
 function camUi(){$('#reader').hidden=!camOn;$('#camBtn').textContent=camOn?'Parar cámara':'Abrir cámara';
   $('#camHint').textContent=camOn?(prefs.mode==='qty'?'Apunta al código: al leerlo escribes la cantidad y sigues.':'Apunta al código: cada lectura suma 1. Pasa de una botella a la siguiente y sigue sumando.'):(camDenied?'Sin acceso a la cámara. Revisa el permiso de cámara del navegador o usa «Usar foto».':'Pulsa «Abrir cámara» para leer códigos en directo.');
-  let torch=false;try{torch=!!(camOn&&stream.getVideoTracks()[0].getCapabilities().torch)}catch(e){}$('#torchBtn').hidden=!torch;$('#torchBtn').textContent=torchOn?'Apagar linterna':'Linterna'}
+  let torch=false;try{torch=!!(camOn&&stream.getVideoTracks()[0].getCapabilities().torch)}catch(e){}$('#torchBtn').hidden=!torch;$('#torchBtn').textContent=torchOn?'Apagar linterna':'Linterna';fsUi()}
 async function startCam(){if(camOn||camBusy||!activeInv())return;camBusy=true;
   try{await initDecoders();
     try{stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}}})}
@@ -358,57 +410,107 @@ async function stopCam(){camOn=false;clearTimeout(loopT);if(stream){for(const t 
 const autoCam=()=>{if(cur==='scan'&&activeInv()&&camWanted&&!camDenied&&!document.hidden)startCam()};
 $('#camBtn').onclick=()=>{if(camOn){camWanted=false;stopCam()}else{camWanted=true;camDenied=false;startCam()}};
 $('#torchBtn').onclick=async()=>{try{await stream.getVideoTracks()[0].applyConstraints({advanced:[{torch:!torchOn}]});torchOn=!torchOn;camUi()}catch(e){toast('Este móvil no permite usar la linterna desde la app')}};
+/* pantalla completa de escaneo */
+let scanFs=false;
+function fsSet(on){scanFs=on;$('#scanBox').classList.toggle('fs',on);document.body.style.overflow=on?'hidden':'';if(on){camWanted=true;camDenied=false;startCam()}fsUi()}
+function fsUi(){if(!scanFs)return;const inv=activeInv();$('#fsMode span').textContent=prefs.mode==='qty'?'Con cantidad':'Uno a uno';$('#fsLight').setAttribute('aria-pressed',String(torchOn));const p=lastEan&&byCode(lastEan),L=curLoc();
+  $('#fsInfo').innerHTML=`<b>${esc(inv?inv.name:'')}</b>${prefs.mode==='qty'?'Con cantidad: al leer, escribes cuántas hay':'Uno a uno: cada lectura suma 1'}${L?' · '+esc(L):''}${p&&inv?`<br>Último: ${esc(label(p))} · ${num(inv.counts[p.ean]||0)} ${esc(unitOf(p))}`:''}${camDenied?'<br>Sin acceso a la cámara':''}`}
+$('#fsBtn').onclick=()=>fsSet(true);$('#fsClose').onclick=()=>fsSet(false);
+$('#fsLight').onclick=()=>{if(!camOn)return toast('Abre la cámara primero');$('#torchBtn').onclick()};
+$('#fsMode').onclick=()=>{prefs.mode=prefs.mode==='qty'?'one':'qty';lastCode='';savePrefs();modeUi();camUi()};
+$('#fsPick').onclick=()=>pickToCount();
+$('#fsType').onclick=()=>dialog('<h3 style="margin-top:0">Escribir código</h3><label class="f">Código de barras o referencia<input name="c" autocomplete="off" required></label>','Contar',f=>{const v=f.c.value.trim();if(v)setTimeout(()=>onCode(v,true),30)});
+$('#fsLoc').onclick=()=>chooseLoc();
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&scanFs&&!$('#dlg').open&&$('#pad').hidden){fsSet(false);e.preventDefault()}});
+/* ubicación donde se está contando */
+const locsFor=inv=>[...new Set([...(cfg().locs||[]),inv&&inv.zone].filter(Boolean))];
+const curLoc=()=>{const inv=activeInv();if(!inv)return'';const m=prefs.locBy||{};return m[inv.id]??(cfg().autoLoc?inv.zone||'':'')};
+function locUi(){const inv=activeInv(),L=locsFor(inv),v=curLoc();$('#locRow').hidden=!L.length;$('#locSel').innerHTML='<option value="">Sin ubicación</option>'+L.map(l=>`<option${l===v?' selected':''}>${esc(l)}</option>`).join('');$('#locList').innerHTML=(cfg().locs||[]).map(l=>`<option value="${esc(l)}">`).join('')}
+const setLoc=v=>{const inv=activeInv();if(!inv)return;prefs.locBy=Object.assign({},prefs.locBy,{[inv.id]:v});savePrefs();locUi();fsUi()};
+$('#locSel').onchange=e=>setLoc(e.target.value);
+function chooseLoc(){const L=locsFor(activeInv());if(!L.length)return toast('Crea ubicaciones en Más → Configuración');const v=curLoc();
+  dialog(`<h3 style="margin-top:0">¿Dónde estás contando?</h3><ul class="plist">${['',...L].map(l=>`<li><button type="button" data-l="${esc(l)}">${l?esc(l):'Sin ubicación'}${l===v?' ✓':''}</button></li>`).join('')}</ul>`,'Cerrar',()=>{});
+  $('#dlgForm .plist').onclick=e=>{const b=e.target.closest('[data-l]');if(b){setLoc(b.dataset.l);$('#dlg').close()}}}
+/* elegir un producto de la lista (productos sin código o etiqueta dañada) */
+function pickProduct(title,onPick){dialog(`<h3 style="margin-top:0">${esc(title)}</h3><input id="pkQ" type="search" placeholder="Buscar por nombre, código o referencia" autocomplete="off"><ul class="plist" id="pkL"></ul>`,'Cerrar',()=>{});
+  const draw=()=>{const q=$('#pkQ').value.toLowerCase().trim();const l=db.products.filter(p=>!q||[p.name,p.format,p.ean,p.ref,p.boxCode,p.cat,p.sub,...(p.codes||[])].join(' ').toLowerCase().includes(q)).sort((a,b)=>a.name.localeCompare(b.name)).slice(0,200);
+    $('#pkL').innerHTML=l.map(p=>`<li><button type="button" data-e="${esc(p.ean)}">${thumb(p)}<span><b>${esc(label(p))}</b><small style="display:block;color:var(--mute)">${esc(codesTxt(p))}</small></span></button></li>`).join('')||'<li class="hint">Nada encontrado.</li>'};
+  $('#pkQ').oninput=draw;draw();$('#pkL').onclick=e=>{const b=e.target.closest('[data-e]');if(!b)return;const p=byCode(b.dataset.e);$('#dlg').close();onPick(p)}}
+function pickToCount(){if(!activeInv())return;pickProduct('Elegir producto',p=>{beep(true);handleRead(p)})}
+$('#pickBtn').onclick=pickToCount;
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(camOn){resumeCam=true;stopCam()}}else if(resumeCam){resumeCam=false;autoCam()}});
 $('#photoIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const r=await new Html5Qrcode('fileReader',{formatsToSupport:FMT(),verbose:false}).scanFile(f,false);onCode(r,true)}catch(err){beep(false);toast('No se ha leído ningún código en la foto. Acércate y evita reflejos.')}};
 $('#manualCode').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const v=e.target.value.trim();e.target.value='';if(v)onCode(v,true)}});
 $('#manualCode').addEventListener('change',e=>{const v=e.target.value.trim();if(v){e.target.value='';onCode(v,true)}});
 
-let prefs={mode:'one',pause:800};try{Object.assign(prefs,JSON.parse(localStorage.getItem('stockbeb_prefs')||'{}'))}catch(e){}
+let prefs={mode:'one',pause:800,sort:'name'};try{Object.assign(prefs,JSON.parse(localStorage.getItem('stockbeb_prefs')||'{}'))}catch(e){}
 const savePrefs=()=>{try{localStorage.setItem('stockbeb_prefs',JSON.stringify(prefs))}catch(e){}};
 function modeUi(){document.querySelectorAll('.seg button').forEach(b=>{const on=b.dataset.m===prefs.mode;b.classList.toggle('on',on);b.setAttribute('aria-checked',on)});$('#pauseRow').hidden=prefs.mode!=='one';$('#pauseSel').value=String(prefs.pause)}
 document.querySelector('.seg').onclick=e=>{const b=e.target.closest('button');if(!b)return;prefs.mode=b.dataset.m;lastCode='';savePrefs();modeUi();camUi()};
 $('#pauseSel').onchange=e=>{prefs.pause=Number(e.target.value)||800;savePrefs()};
-let lastCountAt=0,padEan=null,padStr='',ovT=null;
+let lastCountAt=0,padEan=null,padStr='',padMult=1,ovT=null;
 function overlay(txt){const o=$('#ov');o.textContent=txt;o.hidden=false;clearTimeout(ovT);ovT=setTimeout(()=>o.hidden=true,1300)}
 function hit(){const rd=$('#reader');rd.classList.add('hit');setTimeout(()=>rd.classList.remove('hit'),300)}
-function handleRead(p){if(prefs.mode==='qty'){openPad(p);return}lastCountAt=Date.now();addCount(p.ean,1);overlay(`+1 ${p.name} · ${num(activeInv().counts[p.ean])}`)}
-function openPad(p){padEan=p.ean;padStr='';$('#padName').textContent=label(p);const inv=activeInv();$('#padInfo').textContent=`Llevas ${num(inv.counts[p.ean]||0)} contadas`;
+function handleRead(p,box){const k=box?(p.pack||1):1;if(prefs.mode==='qty'){openPad(p,box);return}lastCountAt=Date.now();addCount(p.ean,k);overlay(`+${num(k)}${box?' (caja)':''} ${p.name} · ${num(activeInv().counts[p.ean])}`)}
+function openPad(p,box){padEan=p.ean;padStr='';padMult=box?(p.pack||1):1;$('#padName').textContent=label(p)+(padMult>1?` · cajas de ${padMult}`:'');const inv=activeInv();$('#padInfo').textContent=`Llevas ${num(inv.counts[p.ean]||0)} ${unitOf(p)}`+(padMult>1?'. Escribe cuántas cajas.':'');
   const im=$('#padImg');im.hidden=!p.img;if(p.img)im.src=p.img;
-  const pre=[...new Set([p.pack>1?p.pack:null,6,12,24].filter(Boolean))].slice(0,4);$('#padPre').innerHTML=pre.map(n=>`<button type="button" data-n="${n}">${n===p.pack&&p.pack>1?'Caja '+n:n}</button>`).join('');
+  const pre=[...new Set([p.pack>1?p.pack:null,6,12,24].filter(Boolean))].slice(0,4);$('#padPre').innerHTML=(padMult>1?'':pre.map(n=>`<button type="button" data-n="${n}">${n===p.pack&&p.pack>1?'Caja '+n:n}</button>`).join(''))+(cfg().decQty?'<button type="button" data-k="dec" aria-label="Coma decimal">,</button>':'');
   padShow();$('#pad').hidden=false}
 function padShow(){$('#padVal').textContent=padStr||'0'}
 function padClose(){$('#pad').hidden=true;padEan=null;lastAt=Date.now()}
-function padOk(){const n=Number(padStr);if(!n||!padEan)return;const p=byCode(padEan);addCount(padEan,n);padClose();overlay(`+${num(n)} ${p?p.name:''} · ${num(activeInv().counts[p.ean])}`)}
-$('#padKeys').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;if(k==='ok')return padOk();if(k==='del')padStr=padStr.slice(0,-1);else if(padStr.length<5)padStr=(padStr+b.textContent).replace(/^0+/,'');padShow()};
-$('#padPre').onclick=e=>{const b=e.target.closest('button');if(!b)return;padStr=b.dataset.n;padShow()};
+function padOk(){const n=Number(padStr.replace(',','.'))*padMult;if(!n||!padEan)return;const p=byCode(padEan);addCount(padEan,n);padClose();overlay(`+${num(n)} ${p?p.name:''} · ${num(activeInv().counts[padEan])}`)}
+function padAdd(ch){const dq=cfg().decQty||0;if(ch===','){if(!dq||padStr.includes(','))return;padStr=(padStr||'0')+','}else{const i=padStr.indexOf(',');if(i>=0&&padStr.length-i>dq)return;if(padStr.replace(',','').length>=6)return;padStr=(padStr+ch).replace(/^0+(?=\d)/,'')}padShow()}
+$('#padKeys').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;if(k==='ok')return padOk();if(k==='del'){padStr=padStr.slice(0,-1);padShow()}else padAdd(b.textContent)};
+$('#padPre').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.k==='dec')return padAdd(',');padStr=b.dataset.n;padShow()};
 $('#padCancel').onclick=padClose;
-document.addEventListener('keydown',e=>{if($('#pad').hidden)return;if(/^\d$/.test(e.key)){if(padStr.length<5)padStr=(padStr+e.key).replace(/^0+/,'');padShow()}else if(e.key==='Backspace'){padStr=padStr.slice(0,-1);padShow()}else if(e.key==='Enter')padOk();else if(e.key==='Escape')padClose();else return;e.preventDefault()});
+document.addEventListener('keydown',e=>{if($('#pad').hidden)return;if(/^\d$/.test(e.key))padAdd(e.key);else if(e.key===','||e.key==='.')padAdd(',');else if(e.key==='Backspace'){padStr=padStr.slice(0,-1);padShow()}else if(e.key==='Enter')padOk();else if(e.key==='Escape')padClose();else return;e.preventDefault()});
 function onCode(code,manual){if(!manual&&($('#dlg').open||!$('#pad').hidden))return;code=String(code).trim();const t=Date.now();
   if(!manual){const same=code===lastCode,gap=t-lastAt;lastAt=t;lastCode=code;if(same){if(prefs.mode==='qty'){if(gap<1500)return}else if(t-lastCountAt<prefs.pause)return}}else{lastCode=code;lastAt=t}
   const inv=activeInv();if(!inv)return;
   let p=byCode(code)||(manual?findProd(code):null);
   if(!p){beep(false);editProduct({ean:code},np=>handleRead(np));return}
-  hit();beep(true);handleRead(p)}
+  hit();beep(true);handleRead(p,!!(p.boxCode&&p.boxCode===code&&p.ean!==code))}
 
-function addCount(ean,d){const inv=activeInv();inv.counts[ean]=Math.max(0,(inv.counts[ean]||0)+d);lastEan=ean;inv.log=inv.log||[];inv.log.push({ean,d,ts:nowIso(),who:who(inv)});save();renderLast(true);renderCounts()}
-function setCount(ean,v){const inv=activeInv();inv.counts[ean]=Math.max(0,Number(v)||0);inv.log.push({ean,set:inv.counts[ean],ts:nowIso(),who:who(inv)});save();renderLast();renderCounts()}
+const logE=(inv,o)=>{const l=curLoc();if(l)o.loc=l;inv.log=inv.log||[];inv.log.push(o)};
+function addCount(ean,d){const inv=activeInv();inv.counts[ean]=rq(Math.max(0,(inv.counts[ean]||0)+d));lastEan=ean;logE(inv,{ean,d,ts:nowIso(),who:who(inv)});save();renderLast(true);renderCounts();fsUi()}
+function setCount(ean,v){const inv=activeInv();const old=inv.counts[ean]||0;inv.counts[ean]=rq(Math.max(0,Number(String(v).replace(',','.'))||0));logE(inv,{ean,set:inv.counts[ean],d:rq(inv.counts[ean]-old),ts:nowIso(),who:who(inv)});save();renderLast();renderCounts();fsUi()}
+function editNote(ean){const inv=activeInv();if(!inv)return;const n=(inv.notes||{})[ean]||'',S=cfg().snips||[];
+  dialog(`<h3 style="margin-top:0">Nota · ${esc(label(byCode(ean)))}</h3>${S.length?`<div class="chips">${S.map(t=>`<button type="button" data-t="${esc(t)}">${esc(t)}</button>`).join('')}</div>`:'<p class="hint">Crea textos rápidos en Más → Configuración para escribir las notas con un toque.</p>'}<textarea name="t" rows="3" placeholder="Botella rota, caducado…">${esc(n)}</textarea>`,'Guardar',f=>{const v=f.t.value.trim();inv.notes=Object.assign({},inv.notes);if(v)inv.notes[ean]=v;else delete inv.notes[ean];save();renderLast();renderCounts()});
+  const ch=$('#dlgForm .chips');if(ch)ch.onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;const t=$('#dlgForm').t;t.value=(t.value.trim()?t.value.trim()+'. ':'')+b.dataset.t}}
 
 function renderLast(flash){const inv=activeInv(),c=$('#lastCard');if(!inv||!lastEan){c.hidden=true;return}const p=byCode(lastEan);c.hidden=false;const n=inv.counts[lastEan]||0,em=can('responsable')?expectedMap(inv):null,th=em?em[lastEan]:undefined;
-  c.innerHTML=`<div class="prod"><div>${p?.img?`<img src="${esc(p.img)}" alt="" style="float:left;width:56px;height:56px;object-fit:contain;background:#fff;border-radius:8px;margin-right:10px">`:''}<div class="n">${esc(label(p))}</div><div class="m">${esc(p?.ean)} · ${esc(p?.cat||'')} ${can('responsable')?' · '+(th==null?(em?'no estaba en el control anterior':'primer control: será la base'):'debería haber '+num(th)):''}${p?.pack>1?' · caja de '+p.pack:''}</div></div><div class="big ${flash?'flash':''}">${num(n)}</div></div>
+  c.innerHTML=`<div class="prod"><div>${p?.img?`<img src="${esc(p.img)}" alt="" style="float:left;width:56px;height:56px;object-fit:contain;background:#fff;border-radius:8px;margin-right:10px">`:''}<div class="n">${esc(label(p))}</div><div class="m">${esc([codesTxt(p),[p?.cat,p?.sub].filter(Boolean).join(' / ')].filter(Boolean).join(' · '))}${can('responsable')?' · '+(th==null?(em?'no estaba en el control anterior':'primer control: será la base'):'debería haber '+num(th)):''}${p?.pack>1?' · caja de '+p.pack:''}</div></div><div class="big ${flash?'flash':''}">${num(n)}<div class="hint" style="font-size:14px;font-weight:600">${esc(unitOf(p))}</div></div></div>
   <div class="qty"><button type="button" class="neg" data-d="-1">−1</button><button type="button" data-d="1">+1</button><button type="button" data-d="6">+6</button><button type="button" data-d="12">+12</button>${p?.pack>1&&![6,12].includes(p.pack)?`<button type="button" data-d="${p.pack}">+${p.pack} caja</button>`:'<button type="button" data-d="24">+24</button>'}</div>
-  <div class="row" style="margin-top:10px"><input class="grow" id="exactQty" type="number" inputmode="numeric" placeholder="Total exacto contado"><button class="b sm" type="button" id="setExact">Fijar</button></div>`;
+  <div class="row" style="margin-top:10px"><input class="grow" id="exactQty" type="number" step="any" inputmode="${cfg().decQty?'decimal':'numeric'}" placeholder="Total exacto contado"><button class="b sm" type="button" id="setExact">Fijar</button></div>
+  <div class="row" style="margin-top:10px"><span class="hint grow">${(inv.notes||{})[lastEan]?'Nota: '+esc(inv.notes[lastEan]):''}</span><button class="b alt sm" type="button" id="noteBtn">${(inv.notes||{})[lastEan]?'Cambiar nota':'Añadir nota'}</button></div>`;
+  c.querySelector('#noteBtn').onclick=()=>editNote(lastEan);
   c.querySelector('.qty').onclick=e=>{const b=e.target.closest('button');if(b)addCount(lastEan,Number(b.dataset.d))};
   c.querySelector('#setExact').onclick=()=>{const v=c.querySelector('#exactQty').value;if(v!=='')setCount(lastEan,v)}}
 
-function renderCounts(){const inv=activeInv();if(!inv)return;const q=$('#countSearch').value.toLowerCase();const em=can('responsable')?expectedMap(inv):null;const rows=Object.keys(inv.counts).map(e=>({p:byCode(e),e,c:inv.counts[e],t:em?em[e]:undefined})).filter(r=>!q||(label(r.p)+r.e).toLowerCase().includes(q)).sort((a,b)=>label(a.p).localeCompare(label(b.p)));
-  $('#countBody').innerHTML=rows.map(r=>{const d=r.t==null?null:r.c-r.t;return`<tr data-e="${esc(r.e)}" style="cursor:pointer"><td>${esc(label(r.p))}</td><td class="r"><b>${num(r.c)}</b></td><td class="r">${r.t==null?'—':num(r.t)}</td><td class="r ${d<0?'neg':d>0?'pos':''}">${d==null?'':(d>0?'+':'')+num(d)}</td></tr>`}).join('')||'<tr><td colspan="4" class="hint">Aún no hay nada contado. Abre la cámara y apunta a un código de barras.</td></tr>';
+function renderCounts(){const inv=activeInv();if(!inv)return;const q=$('#countSearch').value.toLowerCase(),so=$('#countSort').value=prefs.sort||'name',em=can('responsable')?expectedMap(inv):null,last={},notes=inv.notes||{};(inv.log||[]).forEach((l,i)=>{if(l.ean)last[l.ean]=i});
+  const rows=Object.keys(inv.counts).map(e=>({p:byCode(e),e,c:inv.counts[e],t:em?em[e]:undefined})).filter(r=>!q||[label(r.p),r.e,r.p?.ref,r.p?.cat,r.p?.sub,notes[r.e]].join(' ').toLowerCase().includes(q));
+  const C={name:(a,b)=>label(a.p).localeCompare(label(b.p)),code:(a,b)=>String(a.p?.ref||a.e).localeCompare(String(b.p?.ref||b.e),'es',{numeric:true}),qty:(a,b)=>b.c-a.c,recent:(a,b)=>(last[b.e]??-1)-(last[a.e]??-1)};rows.sort(C[so]||C.name);
+  $('#countBody').innerHTML=rows.map(r=>{const d=r.t==null?null:rq(r.c-r.t);return`<tr data-e="${esc(r.e)}" style="cursor:pointer"><td><div class="pcell">${thumb(r.p)}<div>${esc(r.p?label(r.p):'Código '+r.e)}<small>${esc(r.p?codesTxt(r.p):r.e)}</small>${notes[r.e]?`<small>Nota: ${esc(notes[r.e])}</small>`:''}</div></div></td><td class="r"><span class="badge">${num(r.c)}</span><small>${esc(unitOf(r.p))}</small></td><td class="r">${r.t==null?'—':num(r.t)}</td><td class="r ${d<0?'neg':d>0?'pos':''}">${d==null?'':(d>0?'+':'')+num(d)}</td></tr>`}).join('')||'<tr><td colspan="4" class="hint">Aún no hay nada contado. Abre la cámara y apunta a un código de barras.</td></tr>';
   $('#progress').textContent=`${Object.keys(inv.counts).length} de ${db.products.length} productos`}
 $('#countBody').onclick=e=>{const tr=e.target.closest('tr[data-e]');if(!tr)return;lastEan=tr.dataset.e;renderLast();$('#lastCard').scrollIntoView({behavior:'smooth',block:'center'})};
-$('#countSearch').oninput=renderCounts;
+$('#countSearch').oninput=renderCounts;$('#countSort').onchange=e=>{prefs.sort=e.target.value;savePrefs();renderCounts()};
 
 /* ---------- inventarios ---------- */
-function renderScan(){const inv=activeInv();$('#noInv').hidden=!!inv;$('#inInv').hidden=!inv;$('#invPill').textContent=inv?`${inv.name} · ${fdate(cdate(inv))}`:'Sin control abierto';$('#newInvDate').value=$('#newInvDate').value||today();const lc=controls().filter(i=>i.closed).pop();$('#lastCtrlHint').textContent=lc?`Último control terminado: ${lc.name} (${fdate(cdate(lc))}). El nuevo se cuadrará con ese.`:'Aún no hay ningún control terminado: el primero servirá de base para cuadrar los siguientes. Si ya tienes el último recuento en Excel, impórtalo.';if(inv){renderLast();renderCounts();autoCam()}else stopCam()}
-$('#startInv').onclick=()=>{if(!db.products.length){toast('Primero añade productos o carga el ejemplo (pestaña Más)')}const dt=$('#newInvDate').value||today();const inv={id:uid(),name:$('#newInvName').value.trim()||'Control '+fdate(dt),date:dt,zone:$('#newInvZone').value.trim(),who:$('#newInvWho').value.trim(),start:nowIso(),counts:{},log:[],closed:null};db.inventories.push(inv);db.activeInv=inv.id;$('#newInvName').value='';save();renderScan();toast('Control empezado');camWanted=true;autoCam()};
+function renderScan(){const inv=activeInv();$('#noInv').hidden=!!inv;$('#inInv').hidden=!inv;$('#invPill').textContent=inv?`${inv.name} · ${fdate(cdate(inv))}`:'Sin control abierto';$('#newInvDate').value=$('#newInvDate').value||today();const lc=controls().filter(i=>i.closed).pop();$('#lastCtrlHint').textContent=lc?`Último control terminado: ${lc.name} (${fdate(cdate(lc))}). El nuevo se cuadrará con ese.`:'Aún no hay ningún control terminado: el primero servirá de base para cuadrar los siguientes. Si ya tienes el último recuento en Excel, impórtalo.';locUi();$('#switchInv').hidden=!(can('responsable')||controls().filter(i=>!i.closed).length>1);if(inv){renderLast();renderCounts();autoCam()}else{stopCam();if(scanFs)fsSet(false)}}
+function createInv(name,dt,zone,whoN){if(!db.products.length)toast('Primero añade productos o carga el ejemplo (pestaña Más)');const inv={id:uid(),name:name||'Control '+fdate(dt),date:dt,zone,who:whoN,start:nowIso(),counts:{},log:[],closed:null};db.inventories.push(inv);db.activeInv=inv.id;lastEan=null;save();renderScan();toast('Control empezado');camWanted=true;autoCam()}
+$('#startInv').onclick=()=>{createInv($('#newInvName').value.trim(),$('#newInvDate').value||today(),$('#newInvZone').value.trim(),$('#newInvWho').value.trim());$('#newInvName').value=''};
+$('#switchInv').onclick=()=>{const open=controls().filter(i=>!i.closed).reverse(),a=activeInv();
+  dialog(`<h3 style="margin-top:0">Controles abiertos</h3><ul class="plist">${open.map(i=>`<li><button type="button" data-i="${esc(i.id)}"><span><b>${esc(i.name)}${i.id===a?.id?' ✓':''}</b><small style="display:block;color:var(--mute)">${fdate(cdate(i))}${i.zone?' · '+esc(i.zone):''} · ${Object.keys(i.counts).length} productos</small></span></button></li>`).join('')}</ul>${can('responsable')?'<button type="button" class="b alt sm" id="newCtrl" style="margin-top:10px">Empezar otro control</button>':''}`,'Cerrar',()=>{});
+  $('#dlgForm .plist').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;db.activeInv=b.dataset.i;saveLocal();$('#dlg').close();lastEan=null;renderScan();toast('Control: '+activeInv().name)};
+  const n=$('#newCtrl');if(n)n.onclick=()=>{$('#dlg').close();setTimeout(()=>dialog(`<h3 style="margin-top:0">Nuevo control</h3><label class="f">Nombre<input name="n" placeholder="Control ${fdate(today())}"></label><label class="f">Fecha del control<input type="date" name="d" value="${today()}" required></label><label class="f">Ubicación<input name="z" list="locList"></label>`,'Empezar control',f=>{createInv(f.n.value.trim(),f.d.value||today(),f.z.value.trim(),'')}),30)}};
+async function getLog(inv){let log=inv.log||[];if(root){try{const q=await root.collection('inventarios').doc(inv.id).collection('lecturas').get();log=q.docs.map(d=>d.data()).sort((a,b)=>String(a.ts).localeCompare(String(b.ts)))}catch(e){}}return log}
+const countRows=inv=>{const F=cfg().fields||[],N=inv.notes||{};return Object.keys(inv.counts).map(e=>{const p=byCode(e)||{ean:e,name:''};const o={Codigo:p.ean,Referencia:p.ref||'',Producto:p.name,Formato:p.format||'',Categoria:p.cat||'',Subcategoria:p.sub||'',Cantidad:inv.counts[e],Unidad:unitOf(p),Nota:N[e]||''};F.forEach((f,i)=>{if(f)o[f]=(p.cf||[])[i]||''});return o}).sort((a,b)=>a.Producto.localeCompare(b.Producto))};
+const locRows=log=>{const m={};for(const l of log)if(l.ean&&l.d){const k=(l.loc||'Sin ubicación')+'\u0001'+l.ean;m[k]=rq((m[k]||0)+l.d)}return Object.entries(m).filter(([,v])=>v).map(([k,v])=>{const [loc,e]=k.split('\u0001'),p=byCode(e);return{Ubicacion:loc,Codigo:e,Referencia:p?.ref||'',Producto:p?.name||'',Cantidad:v,Unidad:unitOf(p)}}).sort((a,b)=>a.Ubicacion.localeCompare(b.Ubicacion)||a.Producto.localeCompare(b.Producto))};
+$('#xlsCount').onclick=()=>{const inv=activeInv();if(!inv)return;dialog(`<h3 style="margin-top:0">Exportar recuento</h3><p>${esc(inv.name)} · ${Object.keys(inv.counts).length} productos contados.</p><p class="hint">Excel lleva tres hojas: el recuento, lo contado en cada ubicación y todas las lecturas. CSV lleva solo el recuento, separado por punto y coma, para tu programa de gestión.</p><div class="row"><button type="button" class="b alt" id="csvOut">CSV</button></div>`,'Excel',()=>{(async()=>{const log=await getLog(inv),wb=XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(countRows(inv)),'Recuento');const lr=locRows(log);if(lr.length)XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(lr),'Por ubicacion');
+    XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(log.filter(l=>l.ean).map(l=>({Fecha:l.ts,Codigo:l.ean,Producto:byCode(l.ean)?.name||'',Cambio:l.d??'',Fijado:l.set??'',Ubicacion:l.loc||'',Quien:l.who||l.dev||''}))),'Lecturas');
+    xlsOut(wb,`recuento-${slug(inv.name)}-${cdate(inv)}.xlsx`,'Recuento '+inv.name)})()});
+  $('#csvOut').onclick=()=>{$('#dlg').close();const ws=XLSX.utils.json_to_sheet(countRows(inv));setTimeout(()=>shareFile(new Blob(['\ufeff'+XLSX.utils.sheet_to_csv(ws,{FS:';'})],{type:'text/csv'}),`recuento-${slug(inv.name)}-${cdate(inv)}.csv`,'Recuento '+inv.name),30)}};
 $('#closeInv').onclick=()=>{const inv=activeInv();const missing=db.products.filter(p=>!(p.ean in inv.counts)).length;
   dialog(`<h3 style="margin-top:0">Terminar "${esc(inv.name)}"</h3><p>Has contado ${Object.keys(inv.counts).length} productos.${missing?` Hay ${missing} del catálogo sin contar.`:''}</p>
   <label class="row"><input type="checkbox" name="zero" style="width:22px;min-height:22px"> Los productos no contados cuentan como 0 (no hay ninguno)</label>
@@ -416,7 +518,7 @@ $('#closeInv').onclick=()=>{const inv=activeInv();const missing=db.products.filt
     inv.closed=nowIso();if(f.zero.checked)for(const p of db.products)if(!(p.ean in inv.counts))inv.counts[p.ean]=0;
     db.activeInv=null;save();stopCam();renderScan();$('#cmpSel').value=inv.id;show('cmp');toast('Control terminado')})};
 $('#tplCtrl').onclick=()=>{const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet((db.products.length?db.products:[{ean:'8410000000016',name:'Agua mineral'}]).map(p=>({codigo:p.ean,producto:p.name,cantidad:''}))),'Control');xlsOut(wb,'plantilla-control.xlsx')};
-$('#ctrlIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const rows=await readSheet(f);const counts={},unk=[];for(const r of rows){const code=String(pick(r,['codigo','ean','codigobarras','cod','barcode','sku'])??'').trim();const raw=pick(r,['cantidad','unidades','uds','stock','existencias','contado','qty']);if(!code||raw===''||raw==null)continue;const q=Number(String(raw).replace(',','.'));if(isNaN(q))continue;if(!byCode(code))unk.push(code);counts[code]=(counts[code]||0)+q}
+$('#ctrlIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const rows=await readSheet(f);const counts={},unk=[];for(const r of rows){const code=String(pick(r,CODEK)??'').trim();const raw=pick(r,['cantidad','unidades','uds','stock','existencias','contado','qty']);if(!code||raw===''||raw==null)continue;const q=Number(String(raw).replace(',','.'));if(isNaN(q))continue;const pp=byCode(code);if(!pp)unk.push(code);const key=pp?pp.ean:code;counts[key]=(counts[key]||0)+q}
   if(!Object.keys(counts).length)return toast('No encuentro columnas codigo y cantidad');
   dialog(`<h3 style="margin-top:0">Importar control</h3><p>${Object.keys(counts).length} productos con cantidad.${unk.length?` ${unk.length} códigos no están en el catálogo (se importan igualmente).`:''}</p><label class="f">Nombre<input name="n" value="Control importado"></label><label class="f">Fecha en que se contó<input type="date" name="d" value="${today()}" required></label>`,'Importar',fm=>{
     const d=fm.d.value||today();db.inventories.push({id:uid(),name:fm.n.value.trim()||'Control importado',date:d,zone:'Importado de '+f.name,who:'',start:d+'T20:00:00.000Z',counts,log:[],closed:nowIso()});save();renderScan();toast('Control importado como terminado')})}catch(err){toast('No se pudo leer el archivo')}};
@@ -429,7 +531,7 @@ function renderStock(){const lc=controls().filter(i=>i.closed).pop();$('#stockHi
   const rows=db.products.map(p=>({p,s:m[p.ean]||0})).sort((a,b)=>a.p.name.localeCompare(b.p.name));
   for(const r of rows){units+=r.s;val+=r.s*(r.p.cost||0);if(r.s<=(r.p.min||0))low++}
   $('#stockKpis').innerHTML=`<div class="kpi"><b>${num(db.products.length)}</b><span>referencias</span></div><div class="kpi"><b>${num(units)}</b><span>unidades en stock</span></div><div class="kpi good"><b>${eur(val)}</b><span>valor a coste</span></div><div class="kpi ${low?'bad':''}"><b>${low}</b><span>bajo mínimo</span></div>`;
-  $('#stockBody').innerHTML=rows.filter(r=>(!q||(r.p.name+r.p.ean+r.p.cat+r.p.format).toLowerCase().includes(q))&&(!f||(f==='low'?r.s<=(r.p.min||0):r.s<=0))).map(r=>`<tr><td>${esc(label(r.p))}<br><span class="hint">${esc(r.p.ean)}</span></td><td>${esc(r.p.cat)}</td><td class="r"><b class="${r.s<0?'neg':''}">${num(r.s)}</b> ${r.s<=(r.p.min||0)?'<span class="tag low">bajo</span>':''}</td><td class="r">${num(r.p.min)}</td><td class="r">${eur(r.s*(r.p.cost||0))}</td></tr>`).join('')||'<tr><td colspan="5" class="hint">Sin productos.</td></tr>'}
+  $('#stockBody').innerHTML=rows.filter(r=>(!q||[r.p.name,r.p.ean,r.p.ref,r.p.cat,r.p.sub,r.p.format].join(' ').toLowerCase().includes(q))&&(!f||(f==='low'?r.s<=(r.p.min||0):r.s<=0))).map(r=>`<tr><td>${esc(label(r.p))}<br><span class="hint">${esc(r.p.ean)}</span></td><td>${esc(r.p.cat)}</td><td class="r"><b class="${r.s<0?'neg':''}">${num(r.s)}</b> ${r.s<=(r.p.min||0)?'<span class="tag low">bajo</span>':''}</td><td class="r">${num(r.p.min)}</td><td class="r">${eur(r.s*(r.p.cost||0))}</td></tr>`).join('')||'<tr><td colspan="5" class="hint">Sin productos.</td></tr>'}
 $('#stockSearch').oninput=renderStock;$('#stockFilter').onchange=renderStock;
 $('#orderBtn').onclick=()=>{const m=stockMap();const lines=db.products.filter(p=>(m[p.ean]||0)<=(p.min||0)).map(p=>{const pack=p.pack>1?p.pack:1;let need=Math.max((p.min||0)*2-(m[p.ean]||0),pack);need=Math.ceil(need/pack)*pack;return`• ${label(p)} (${p.ean}): ${need} uds${pack>1?' = '+need/pack+' cajas':''}`});
   if(!lines.length)return toast('Nada bajo mínimo');const c=db.contacts;sendText(`Pedido ${c.name?'de '+c.name+' ':''}${today()}\n\n${lines.join('\n')}`,'Pedido sugerido',c.sEmail,c.sPhone)};
@@ -460,8 +562,8 @@ $('#pTo').onchange=e=>{const inv=selInv();if(!inv)return;const per=period(inv,pr
 $('#cuV').onchange=e=>{const f=e.target.files[0];e.target.value='';const inv=selInv();if(f)importMovs(f,'venta',inv?period(inv,prevControl(inv)).to:today(),renderCmp)};
 $('#cuC').onchange=e=>{const f=e.target.files[0];e.target.value='';const inv=selInv();if(f)importMovs(f,'entrada',inv?period(inv,prevControl(inv)).to:today(),renderCmp)};
 const stName={ok:'Cuadra',falta:'Falta',sobra:'Sobra',nocontado:'No contado',sinbase:'Sin control anterior',base:'Base'};
-const cmpSheet=(inv,zero)=>cuadre(inv,zero).rows.map(r=>({Codigo:r.e,Producto:r.p.name,Formato:r.p.format||'','Control anterior':r.a??'',Compras:r.c,Ventas:r.v,Mermas:r.mr,'Deberia haber':r.exp??'','Control actual':r.cur??'','Descuadre (uds)':r.d??'','Coste unitario':r.p.cost||0,'Descuadre (EUR)':r.d?Math.round(r.val*100)/100:'',Estado:stName[r.st]}));
-$('#xlsCmp').onclick=async()=>{const inv=selInv();if(!inv)return;const zero=$('#cmpZero').checked;const {prev,per,rows}=cuadre(inv,zero);let log=inv.log||[];if(root){try{const q=await root.collection('inventarios').doc(inv.id).collection('lecturas').get();log=q.docs.map(d=>d.data()).sort((a,b)=>String(a.ts).localeCompare(String(b.ts)))}catch(e){}}
+const cmpSheet=(inv,zero)=>cuadre(inv,zero).rows.map(r=>({Codigo:r.e,Referencia:r.p.ref||'',Producto:r.p.name,Formato:r.p.format||'','Control anterior':r.a??'',Compras:r.c,Ventas:r.v,Mermas:r.mr,'Deberia haber':r.exp??'','Control actual':r.cur??'','Descuadre (uds)':r.d??'','Coste unitario':r.p.cost||0,'Descuadre (EUR)':r.d?Math.round(r.val*100)/100:'',Estado:stName[r.st]}));
+$('#xlsCmp').onclick=async()=>{const inv=selInv();if(!inv)return;const zero=$('#cmpZero').checked;const {prev,per,rows}=cuadre(inv,zero);const log=await getLog(inv);
   const tot=k=>rows.filter(r=>r.st===k);const wb=XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['Cuadre de stock',db.contacts.name||''],[],['Control anterior',prev?prev.name:'(ninguno: primer control)',prev?fdate(cdate(prev)):''],['Control actual',inv.name,fdate(cdate(inv))],['Ventas y compras',prev?`del ${fdate(per.from)} al ${fdate(per.to)}`:''],[],['Productos que cuadran',tot('ok').length],['Productos con falta',tot('falta').length,Math.round(tot('falta').reduce((a,r)=>a+r.val,0)*100)/100],['Productos con sobra',tot('sobra').length,Math.round(tot('sobra').reduce((a,r)=>a+r.val,0)*100)/100],['Productos sin contar',tot('nocontado').length],[],['Formula','Control anterior + Compras - Ventas - Mermas = Deberia haber; Descuadre = Control actual - Deberia haber']]),'Resumen');
   XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(cmpSheet(inv,zero)),'Cuadre');
@@ -480,10 +582,11 @@ $('#addMov').onclick=()=>{const p=findProd($('#movProd').value);if(!p)return toa
   db.movements.push({id:uid(),ts:d===today()?nowIso():d+'T12:00:00.000Z',date:d,type:$('#movType').value,ean:p.ean,qty:q,note:$('#movNote').value.trim()});save();$('#movProd').value='';$('#movQty').value=1;$('#movNote').value='';renderMov();toast('Registrado: '+label(p))};
 const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z]/g,'');
 const pick=(o,keys)=>{for(const k in o)if(keys.includes(norm(k)))return o[k]};
+const CODEK=['codigo','ean','codigobarras','cod','barcode','sku','referencia','ref','articulo','codarticulo','codigoarticulo','codigointerno','productid','idproducto'];
 async function readSheet(f){let wb;if(/\.(csv|txt)$/i.test(f.name)){const t=(await f.text()).replace(/^\ufeff/,'');const l=t.split('\n')[0];const fs=(l.split(';').length>l.split(',').length)?';':(l.split('\t').length>l.split(',').length?'\t':',');wb=XLSX.read(t,{type:'string',FS:fs,raw:true})}else wb=XLSX.read(await f.arrayBuffer(),{cellDates:true});return XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:''})}
 const toDate=v=>{if(v instanceof Date)return v.getFullYear()+'-'+String(v.getMonth()+1).padStart(2,'0')+'-'+String(v.getDate()).padStart(2,'0');const s=String(v).trim();let m=s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})/);if(m)return(m[3].length===2?'20'+m[3]:m[3])+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0');m=s.match(/^\d{4}-\d{2}-\d{2}/);return m?m[0]:today()};
 async function importMovs(f,type,defDate,after){try{const rows=await readSheet(f);const lines=[],unk=new Set();let hasDate=false;
-  for(const r of rows){const code=String(pick(r,['codigo','ean','codigobarras','cod','barcode','sku'])??'').trim();const q=Number(String(pick(r,['cantidad','unidades','uds','qty','cant'])??'').replace(',','.'));if(!code||!q)continue;if(!byCode(code)){unk.add(code);continue}
+  for(const r of rows){const c0=String(pick(r,CODEK)??'').trim();const q=Number(String(pick(r,['cantidad','unidades','uds','qty','cant'])??'').replace(',','.'));if(!c0||!q)continue;const pp=byCode(c0);if(!pp){unk.add(c0);continue}const code=pp.ean;
     let t=type;if(!t){t=norm(pick(r,['tipo','type'])||'venta');t=t.startsWith('ent')||t.startsWith('comp')?'entrada':t.startsWith('mer')||t.startsWith('rot')?'merma':'venta'}
     const fd=pick(r,['fecha','date','dia']);if(fd)hasDate=true;lines.push({code,q,t,fd})}
   if(!lines.length){toast(unk.size?'Ningún código del archivo está en el catálogo':'No encuentro columnas codigo y cantidad');return}
@@ -500,7 +603,7 @@ $('#xlsMov').onclick=()=>{const wb=XLSX.utils.book_new();XLSX.utils.book_append_
 const movSheet=()=>db.movements.map(v=>({Fecha:v.date,Tipo:TN[v.type]||v.type,Codigo:v.ean,Producto:byCode(v.ean)?.name||'',Cantidad:sign[v.type]*v.qty,Nota:v.note||''}));
 
 /* ---------- productos ---------- */
-function renderMore(){renderSync();renderUsers();const q=$('#prodSearch').value.toLowerCase();$('#prodBody').innerHTML=[...db.products].sort((a,b)=>a.name.localeCompare(b.name)).filter(p=>!q||(p.name+p.ean+p.cat+p.format).toLowerCase().includes(q)).map(p=>`<tr><td>${esc(p.name)}<br><span class="hint">${esc(p.cat)}</span></td><td>${esc(p.ean)}</td><td>${esc(p.format)}${p.pack>1?' · caja '+p.pack:''}</td><td class="r">${eur(p.cost||0)}</td><td class="r">${eur(p.price||0)}</td><td><button class="b alt sm" data-ed="${esc(p.ean)}">Editar</button></td></tr>`).join('')||'<tr><td colspan="6" class="hint">Sin productos. Crea uno, importa tu catálogo o carga el ejemplo.</td></tr>';
+function renderMore(){renderSync();renderUsers();const q=$('#prodSearch').value.toLowerCase();$('#prodBody').innerHTML=[...db.products].sort((a,b)=>a.name.localeCompare(b.name)).filter(p=>!q||[p.name,p.ean,p.ref,p.boxCode,p.cat,p.sub,p.format,...(p.codes||[])].join(' ').toLowerCase().includes(q)).map(p=>`<tr><td><div class="pcell">${thumb(p)}<div>${esc(p.name)}<small>${esc([p.cat,p.sub].filter(Boolean).join(' / '))}</small></div></div></td><td>${esc(codesTxt(p))}</td><td>${esc(p.format)}${p.pack>1?' · caja '+p.pack:''}</td><td class="r">${eur(p.cost||0)}</td><td class="r">${eur(p.price||0)}</td><td><button class="b alt sm" data-ed="${esc(p.ean)}">Editar</button></td></tr>`).join('')||'<tr><td colspan="6" class="hint">Sin productos. Crea uno, importa tu catálogo o carga el ejemplo.</td></tr>';
   for(const k of['cEmail','cPhone','sEmail','sPhone','cName'])$('#'+k).value=db.contacts[k]||''}
 $('#prodSearch').oninput=renderMore;
 $('#prodBody').onclick=e=>{const b=e.target.closest('[data-ed]');if(b)editProduct(byCode(b.dataset.ed))};
@@ -524,25 +627,40 @@ async function lookupEan(ean){ean=String(ean).trim();if(!/^\d{8,14}$/.test(ean))
     const img=String(p.image_front_small_url||p.image_front_url||'');
     return lookCache[ean]=nm?{name:nm,format:[cont,qty].filter(Boolean).join(' '),cat,img:/^https:\/\//.test(img)?img:''}:null}
   catch(e){return undefined}finally{clearTimeout(to)}}
-function editProduct(p,after){const isNew=!byCode(p.ean||'');const v=k=>esc(p[k]??'');
+async function shrinkImg(file,size){const url=URL.createObjectURL(file);try{const im=await new Promise((ok,ko)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=ko;i.src=url});
+  const k=Math.min(1,size/Math.max(im.naturalWidth,im.naturalHeight)),w=Math.round(im.naturalWidth*k),h=Math.round(im.naturalHeight*k),c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);return c.toDataURL('image/jpeg',.8)}finally{URL.revokeObjectURL(url)}}
+const allCats=()=>{const m=new Map();for(const c of cfg().cats||[])m.set(c.n,new Set(c.s||[]));for(const p of db.products)if(p.cat){if(!m.has(p.cat))m.set(p.cat,new Set());if(p.sub)m.get(p.cat).add(p.sub)}return m};
+function editProduct(p,after){const isNew=!p.ean||!byCode(p.ean);const v=k=>esc(p[k]??'');const C=cfg(),cats=allCats(),F3=C.fields||[];const units=[...new Set([...(C.units||[]),p.unit].filter(Boolean))];
   dialog(`<h3 style="margin-top:0">${isNew?(p.ean?'Código nuevo: dalo de alta':'Nuevo producto'):'Editar producto'}</h3>
   <div id="lookBox" class="row" style="margin-bottom:10px;align-items:flex-start"><img id="lookImg" alt="" hidden style="width:72px;height:72px;object-fit:contain;background:#fff;border-radius:8px"><p class="hint grow" id="lookMsg" style="margin:0"></p></div>
-  <label class="f">Código de barras<input name="ean" required value="${v('ean')}" inputmode="numeric"></label>
+  <div class="row"><label class="f grow">Código de barras<input name="ean" value="${p.ref&&p.ref===p.ean?'':v('ean')}" inputmode="numeric"></label><label class="f grow">Referencia / código interno<input name="ref" value="${v('ref')}" placeholder="1341"></label></div>
   <div class="row" style="margin:-4px 0 10px"><button type="button" class="b alt sm" id="lookBtn">Buscar en internet</button><a class="b alt sm" id="gBtn" target="_blank" rel="noopener" href="#">Buscar en Google</a></div>
   <input type="hidden" name="img" value="${v('img')}">
   <label class="f">Nombre<input name="name" required value="${v('name')}" placeholder="Agua mineral"></label>
-  <div class="row"><label class="f grow">Formato<input name="format" value="${v('format')}" placeholder="Botella 1,5 L"></label><label class="f grow">Categoría<input name="cat" value="${v('cat')}" list="catList" placeholder="Agua"></label></div>
-  <datalist id="catList">${[...new Set(db.products.map(x=>x.cat).filter(Boolean))].map(c=>`<option value="${esc(c)}">`).join('')}</datalist>
-  <div class="row"><label class="f grow">Uds por caja<input name="pack" type="number" inputmode="numeric" value="${v('pack')||1}"></label><label class="f grow">Stock mínimo<input name="min" type="number" inputmode="numeric" value="${v('min')||0}"></label></div>
+  <div class="row"><label class="b alt sm" for="photoProd">Hacer foto</label><input type="file" id="photoProd" accept="image/*" capture="environment" hidden><button type="button" class="b alt sm" id="noPhoto">Quitar foto</button></div>
+  <div class="row" style="margin-top:10px"><label class="f grow">Formato<input name="format" value="${v('format')}" placeholder="Botella 1,5 L"></label><label class="f grow">Unidad<select name="unit">${(units.length?units:['uds']).map(u=>`<option${u===unitOf(p)?' selected':''}>${esc(u)}</option>`).join('')}</select></label></div>
+  <div class="row"><label class="f grow">Categoría<input name="cat" value="${v('cat')}" list="catList" placeholder="Agua"></label><label class="f grow">Subcategoría<input name="sub" value="${v('sub')}" list="subList"></label></div>
+  <datalist id="catList">${[...cats.keys()].map(c=>`<option value="${esc(c)}">`).join('')}</datalist><datalist id="subList"></datalist>
+  <div class="row"><label class="f grow">Uds por caja<input name="pack" type="number" inputmode="numeric" value="${v('pack')||1}"></label><label class="f grow">Código de barras de la caja<input name="boxCode" value="${v('boxCode')}" inputmode="numeric" placeholder="Opcional: suma la caja entera"></label></div>
+  <div class="row"><label class="f grow">Stock mínimo<input name="min" type="number" inputmode="numeric" value="${v('min')||0}"></label><label class="f grow">Ubicación habitual<input name="loc" value="${v('loc')}" list="locList"></label></div>
+  <label class="f">Otros códigos de barras (separados por comas)<input name="codes" value="${esc((p.codes||[]).join(', '))}"></label>
+  ${F3.map((f,i)=>f?`<label class="f">${esc(f)}<input name="cf${i}" value="${esc((p.cf||[])[i]||'')}"></label>`:'').join('')}
   <div class="row"${can('responsable')?'':' hidden'}><label class="f grow">Coste (€)<input name="cost" type="number" step="0.01" inputmode="decimal" value="${v('cost')}"></label><label class="f grow">PVP (€)<input name="price" type="number" step="0.01" inputmode="decimal" value="${v('price')}"></label></div>
   ${isNew||!can('responsable')?'':'<button type="button" class="b warn sm" id="delProd">Eliminar producto</button>'}`,'Guardar',f=>{
-    const np={ean:f.ean.value.trim(),name:f.name.value.trim(),img:f.img.value||'',format:f.format.value.trim(),cat:f.cat.value.trim(),pack:Number(f.pack.value)||1,min:Number(f.min.value)||0,cost:Number(f.cost.value)||0,price:Number(f.price.value)||0};
-    if(!np.ean||!np.name){toast('Faltan código o nombre');return false}
-    const i=db.products.findIndex(x=>x.ean===(p.ean||np.ean));if(i>=0){if(p.ean&&p.ean!==np.ean)for(const m of db.movements)if(m.ean===p.ean)m.ean=np.ean;db.products[i]=np}else db.products.push(np);save();renderMore();toast('Producto guardado');after&&after(np)});
+    const ean=f.ean.value.trim(),ref=f.ref.value.trim(),key=ean||ref;
+    const np=Object.assign({},p,{ean:key,ref,name:f.name.value.trim(),img:f.img.value||'',format:f.format.value.trim(),unit:f.unit.value,cat:f.cat.value.trim(),sub:f.sub.value.trim(),pack:Number(f.pack.value)||1,boxCode:f.boxCode.value.trim(),min:Number(f.min.value)||0,loc:f.loc.value.trim(),codes:f.codes.value.split(/[,;\s]+/).map(x=>x.trim()).filter(Boolean),cost:Number(f.cost.value)||0,price:Number(f.price.value)||0});
+    if(F3.some(Boolean))np.cf=F3.map((x,i)=>f['cf'+i]?f['cf'+i].value.trim():((p.cf||[])[i]||''));
+    for(const k of['ref','boxCode','loc','sub','img'])if(!np[k])delete np[k];if(!np.codes.length)delete np.codes;
+    if(!key||!np.name){toast('Pon el nombre y un código de barras o una referencia');return false}
+    for(const c of[key,np.ref,np.boxCode,...(np.codes||[])].filter(Boolean)){const ex=byCode(c);if(ex&&ex.ean!==(p.ean||key)){toast(`El código ${c} ya es de ${label(ex)}`);return false}}
+    const i=db.products.findIndex(x=>x.ean===(p.ean||key));if(i>=0){if(p.ean&&p.ean!==key){for(const m of db.movements)if(m.ean===p.ean)m.ean=key;const inv=activeInv();if(inv&&p.ean in inv.counts){inv.counts[key]=(inv.counts[key]||0)+inv.counts[p.ean];delete inv.counts[p.ean]}}db.products[i]=np}else db.products.push(np);save();renderMore();renderCounts();toast('Producto guardado');after&&after(np)});
+  const subs=()=>{const set=cats.get($('#dlgForm').cat.value.trim());$('#subList').innerHTML=set?[...set].map(x=>`<option value="${esc(x)}">`).join(''):''};subs();$('#dlgForm').cat.addEventListener('input',subs);
+  $('#photoProd').onchange=async e=>{const fl=e.target.files[0];e.target.value='';if(!fl)return;try{const u=await shrinkImg(fl,cfg().imgSize||256);$('#dlgForm').img.value=u;showImg(u)}catch(err){toast('No se pudo usar la foto')}};
+  $('#noPhoto').onclick=()=>{$('#dlgForm').img.value='';showImg('')};
   const F=$('#dlgForm'),msg=$('#lookMsg'),im=$('#lookImg');
-  const showImg=u=>{im.hidden=!u;if(u)im.src=u};showImg(p.img||'');
+  function showImg(u){im.hidden=!u;if(u)im.src=u}showImg(p.img||'');
   const gl=()=>{$('#gBtn').href='https://www.google.com/search?q='+encodeURIComponent(F.ean.value.trim())};gl();F.ean.addEventListener('input',gl);
-  const look=async auto=>{const ean=F.ean.value.trim();if(!ean)return;msg.textContent='Buscando el código '+ean+' en internet…';const r=await lookupEan(ean);if(!$('#dlg').open||F.ean.value.trim()!==ean)return;
+  const look=async auto=>{const ean=F.ean.value.trim();if(!ean){if(!auto)msg.textContent='Escribe o escanea el código de barras para buscarlo.';return}msg.textContent='Buscando el código '+ean+' en internet…';const r=await lookupEan(ean);if(!$('#dlg').open||F.ean.value.trim()!==ean)return;
     if(r===undefined){msg.textContent='Sin conexión o la búsqueda no responde. Rellena los datos a mano o prueba «Buscar en Google».';return}
     if(!r){msg.textContent='No aparece en la base de datos abierta de productos. Prueba «Buscar en Google» y rellénalo a mano.';return}
     for(const k of['name','format','cat'])if(r[k]&&(!auto||!F[k].value.trim()||!isNew))F[k].value=r[k];if(r.img){F.img.value=r.img;showImg(r.img)}
@@ -550,25 +668,54 @@ function editProduct(p,after){const isNew=!byCode(p.ean||'');const v=k=>esc(p[k]
     const ok=F.querySelector('button[value=ok]');if(ok&&auto)ok.focus({preventScroll:true});$("#dlgForm").scrollTop=0;$("#dlg").scrollTop=0};
   $('#lookBtn').onclick=()=>look(false);
   if(isNew&&p.ean&&!p.name)look(true);
-  const d=$('#delProd');if(d)d.onclick=()=>{if(db.movements.some(m=>m.ean===p.ean)){toast('Tiene movimientos: no se puede eliminar');return}db.products=db.products.filter(x=>x.ean!==p.ean);save();$('#dlg').close();renderMore()}}
-$('#prodIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const rows=await readSheet(f);let n=0;const stk={};for(const r of rows){const ean=String(pick(r,['codigo','ean','codigobarras','barcode','sku'])??'').trim(),name=String(pick(r,['nombre','producto','descripcion','name'])??'').trim();if(!ean||!name)continue;
-  const np={ean,name,format:String(pick(r,['formato','envase','format'])??''),cat:String(pick(r,['categoria','familia','category'])??''),pack:Number(pick(r,['udscaja','unidadescaja','pack','caja']))||1,min:Number(pick(r,['minimo','stockminimo','min']))||0,cost:Number(String(pick(r,['coste','costo','cost','preciocompra'])??'').replace(',','.'))||0,price:Number(String(pick(r,['pvp','precio','price','precioventa'])??'').replace(',','.'))||0};
-  const i=db.products.findIndex(x=>x.ean===ean);i>=0?db.products[i]=np:db.products.push(np);n++;const sr=pick(r,['stock','existencias','stockinicial']);if(sr!==''&&sr!=null&&!isNaN(Number(sr)))stk[ean]=Number(sr)}
+  const d=$('#delProd');if(d)d.onclick=()=>{if(db.movements.some(m=>m.ean===p.ean)||db.inventories.some(i=>p.ean in i.counts)){toast('Tiene movimientos o controles: no se puede eliminar');return}db.products=db.products.filter(x=>x.ean!==p.ean);save();$('#dlg').close();renderMore()}}
+$('#prodIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const rows=await readSheet(f);let n=0;const stk={};for(const r of rows){const e0=String(pick(r,['codigo','ean','codigobarras','barcode','sku'])??'').trim(),ref=String(pick(r,['referencia','ref','articulo','codarticulo','codigoarticulo','codigointerno','productid','idproducto'])??'').trim(),ean=e0||ref,name=String(pick(r,['nombre','producto','descripcion','name'])??'').trim();if(!ean||!name)continue;
+  const old=db.products.find(x=>x.ean===ean||(ref&&x.ref===ref)||(e0&&x.ref===e0));const ex={};if(ref&&ref!==ean)ex.ref=ref;for(const [k,ks] of [['unit',['unidad','unit','medida']],['sub',['subcategoria','subfamilia']],['loc',['ubicacion','location','zona']],['boxCode',['codigocaja','eancaja','dun14','dun']]]){const x=String(pick(r,ks)??'').trim();if(x)ex[k]=x}
+  const np={...old,...ex,ean,name,format:String(pick(r,['formato','envase','format'])??''),cat:String(pick(r,['categoria','familia','category'])??''),pack:Number(pick(r,['udscaja','unidadescaja','pack','caja']))||1,min:Number(pick(r,['minimo','stockminimo','min']))||0,cost:Number(String(pick(r,['coste','costo','cost','preciocompra'])??'').replace(',','.'))||0,price:Number(String(pick(r,['pvp','precio','price','precioventa'])??'').replace(',','.'))||0};
+  const i=old?db.products.indexOf(old):-1;i>=0?db.products[i]=np:db.products.push(np);n++;const sr=pick(r,['stock','existencias','stockinicial']);if(sr!==''&&sr!=null&&!isNaN(Number(sr)))stk[ean]=Number(sr)}
   if(Object.keys(stk).length)db.inventories.push({id:uid(),name:'Stock inicial (catálogo)',date:today(),zone:'Importado de '+f.name,who:'',start:nowIso(),counts:stk,log:[],closed:nowIso()});
   save();renderMore();renderScan();toast(n+' productos importados'+(Object.keys(stk).length?' y su stock como control inicial':''))}catch(err){toast('No se pudo leer el archivo')}};
-$('#tplProd').onclick=()=>{const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet([{codigo:'8410000000016',nombre:'Agua mineral',formato:'Botella 1,5 L',categoria:'Agua',uds_caja:6,minimo:60,coste:0.22,pvp:0.6,stock:0}]),'Catalogo');xlsOut(wb,'plantilla-catalogo.xlsx')};
+$('#tplProd').onclick=()=>{const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet([{codigo:'8410000000016',referencia:'1341',nombre:'Agua mineral',formato:'Botella 1,5 L',unidad:'uds',categoria:'Agua',subcategoria:'Sin gas',ubicacion:'Almacén principal',uds_caja:6,codigo_caja:'',minimo:60,coste:0.22,pvp:0.6,stock:0}]),'Catalogo');xlsOut(wb,'plantilla-catalogo.xlsx')};
 
+/* ---------- configuración ---------- */
+function listEdit(title,hint,items,onSave){let L=[...items];
+  dialog(`<h3 style="margin-top:0">${title}</h3><p class="hint">${hint}</p><ul class="elist" id="leL"></ul><div class="row"><input class="grow" id="leN" placeholder="Añadir…" autocomplete="off"><button type="button" class="b sm" id="leA">Añadir</button></div>`,'Guardar',()=>{onSave([...new Set(L.map(x=>x.trim()).filter(Boolean))]);toast('Guardado')});
+  const draw=()=>{$('#leL').innerHTML=L.map((t,i)=>`<li><input value="${esc(t)}" data-i="${i}" aria-label="Elemento ${i+1}"><button type="button" class="b alt sm" data-x="${i}" aria-label="Quitar">✕</button></li>`).join('')||'<li class="hint">Lista vacía.</li>'};
+  const add=()=>{const v=$('#leN').value.trim();if(v){L.push(v);$('#leN').value='';draw()}$('#leN').focus()};
+  $('#leL').oninput=e=>{const i=e.target.dataset.i;if(i!=null)L[i]=e.target.value};$('#leL').onclick=e=>{const b=e.target.closest('[data-x]');if(b){L.splice(Number(b.dataset.x),1);draw()}};
+  $('#leA').onclick=add;$('#leN').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();add()}};draw()}
+function catEdit(){let L=[...allCats()].map(([n,s])=>({n,s:[...s].join(', ')}));
+  dialog(`<h3 style="margin-top:0">Categorías</h3><p class="hint">Cada categoría con sus subcategorías separadas por comas. Ejemplo: Cerveza → Lager, Sin alcohol, Barril.</p><ul class="elist" id="ceL"></ul><button type="button" class="b alt sm" id="ceA">Añadir categoría</button>`,'Guardar',()=>{setCfg({cats:L.filter(c=>c.n.trim()).map(c=>({n:c.n.trim(),s:[...new Set(c.s.split(',').map(x=>x.trim()).filter(Boolean))]}))});toast('Categorías guardadas')});
+  const draw=()=>{$('#ceL').innerHTML=L.map((c,i)=>`<li style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) auto;gap:6px"><input data-i="${i}" data-k="n" value="${esc(c.n)}" placeholder="Categoría" aria-label="Categoría"><input data-i="${i}" data-k="s" value="${esc(c.s)}" placeholder="Subcategorías" aria-label="Subcategorías de ${esc(c.n)}"><button type="button" class="b alt sm" data-x="${i}" aria-label="Quitar">✕</button></li>`).join('')||'<li class="hint">Sin categorías.</li>'};
+  $('#ceL').oninput=e=>{const t=e.target;if(t.dataset.i!=null)L[t.dataset.i][t.dataset.k]=t.value};$('#ceL').onclick=e=>{const b=e.target.closest('[data-x]');if(b){L.splice(Number(b.dataset.x),1);draw()}};
+  $('#ceA').onclick=()=>{L.push({n:'',s:''});draw();$('#ceL').lastElementChild.querySelector('input').focus()};draw()}
+function cfgEdit(k){const C=cfg();
+  if(k==='locs')listEdit('Ubicaciones','Almacenes, cámaras, barras… Al contar eliges en cuál estás y cada lectura queda apuntada en esa ubicación.',C.locs,v=>{setCfg({locs:v});locUi()});
+  else if(k==='units')listEdit('Unidades','Unidad en que se cuenta cada producto: uds, cajas, litros, kg…',C.units,v=>setCfg({units:v.length?v:['uds']}));
+  else if(k==='snips')listEdit('Textos rápidos','Frases que se añaden a las notas de un toque: «Botella rota», «Caducado», «Pendiente de devolver»…',C.snips,v=>setCfg({snips:v}));
+  else if(k==='cats')catEdit();
+  else if(k==='fields')dialog(`<h3 style="margin-top:0">Campos propios del producto</h3><p class="hint">Hasta tres datos más en la ficha de cada producto (lote, proveedor, pasillo…). Déjalo en blanco para no usarlo. Salen también en el Excel del recuento.</p>${[0,1,2].map(i=>`<label class="f">Campo ${i+1}<input name="f${i}" value="${esc((C.fields||[])[i]||'')}"></label>`).join('')}`,'Guardar',f=>{setCfg({fields:[0,1,2].map(i=>f['f'+i].value.trim())});toast('Guardado')});
+  else if(k==='opts')dialog(`<h3 style="margin-top:0">Fotos y decimales</h3><label class="f">Tamaño de las fotos de producto<select name="img">${[128,256,512].map(n=>`<option value="${n}"${n===C.imgSize?' selected':''}>${n} × ${n}${n===256?' (recomendado)':''}</option>`).join('')}</select></label>
+    <label class="f">Decimales en las cantidades<select name="dq">${[0,1,2,3].map(n=>`<option value="${n}"${n===C.decQty?' selected':''}>${n}${n?' (para litros, kg…)':' (solo enteros)'}</option>`).join('')}</select></label>
+    <label class="row"><input type="checkbox" name="al"${C.autoLoc?' checked':''} style="width:22px;min-height:22px"> Usar la ubicación del control al contar</label>`,'Guardar',f=>{setCfg({imgSize:Number(f.img.value),decQty:Number(f.dq.value),autoLoc:f.al.checked});locUi();toast('Guardado')})}
+document.querySelectorAll('[data-cfg]').forEach(b=>b.onclick=()=>cfgEdit(b.dataset.cfg));
+$('#fmtBtn').onclick=()=>{const on=fmtOn().map(b=>b[0]);dialog(`<h3 style="margin-top:0">Tipos de código</h3><p class="hint">Deja activados solo los que usan tus productos: la cámara lee más rápido y no confunde códigos. Las bebidas llevan casi siempre EAN-13; las cajas, ITF o GS1-128.</p>${BT.map(b=>`<label class="row" style="justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)"><span>${b[1]}</span><input type="checkbox" name="${b[0]}"${on.includes(b[0])?' checked':''} style="width:24px;min-height:24px"></label>`).join('')}`,'Guardar',f=>{const sel=BT.filter(b=>f[b[0]].checked).map(b=>b[0]);if(!sel.length){toast('Deja al menos un tipo');return false}prefs.fmt=sel;savePrefs();detector=null;zr=null;initDecoders();toast('Tipos de código guardados')})};
+$('#memBtn').onclick=async()=>{const sz=x=>new Blob([x||'']).size,kb=n=>n<1024?n+' B':n<1048576?(n/1024).toFixed(1).replace('.',',')+' KB':(n/1048576).toFixed(1).replace('.',',')+' MB';
+  const all=sz(localStorage.getItem(KEY)),img=db.products.reduce((a,p)=>a+(p.img&&p.img.startsWith('data:')?sz(p.img):0),0);let q='';try{const e=await navigator.storage.estimate();if(e.quota)q=`<tr><td>Espacio libre del navegador</td><td class="r">${kb(e.quota-e.usage)}</td></tr>`}catch(e){}
+  dialog(`<h3 style="margin-top:0">Memoria</h3><table><tbody><tr><td><b>Total en este móvil</b></td><td class="r"><b>${kb(all)}</b></td></tr><tr><td>Datos</td><td class="r">${kb(all-img)}</td></tr><tr><td>Fotos de productos</td><td class="r">${kb(img)}</td></tr><tr><td>Productos</td><td class="r">${num(db.products.length)}</td></tr><tr><td>Controles</td><td class="r">${num(db.inventories.length)}</td></tr><tr><td>Ventas y compras</td><td class="r">${num(db.movements.length)}</td></tr>${q}</tbody></table><p class="hint">Las fotos ocupan poco porque se reducen al guardarlas (Más → Configuración → Fotos y decimales).</p>`,'Cerrar',()=>{})};
 /* ---------- Excel completo, copias ---------- */
 $('#xlsAll').onclick=()=>{const m=stockMap(),wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(stockSheet(m)),'Stock');XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(movSheet()),'Movimientos');
   for(const inv of controls().reverse().slice(0,10))XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(cmpSheet(inv,false)),('Cuadre '+cdate(inv)+' '+inv.id.slice(-3)).slice(0,31));xlsOut(wb,`stock-completo-${today()}.xlsx`,'Informe de stock')};
-const stockSheet=m=>db.products.map(p=>({Codigo:p.ean,Producto:p.name,Formato:p.format,Categoria:p.cat,'Uds caja':p.pack,Stock:m[p.ean]||0,Minimo:p.min,'Bajo minimo':(m[p.ean]||0)<=(p.min||0)?'SI':'','Coste':p.cost,'Valor coste':Math.round((m[p.ean]||0)*(p.cost||0)*100)/100,PVP:p.price}));
+const stockSheet=m=>db.products.map(p=>({Codigo:p.ean,Referencia:p.ref||'',Producto:p.name,Unidad:unitOf(p),Formato:p.format,Categoria:p.cat,'Uds caja':p.pack,Stock:m[p.ean]||0,Minimo:p.min,'Bajo minimo':(m[p.ean]||0)<=(p.min||0)?'SI':'','Coste':p.cost,'Valor coste':Math.round((m[p.ean]||0)*(p.cost||0)*100)/100,PVP:p.price}));
 $('#xlsStock').onclick=()=>{const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(stockSheet(stockMap())),'Stock');xlsOut(wb,`stock-${today()}.xlsx`,'Stock')};
 $('#backup').onclick=()=>shareFile(new Blob([JSON.stringify(db)],{type:'application/json'}),`copia-stock-${today()}.json`,'Copia de seguridad');
 $('#restoreIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const d=JSON.parse(await f.text());if(!Array.isArray(d.products))throw 0;dialog('<h3 style="margin-top:0">Restaurar copia</h3><p>'+(root?'Se sustituirán los datos de <b>todos los móviles</b> de la empresa.':'Se sustituirán todos los datos de este dispositivo.')+'</p>','Restaurar',()=>{db=Object.assign({products:[],movements:[],inventories:[],contacts:{},activeInv:null},d);save();renderAll();toast('Copia restaurada')})}catch(err){toast('Archivo no válido')}};
 $('#wipe').onclick=()=>dialog('<h3 style="margin-top:0">Borrar todos los datos</h3><p>'+(root?'Se borrarán para <b>todos los móviles</b> de la empresa.':'Productos, ventas, compras y controles de este dispositivo.')+' Haz antes una copia de seguridad.</p>','Borrar todo',()=>{const old=JSON.stringify(db);db={products:[],movements:[],inventories:[],contacts:{},activeInv:null};save();renderAll();undoToast('Datos borrados',()=>{db=JSON.parse(old);save();renderAll()})});
 $('#sample').onclick=()=>confirmShared('Los datos de ejemplo sustituirán el catálogo, las ventas y los controles de toda la empresa.',loadSample);
 function loadSample(){const P=[['8410000000016','Agua mineral','Botella 1,5 L','Agua',6,60,.22,.6],['8410000000023','Agua mineral','Botella 0,5 L','Agua',24,96,.14,.45],['8410000000030','Refresco de cola','Lata 33 cl','Refrescos',24,96,.38,1.1],['8410000000047','Refresco de cola zero','Lata 33 cl','Refrescos',24,72,.38,1.1],['8410000000054','Refresco de naranja','Lata 33 cl','Refrescos',24,48,.35,1],['8410000000061','Tónica','Botella 20 cl','Refrescos',24,48,.42,1.3],['8410000000078','Cerveza lager','Botella 33 cl','Cerveza',24,120,.48,1.4],['8410000000085','Cerveza sin alcohol','Lata 33 cl','Cerveza',24,48,.45,1.3],['8410000000092','Cerveza lager','Barril 30 L','Cerveza',1,4,58,0],['8410000000108','Vino tinto crianza','Botella 75 cl','Vino',6,24,3.9,9.5],['8410000000115','Vino blanco verdejo','Botella 75 cl','Vino',6,18,3.2,8],['8410000000122','Zumo de naranja','Brik 1 L','Zumos',12,24,.85,2.1],['8410000000139','Bebida isotónica','Botella 50 cl','Refrescos',12,24,.6,1.6],['8410000000146','Ginebra','Botella 70 cl','Destilados',6,6,9.8,19],['8410000000153','Ron añejo','Botella 70 cl','Destilados',6,6,11.5,22]];
-  db.products=P.map(([ean,name,format,cat,pack,min,cost,price])=>({ean,name,format,cat,pack,min,cost,price}));db.movements=[];db.inventories=[];db.activeInv=null;
+  const SUB={'8410000000016':'Sin gas','8410000000023':'Sin gas','8410000000030':'Cola','8410000000047':'Cola','8410000000054':'Naranja','8410000000061':'Tónica','8410000000078':'Lager','8410000000085':'Sin alcohol','8410000000092':'Barril','8410000000108':'Tinto','8410000000115':'Blanco','8410000000146':'Ginebra','8410000000153':'Ron'};
+  db.products=P.map(([ean,name,format,cat,pack,min,cost,price],i)=>{const o={ean,ref:String(1300+i*7),name,format,unit:'uds',cat,pack,min,cost,price};if(SUB[ean])o.sub=SUB[ean];return o});
+  db.config=Object.assign({},db.config,{locs:['Almacén principal','Cámara frigorífica','Barra'],snips:['Botella rota','Caducado','Etiqueta dañada','Pendiente de devolver'],cats:[...new Set(P.map(x=>x[3]))].map(n=>({n,s:[...new Set(P.filter(x=>x[3]===n).map(x=>SUB[x[0]]).filter(Boolean))]}))});db.movements=[];db.inventories=[];db.activeInv=null;
   const d1=addDay(today(),-30),d2=today();let seed=7;const rnd=()=>(seed=(seed*9301+49297)%233280)/233280;
   const c1={},c2={};db.products.forEach((p,i)=>{c1[p.ean]=p.min*2+Math.round(rnd()*p.min);
     db.movements.push({id:uid(),ts:addDay(d1,12)+'T09:00:00.000Z',date:addDay(d1,12),type:'entrada',ean:p.ean,qty:p.pack*Math.max(1,Math.round(p.min/p.pack)),note:'Compra proveedor (ejemplo)'});
@@ -611,8 +758,8 @@ const invDoc=i=>{const r=Object.assign({},i);delete r.log;return r};
 const randCode=()=>{const a=new Uint8Array(18);crypto.getRandomValues(a);return [...a].map(b=>'abcdefghijkmnpqrstuvwxyz23456789'[b%32]).join('')};
 function baseFromLocal(){base={products:{},movements:{},inventories:{},logLen:{},contacts:JSON.stringify(db.contacts||{})};
   for(const p of db.products)base.products[docId(p.ean)]=JSON.stringify(p);for(const m of db.movements)base.movements[m.id]=JSON.stringify(m);
-  for(const i of db.inventories){base.inventories[i.id]=JSON.stringify(invDoc(i));base.logLen[i.id]=(i.log||[]).length}}
-function emptyBase(){base={products:{},movements:{},inventories:{},logLen:{},contacts:null}}
+  for(const i of db.inventories){base.inventories[i.id]=JSON.stringify(invDoc(i));base.logLen[i.id]=(i.log||[]).length}base.config=JSON.stringify(db.config||{})}
+function emptyBase(){base={products:{},movements:{},inventories:{},logLen:{},contacts:null,config:null}}
 
 function setDot(){const d=$('#syncDot');d.hidden=!root;if(!root)return;const vals=Object.values(meta);let st='ok',txt='Sincronizado';
   if(vals.some(m=>m.err)){st='err';txt='Error de sincronización'}else if(!navigator.onLine||vals.some(m=>m.cache)){st='wait';txt='Sin conexión: se enviará al volver la cobertura'}else if(vals.some(m=>m.pend)){st='wait';txt='Enviando cambios…'}
@@ -639,6 +786,8 @@ function startSync(mode){if(!fbInit())return false;root=eRef();
     db.inventories=snap.docs.map(d=>{const v=d.data();v.counts=v.counts||{};v.log=old[v.id]?.log||[];base.inventories[v.id]=JSON.stringify(invDoc(v));if(base.logLen[v.id]==null)base.logLen[v.id]=v.log.length;return v})});
   meta.ajustes={cache:true};unsubs.push(root.collection('ajustes').doc('contactos').onSnapshot({includeMetadataChanges:true},d=>{meta.ajustes={cache:d.metadata.fromCache,pend:d.metadata.hasPendingWrites};
     if(d.exists){const c=d.data();const j=JSON.stringify(c);if(j!==base.contacts){db.contacts=c;base.contacts=j;remoteChanged()}}setDot()},()=>{meta.ajustes={err:true};setDot()}));
+  meta.config={cache:true};unsubs.push(root.collection('ajustes').doc('config').onSnapshot({includeMetadataChanges:true},d=>{meta.config={cache:d.metadata.fromCache,pend:d.metadata.hasPendingWrites};
+    if(d.exists){const c=d.data();const j=JSON.stringify(c);if(j!==base.config){db.config=c;base.config=j;remoteChanged();locUi()}}setDot()},()=>{meta.config={err:true};setDot()}));
   watchUsers();setDot();return true}
 
 function stopSync(){for(const u of unsubs)try{u()}catch(e){}unsubs=[];meta={};root=null;if(unsubMe)unsubMe();unsubMe=null;if(unsubUsers)unsubUsers();unsubUsers=null;try{auth&&auth.signOut()}catch(e){}try{firebase.apps.forEach(a=>a.delete())}catch(e){}fs=null;auth=null;authBooted=false;me=null;role=null;setDot()}
@@ -650,14 +799,16 @@ function pushSync(){if(!root||!base||!me)return;const ops=[];
   const seen=new Set();
   for(const inv of db.inventories){seen.add(inv.id);const ref=root.collection('inventarios').doc(inv.id),d=invDoc(inv),j=JSON.stringify(d),prevJ=base.inventories[inv.id];
     if(prevJ!==j){if(!prevJ){const v=clean(d);ops.push(b=>b.set(ref,v))}
-      else{const prev=JSON.parse(prevJ),pc=prev.counts||{},nc=d.counts||{};delete prev.counts;const rest=Object.assign({},d);delete rest.counts;
+      else{const prev=JSON.parse(prevJ),pc=prev.counts||{},nc=d.counts||{},pn=prev.notes||{},cn=d.notes||{};delete prev.counts;delete prev.notes;const rest=Object.assign({},d);delete rest.counts;delete rest.notes;
         if(JSON.stringify(prev)!==JSON.stringify(rest)){const v=clean(rest);ops.push(b=>b.set(ref,v,{merge:true}))}
         const upd=[];for(const k in prev)if(!(k in rest))upd.push(k,FV().delete());for(const e of new Set([...Object.keys(pc),...Object.keys(nc)])){const fp=new firebase.firestore.FieldPath('counts',e);
-          if(!(e in nc))upd.push(fp,FV().delete());else if(!(e in pc)||nc[e]!==pc[e])upd.push(fp,FV().increment(nc[e]-(pc[e]||0)))}
+          if(!(e in nc))upd.push(fp,FV().delete());else if(!(e in pc)||nc[e]!==pc[e])upd.push(fp,FV().increment(rq(nc[e]-(pc[e]||0))))}
+        for(const e of new Set([...Object.keys(pn),...Object.keys(cn)])){const fp=new firebase.firestore.FieldPath('notes',e);if(!(e in cn))upd.push(fp,FV().delete());else if(cn[e]!==pn[e])upd.push(fp,cn[e])}
         if(upd.length)ops.push(b=>b.update(ref,...upd))}
       base.inventories[inv.id]=j}
     const ll=base.logLen[inv.id]||0,log=inv.log||[];for(const l of log.slice(ll)){const v=clean(Object.assign({},l,{dev:(sync&&sync.device)||''}));ops.push(b=>b.set(ref.collection('lecturas').doc(),v))}base.logLen[inv.id]=log.length}
   for(const id in base.inventories)if(!seen.has(id)){delete base.inventories[id];const ref=root.collection('inventarios').doc(id);ops.push(b=>b.delete(ref))}
+  const gj=JSON.stringify(db.config||{});if(gj!==base.config&&!(base.config==null&&gj==='{}')){base.config=gj;const v=clean(db.config||{});ops.push(b=>b.set(root.collection('ajustes').doc('config'),v))}
   const cj=JSON.stringify(db.contacts||{});if(cj!==base.contacts){base.contacts=cj;const v=clean(db.contacts||{});ops.push(b=>b.set(root.collection('ajustes').doc('contactos'),v))}
   for(let i=0;i<ops.length;i+=400){const b=fs.batch();ops.slice(i,i+400).forEach(f=>f(b));b.commit().catch(e=>{toast('No se pudo sincronizar: '+(e.code||e.message))})}
   if(ops.length)setDot()}

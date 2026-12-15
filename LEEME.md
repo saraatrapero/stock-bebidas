@@ -42,12 +42,27 @@ Todos los móviles comparten catálogo, stock, ventas, contactos e inventarios a
 7. **Más → Usuarios y permisos → Añadir usuario** para cada persona, con su rol.
 8. En cada móvil: **Más → Unirme con QR** y escanea el QR del administrador. Después, cada persona entra con su usuario y contraseña.
 
+## Escanear como en un lector de inventario
+- **Pantalla completa:** la cámara ocupa toda la pantalla y tiene una barra con Cerrar, Luz, Modo (uno a uno o con cantidad), Lista, Teclear y Ubicación.
+- **Elegir de la lista:** busca un producto por nombre, código o referencia y lo cuenta sin escanear. Sirve para productos sin código o con la etiqueta dañada.
+- **Referencia o código interno:** cada producto puede tener su referencia del programa de gestión (por ejemplo, 1341). Se puede teclear o importar en lugar del código de barras, y los Excel de ventas y compras se cruzan por cualquiera de los dos. Un producto puede no tener código de barras y tener solo referencia.
+- **Código de la caja:** si lo das de alta en la ficha, al escanear la caja se suman sus unidades enteras.
+- **Otros códigos de barras:** varios códigos para el mismo producto.
+- **Ubicaciones:** se eligen al contar. Cada lectura queda apuntada en su ubicación, y el Excel del recuento trae una hoja con lo contado en cada una.
+- **Notas por producto:** se escriben con los textos rápidos («Botella rota», «Caducado»…).
+- **Fotos de producto:** se hacen con la cámara y se reducen al tamaño elegido.
+- **Exportar recuento:** a Excel (recuento, por ubicación y lecturas) o a CSV con punto y coma.
+- **Más → Configuración:** ubicaciones, categorías con subcategorías, unidades, tres campos propios en la ficha del producto, textos rápidos, tamaño de foto y decimales en las cantidades (para litros o kilos).
+- **Más → Este móvil:** tipos de código que lee la cámara (EAN, UPC, Code 128, Code 39, Code 93, ITF, GS1 DataBar, QR, Data Matrix) y memoria usada.
+
 ## Usuarios y permisos
 | | Administrador | Responsable | Contador |
 |---|---|---|---|
 | Escanear y contar en el control abierto | ✔ | ✔ | ✔ |
 | Ver lo que «debería haber» mientras cuenta | ✔ | ✔ | ✘ (recuento a ciegas) |
 | Dar de alta un código nuevo | ✔ | ✔ | ✔ (sin coste ni precio) |
+| Poner notas a lo contado | ✔ | ✔ | ✔ |
+| Configuración (ubicaciones, categorías…) | ✔ | ✔ | ✘ |
 | Empezar y terminar controles | ✔ | ✔ | ✘ |
 | Ventas, compras, cuadre, stock y Excel | ✔ | ✔ | ✘ |
 | Editar el catálogo y los contactos | ✔ | ✔ | ✘ |
@@ -64,4 +79,4 @@ Todos los móviles comparten catálogo, stock, ventas, contactos e inventarios a
 Coste: el plan gratuito de Firebase (Spark) incluye 50.000 lecturas y 20.000 escrituras al día, suficiente para una empresa pequeña. Cada vez que un móvil abre la app vuelve a descargar los movimientos. Si el historial crece mucho y se supera el límite, el plan de pago cuesta céntimos al mes.
 
 ## Límites actuales y siguiente paso
-Sin sincronización activada, los datos viven en cada dispositivo y los recuentos se pasan entre móviles con archivos. Mejoras posibles: usuarios con contraseña y permisos por rol (Firebase Authentication) y conexión automática con las ventas del TPV o del ERP.
+Sin sincronización activada, los datos viven en cada dispositivo y los recuentos se pasan entre móviles con archivos. Mejora posible: conexión automática con las ventas del TPV o del ERP. Para guardar en Dropbox o Drive se usa el botón Compartir del móvil al exportar.
