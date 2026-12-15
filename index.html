@@ -43,8 +43,12 @@ input,select,textarea{font:16px "Libre Franklin",sans-serif;padding:10px 12px;bo
 label.f{display:block;font-size:14px;color:var(--mute);margin-bottom:10px}
 label.f input,label.f select{margin-top:4px}
 :focus-visible{outline:3px solid var(--claret);outline-offset:2px}
-#reader{width:100%;max-width:520px;margin:0 auto;border-radius:12px;overflow:hidden;background:#000}
-#reader video{width:100%!important;display:block}
+#reader{position:relative;width:100%;max-width:520px;aspect-ratio:4/3;margin:0 auto;border-radius:12px;overflow:hidden;background:#000}
+#reader video{width:100%;height:100%;object-fit:cover;display:block}
+#reader .band{position:absolute;left:5%;right:5%;top:27%;bottom:27%;border:3px solid rgba(255,255,255,.9);border-radius:10px;box-shadow:0 0 0 999px rgba(0,0,0,.35)}
+#reader .band::after{content:"";position:absolute;left:4%;right:4%;top:50%;height:2px;background:#ff4d6d}
+#reader.hit .band{border-color:#7ff0c8}
+#reader{transition:box-shadow .15s}#reader.hit{box-shadow:0 0 0 5px #7ff0c8}
 .prod{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;align-items:center}
 .prod .n{font-weight:800;font-size:20px;line-height:1.15}
 .prod .m{color:var(--mute);font-size:14px}
@@ -95,10 +99,12 @@ pre,.scroll{overflow-x:auto}
   </div>
   <div id="inInv" hidden>
     <div class="card">
-      <div id="reader"></div>
-      <div class="row" style="margin-top:12px">
+      <div id="reader" hidden><video id="vid" playsinline muted autoplay></video><div class="band"></div></div><div id="fileReader" hidden></div>
+      <p class="hint" id="camHint" style="text-align:center;margin:8px 0 0">Apunta al código de barras: se lee solo, sin hacer foto.</p>
+      <div class="row" style="margin-top:10px">
         <button class="b" id="camBtn">Abrir cámara</button>
-        <label class="b alt" for="photoIn">Foto del código</label>
+        <button class="b alt" id="torchBtn" hidden>Linterna</button>
+        <label class="b alt sm" for="photoIn">Usar foto</label>
         <input type="file" id="photoIn" accept="image/*" capture="environment" hidden>
         <label class="f grow" style="margin:0"><input id="manualCode" inputmode="numeric" placeholder="O escribe / usa lector USB-Bluetooth"></label>
       </div>
@@ -216,6 +222,7 @@ pre,.scroll{overflow-x:auto}
 <div class="toast" id="toast"></div>
 
 <script src="lib/html5-qrcode.min.js"></script>
+<script src="lib/zxing.min.js"></script>
 <script src="lib/xlsx.core.min.js"></script>
 <script src="lib/qrcode.js"></script>
 <script src="lib/firebase-app-compat.js"></script>
@@ -247,27 +254,54 @@ const activeInv=()=>{let i=db.inventories.find(i=>i.id===db.activeInv&&!i.closed
 const who=inv=>(sync&&sync.device)||inv.who||'';
 
 /* ---------- navegación ---------- */
-function show(s){cur=s;document.querySelectorAll('section').forEach(x=>x.classList.toggle('on',x.id==='s-'+s));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.s===s));if(s!=='scan')stopCam();render[s]&&render[s]();scrollTo(0,0)}
+function show(s){cur=s;if(s==='scan')setTimeout(autoCam,0);document.querySelectorAll('section').forEach(x=>x.classList.toggle('on',x.id==='s-'+s));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.s===s));if(s!=='scan')stopCam();render[s]&&render[s]();scrollTo(0,0)}
 $('#nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.s)});
 
 /* ---------- sonido y vibración ---------- */
 let actx;function beep(ok=true){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=ok?1250:330;g.gain.value=.15;o.connect(g);g.connect(actx.destination);o.start();o.stop(actx.currentTime+(ok?.09:.25))}catch(e){}try{navigator.vibrate&&navigator.vibrate(ok?40:[80,60,80])}catch(e){}}
 
 /* ---------- escáner ---------- */
-let scanner=null,camOn=false,lastCode='',lastAt=0;
-function getScanner(){if(scanner)return scanner;const F=Html5QrcodeSupportedFormats;scanner=new Html5Qrcode('reader',{formatsToSupport:[F.EAN_13,F.EAN_8,F.UPC_A,F.UPC_E,F.CODE_128,F.CODE_39,F.ITF,F.QR_CODE],experimentalFeatures:{useBarCodeDetectorIfSupported:true},verbose:false});return scanner}
-async function startCam(){try{await getScanner().start({facingMode:'environment'},{fps:12,qrbox:(w,h)=>({width:Math.min(w*.9,340),height:Math.min(h*.5,150)}),aspectRatio:1.333},onCode,()=>{});camOn=true;$('#camBtn').textContent='Parar cámara'}catch(e){toast('No hay acceso a la cámara. Usa "Foto del código" o escribe el código.');camOn=false}}
-async function stopCam(){if(scanner&&camOn){try{await scanner.stop();scanner.clear()}catch(e){}}camOn=false;$('#camBtn').textContent='Abrir cámara'}
-$('#camBtn').onclick=()=>camOn?stopCam():startCam();
-$('#photoIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{await stopCam();const r=await getScanner().scanFile(f,false);onCode(r)}catch(err){beep(false);toast('No se ha leído ningún código en la foto. Acércate y evita reflejos.')}};
+let stream=null,camOn=false,camBusy=false,camWanted=true,camDenied=false,resumeCam=false,torchOn=false,lastCode='',lastAt=0,loopT=null,detector=null,zr=null;
+const FMT=()=>{const F=Html5QrcodeSupportedFormats;return[F.EAN_13,F.EAN_8,F.UPC_A,F.UPC_E,F.CODE_128,F.CODE_39,F.ITF,F.QR_CODE]};
+const cv=document.createElement('canvas'),cx=cv.getContext('2d',{willReadFrequently:true}),vid=$('#vid');
+async function initDecoders(){
+  if(!detector&&'BarcodeDetector' in window){try{const sup=await BarcodeDetector.getSupportedFormats();const f=['ean_13','ean_8','upc_a','upc_e','code_128','code_39','itf','qr_code'].filter(x=>sup.includes(x));if(f.includes('ean_13'))detector=new BarcodeDetector({formats:f})}catch(e){}}
+  if(!zr&&window.ZXing){const Z=ZXing,B=Z.BarcodeFormat,h=new Map();h.set(Z.DecodeHintType.POSSIBLE_FORMATS,[B.EAN_13,B.EAN_8,B.UPC_A,B.UPC_E,B.CODE_128,B.CODE_39,B.ITF,B.QR_CODE]);h.set(Z.DecodeHintType.TRY_HARDER,true);zr=new Z.MultiFormatReader();zr.setHints(h)}}
+function zDecode(w,h){const d=cx.getImageData(0,0,w,h).data,l=new Uint8ClampedArray(w*h);for(let i=0,j=0;j<l.length;i+=4,j++)l[j]=(d[i]+2*d[i+1]+d[i+2])>>2;
+  try{return zr.decodeWithState(new ZXing.BinaryBitmap(new ZXing.HybridBinarizer(new ZXing.RGBLuminanceSource(l,w,h)))).getText()}catch(e){return null}finally{try{zr.reset()}catch(e){}}}
+async function tick(){if(!camOn)return;const t0=performance.now();
+  try{if(vid.readyState>=2&&vid.videoWidth){let text=null;
+    if(detector){const r=await detector.detect(vid);if(r.length)text=r[0].rawValue}
+    else if(zr){const vw=vid.videoWidth,vh=vid.videoHeight,R=$('#reader'),CW=R.clientWidth,CH=R.clientHeight,sc=Math.max(CW/vw,CH/vh);
+      const bw=Math.min(vw,.9*CW/sc),bh=Math.min(vh,.46*CH/sc),k=Math.min(1,1100/bw),w=Math.round(bw*k),h=Math.round(bh*k);
+      cv.width=w;cv.height=h;cx.drawImage(vid,(vw-bw)/2,(vh-bh)/2,bw,bh,0,0,w,h);text=zDecode(w,h)}
+    if(text)onCode(text)}}catch(e){}
+  if(camOn)loopT=setTimeout(tick,Math.max(40,130-(performance.now()-t0)))}
+function camUi(){$('#reader').hidden=!camOn;$('#camBtn').textContent=camOn?'Parar cámara':'Abrir cámara';
+  $('#camHint').textContent=camOn?'Apunta al código dentro del recuadro: se lee solo. Para contar otra unidad igual, aparta la cámara y vuelve a apuntar, o usa los botones +.':(camDenied?'Sin acceso a la cámara. Revisa el permiso de cámara del navegador o usa «Usar foto».':'Pulsa «Abrir cámara» para leer códigos en directo.');
+  let torch=false;try{torch=!!(camOn&&stream.getVideoTracks()[0].getCapabilities().torch)}catch(e){}$('#torchBtn').hidden=!torch;$('#torchBtn').textContent=torchOn?'Apagar linterna':'Linterna'}
+async function startCam(){if(camOn||camBusy||!activeInv())return;camBusy=true;
+  try{await initDecoders();
+    try{stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}}})}
+    catch(e){if(e.name==='NotAllowedError'||e.name==='SecurityError')throw e;stream=await navigator.mediaDevices.getUserMedia({audio:false,video:true})}
+    const tr=stream.getVideoTracks()[0];try{const c=tr.getCapabilities?tr.getCapabilities():{};if(c.focusMode&&c.focusMode.includes('continuous'))await tr.applyConstraints({advanced:[{focusMode:'continuous'}]})}catch(e){}
+    vid.srcObject=stream;camOn=true;camDenied=false;torchOn=false;camUi();try{await vid.play()}catch(e){}tick()}
+  catch(e){camDenied=true;camOn=false;toast('No hay acceso a la cámara. Revisa el permiso o usa «Usar foto».')}
+  camBusy=false;camUi();if(cur!=='scan'||!activeInv())stopCam()}
+async function stopCam(){camOn=false;clearTimeout(loopT);if(stream){for(const t of stream.getTracks())t.stop();stream=null}vid.srcObject=null;camUi()}
+const autoCam=()=>{if(cur==='scan'&&activeInv()&&camWanted&&!camDenied&&!document.hidden)startCam()};
+$('#camBtn').onclick=()=>{if(camOn){camWanted=false;stopCam()}else{camWanted=true;camDenied=false;startCam()}};
+$('#torchBtn').onclick=async()=>{try{await stream.getVideoTracks()[0].applyConstraints({advanced:[{torch:!torchOn}]});torchOn=!torchOn;camUi()}catch(e){toast('Este móvil no permite usar la linterna desde la app')}};
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(camOn){resumeCam=true;stopCam()}}else if(resumeCam){resumeCam=false;autoCam()}});
+$('#photoIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const r=await new Html5Qrcode('fileReader',{formatsToSupport:FMT(),verbose:false}).scanFile(f,false);onCode(r,true)}catch(err){beep(false);toast('No se ha leído ningún código en la foto. Acércate y evita reflejos.')}};
 $('#manualCode').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const v=e.target.value.trim();e.target.value='';if(v)onCode(v,true)}});
 $('#manualCode').addEventListener('change',e=>{const v=e.target.value.trim();if(v){e.target.value='';onCode(v,true)}});
 
-function onCode(code,manual){code=String(code).trim();const t=Date.now();if(!manual&&code===lastCode&&t-lastAt<1800)return;lastCode=code;lastAt=t;
+function onCode(code,manual){if(!manual&&$('#dlg').open)return;code=String(code).trim();const t=Date.now();if(!manual){const same=code===lastCode&&t-lastAt<1500;lastAt=t;lastCode=code;if(same)return}else{lastCode=code;lastAt=t}
   const inv=activeInv();if(!inv)return;
   let p=byCode(code)||(manual?findProd(code):null);
   if(!p){beep(false);editProduct({ean:code},np=>{addCount(np.ean,$('#autoAdd').checked?1:0)});return}
-  beep(true);addCount(p.ean,$('#autoAdd').checked?1:0)}
+  const rd=$('#reader');rd.classList.add('hit');setTimeout(()=>rd.classList.remove('hit'),350);beep(true);addCount(p.ean,$('#autoAdd').checked?1:0)}
 
 function addCount(ean,d){const inv=activeInv();inv.counts[ean]=Math.max(0,(inv.counts[ean]||0)+d);lastEan=ean;inv.log=inv.log||[];inv.log.push({ean,d,ts:nowIso(),who:who(inv)});save();renderLast(true);renderCounts()}
 function setCount(ean,v){const inv=activeInv();inv.counts[ean]=Math.max(0,Number(v)||0);inv.log.push({ean,set:inv.counts[ean],ts:nowIso(),who:who(inv)});save();renderLast();renderCounts()}
@@ -286,8 +320,8 @@ $('#countBody').onclick=e=>{const tr=e.target.closest('tr[data-e]');if(!tr)retur
 $('#countSearch').oninput=renderCounts;
 
 /* ---------- inventarios ---------- */
-function renderScan(){const inv=activeInv();$('#noInv').hidden=!!inv;$('#inInv').hidden=!inv;$('#invPill').textContent=inv?`${inv.name} · ${inv.zone||''}`:'Sin inventario abierto';if(inv){renderLast();renderCounts()}}
-$('#startInv').onclick=()=>{if(!db.products.length){toast('Primero añade productos o carga el ejemplo (pestaña Más)')}const inv={id:uid(),name:$('#newInvName').value.trim()||'Inventario '+today(),zone:$('#newInvZone').value.trim(),who:$('#newInvWho').value.trim(),start:nowIso(),snapshot:stockMap(),counts:{},log:[],closed:null};db.inventories.push(inv);db.activeInv=inv.id;save();renderScan();toast('Inventario abierto')};
+function renderScan(){const inv=activeInv();$('#noInv').hidden=!!inv;$('#inInv').hidden=!inv;$('#invPill').textContent=inv?`${inv.name} · ${inv.zone||''}`:'Sin inventario abierto';if(inv){renderLast();renderCounts();autoCam()}else stopCam()}
+$('#startInv').onclick=()=>{if(!db.products.length){toast('Primero añade productos o carga el ejemplo (pestaña Más)')}const inv={id:uid(),name:$('#newInvName').value.trim()||'Inventario '+today(),zone:$('#newInvZone').value.trim(),who:$('#newInvWho').value.trim(),start:nowIso(),snapshot:stockMap(),counts:{},log:[],closed:null};db.inventories.push(inv);db.activeInv=inv.id;save();renderScan();toast('Inventario abierto');camWanted=true;autoCam()};
 $('#closeInv').onclick=()=>{const inv=activeInv();const missing=db.products.filter(p=>!(p.ean in inv.counts)).length;
   dialog(`<h3 style="margin-top:0">Cerrar "${esc(inv.name)}"</h3><p>Has contado ${Object.keys(inv.counts).length} productos. Faltan ${missing} por contar.</p>
   <label class="row"><input type="checkbox" name="adj" checked style="width:22px;min-height:22px"> Ajustar el stock teórico a lo contado</label>
@@ -516,6 +550,7 @@ const render={scan:renderScan,stock:renderStock,cmp:renderCmp,mov:renderMov,more
 function renderAll(){renderScan();renderStock();renderCmp();renderMov();renderMore()}
 if(sync&&!startSync('resume')){}
 renderAll();
+autoCam();
 if(!db.products.length&&!sync)toast('Carga datos de ejemplo en Más para probar');
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }

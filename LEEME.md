@@ -3,7 +3,7 @@
 Es una web instalable (PWA): funciona en iPhone, Android, tablet y ordenador con el mismo código, sin pasar por App Store ni Google Play, y sigue funcionando sin cobertura dentro del almacén.
 
 ## Qué hace
-- **Escanear**: abre un inventario (nombre, zona, quién cuenta), lee códigos EAN-13, EAN-8, UPC, Code128, Code39, ITF y QR con la cámara trasera, pita y vibra en cada lectura y suma unidades (+1, +6, +12, una caja o un total exacto). Si el código no existe, pide dar de alta el producto en ese momento. También acepta una foto del código o un lector de códigos USB o Bluetooth, que escribe en el campo de texto.
+- **Escanear**: abre un inventario (nombre, zona, quién cuenta). La cámara se abre sola y lee en directo, sin hacer foto: en Android con el detector nativo del sistema y en iPhone con ZXing a resolución completa. Lee códigos EAN-13, EAN-8, UPC, Code128, Code39, ITF y QR con la cámara trasera, pita y vibra en cada lectura y suma unidades (+1, +6, +12, una caja o un total exacto). Si el código no existe, pide dar de alta el producto en ese momento. También acepta una foto del código o un lector de códigos USB o Bluetooth, que escribe en el campo de texto.
 - **Varios móviles**: cada persona cuenta su zona, pulsa «Enviar mi recuento» (por WhatsApp, correo, Drive…) y el responsable lo junta con «Juntar recuento de otro móvil», sumando o quedándose con el mayor.
 - **Stock**: el stock teórico sale de entradas − ventas − mermas ± ajustes, con valor a coste, avisos de bajo mínimo y un pedido sugerido al proveedor redondeado a cajas.
 - **Comparar**: muestra el teórico frente a lo contado, la diferencia en unidades y en euros, las ventas del periodo y dónde falta más.
