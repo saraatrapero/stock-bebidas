@@ -22,6 +22,9 @@ h1,h2,h3{font-weight:800;line-height:1.1;margin:0}
 h1{font-size:22px}h2{font-size:clamp(26px,5vw,36px);margin:4px 0 12px}h3{font-size:18px;margin:18px 0 8px}
 header{display:flex;align-items:center;gap:12px;padding:12px 16px;background:var(--teal);color:#fff;position:sticky;top:0;z-index:5}
 header h1{flex:1}
+#syncDot{width:14px;height:14px;border-radius:50%;flex:none;background:#c9c9c9;box-shadow:0 0 0 2px rgba(255,255,255,.5)}#syncDot.ok{background:#7ff0c8}#syncDot.wait{background:#ffd27a}#syncDot.err{background:#ff7aa2}
+#joinReader{max-width:420px;margin:10px auto 0;border-radius:12px;overflow:hidden}
+.qrbox{background:#fff;padding:10px;border-radius:12px;width:min(260px,70vw);margin:10px auto}.qrbox svg{display:block;width:100%;height:auto}
 .pill{font-size:13px;background:rgba(255,255,255,.18);padding:4px 10px;border-radius:99px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:55vw}
 main{max-width:1000px;margin:0 auto;padding:16px}
 section{display:none}section.on{display:block}
@@ -78,7 +81,7 @@ pre,.scroll{overflow-x:auto}
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
-<header><h1>Stock de bebidas</h1><span class="pill" id="invPill">Sin inventario abierto</span></header>
+<header><h1>Stock de bebidas</h1><span id="syncDot" hidden role="status" aria-label="Sincronización"></span><span class="pill" id="invPill">Sin inventario abierto</span></header>
 <main>
 
 <!-- ESCANEAR -->
@@ -170,6 +173,12 @@ pre,.scroll{overflow-x:auto}
 <!-- MÁS -->
 <section id="s-more">
   <h2>Productos y ajustes</h2>
+  <div class="card" id="syncCard">
+    <div class="row"><h3 class="grow" style="margin:0">Sincronización entre móviles</h3><span class="tag" id="syncTag">Desactivada</span></div>
+    <div id="syncBody"></div>
+    <div id="joinReader"></div>
+    <input type="file" id="joinPhoto" accept="image/*" capture="environment" hidden>
+  </div>
   <div class="card">
     <div class="row"><input class="grow" id="prodSearch" placeholder="Buscar producto"><button class="b sm" id="newProd">Nuevo producto</button></div>
     <div class="scroll"><table class="stack" style="margin-top:10px"><thead><tr><th>Producto</th><th>Código</th><th>Formato</th><th class="r">Coste</th><th class="r">PVP</th><th></th></tr></thead><tbody id="prodBody"></tbody></table></div>
@@ -183,7 +192,7 @@ pre,.scroll{overflow-x:auto}
   </div>
   <div class="card">
     <h3 style="margin-top:0">Datos</h3>
-    <p class="hint">Los datos se guardan en este dispositivo. Haz copia de seguridad o pásala a otro móvil con los botones de abajo.</p>
+    <p class="hint" id="dataHint">Los datos se guardan en este dispositivo. Haz copia de seguridad o pásala a otro móvil con los botones de abajo.</p>
     <div class="row">
       <button class="b" id="xlsAll">Excel completo</button>
       <button class="b alt" id="backup">Copia de seguridad</button>
@@ -208,6 +217,9 @@ pre,.scroll{overflow-x:auto}
 
 <script src="lib/html5-qrcode.min.js"></script>
 <script src="lib/xlsx.core.min.js"></script>
+<script src="lib/qrcode.js"></script>
+<script src="lib/firebase-app-compat.js"></script>
+<script src="lib/firebase-firestore-compat.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -221,7 +233,8 @@ const num=n=>Number(n||0).toLocaleString('es-ES');
 
 let db={products:[],movements:[],inventories:[],contacts:{},activeInv:null};
 try{const s=localStorage.getItem(KEY);if(s)db=Object.assign(db,JSON.parse(s))}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){toast('No se pudo guardar en este dispositivo')}};
+const saveLocal=()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){toast('No se pudo guardar en este dispositivo')}};
+const save=()=>{saveLocal();pushSync()};
 
 const toast=(m)=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2200)};
 const byCode=c=>db.products.find(p=>p.ean===String(c).trim());
@@ -229,10 +242,12 @@ const findProd=q=>{q=String(q||'').trim();if(!q)return null;return byCode(q)||db
 const label=p=>p?p.name+(p.format?' · '+p.format:''):'Desconocido';
 const sign={entrada:1,venta:-1,merma:-1,ajuste:1};
 function stockMap(untilIso){const m={};for(const p of db.products)m[p.ean]=0;for(const v of db.movements){if(untilIso&&v.ts>untilIso)continue;m[v.ean]=(m[v.ean]||0)+sign[v.type]*Number(v.qty)}return m}
-const activeInv=()=>db.inventories.find(i=>i.id===db.activeInv);
+let lastEan=null,cur='scan';
+const activeInv=()=>{let i=db.inventories.find(i=>i.id===db.activeInv&&!i.closed);if(!i&&root)i=db.inventories.filter(i=>!i.closed).sort((a,b)=>b.start.localeCompare(a.start))[0];return i};
+const who=inv=>(sync&&sync.device)||inv.who||'';
 
 /* ---------- navegación ---------- */
-function show(s){document.querySelectorAll('section').forEach(x=>x.classList.toggle('on',x.id==='s-'+s));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.s===s));if(s!=='scan')stopCam();render[s]&&render[s]();scrollTo(0,0)}
+function show(s){cur=s;document.querySelectorAll('section').forEach(x=>x.classList.toggle('on',x.id==='s-'+s));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.s===s));if(s!=='scan')stopCam();render[s]&&render[s]();scrollTo(0,0)}
 $('#nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.s)});
 
 /* ---------- sonido y vibración ---------- */
@@ -254,20 +269,20 @@ function onCode(code,manual){code=String(code).trim();const t=Date.now();if(!man
   if(!p){beep(false);editProduct({ean:code},np=>{addCount(np.ean,$('#autoAdd').checked?1:0)});return}
   beep(true);addCount(p.ean,$('#autoAdd').checked?1:0)}
 
-function addCount(ean,d){const inv=activeInv();inv.counts[ean]=Math.max(0,(inv.counts[ean]||0)+d);inv.lastEan=ean;inv.log=inv.log||[];inv.log.push({ean,d,ts:nowIso(),who:inv.who});save();renderLast(true);renderCounts()}
-function setCount(ean,v){const inv=activeInv();inv.counts[ean]=Math.max(0,Number(v)||0);inv.log.push({ean,set:inv.counts[ean],ts:nowIso(),who:inv.who});save();renderLast();renderCounts()}
+function addCount(ean,d){const inv=activeInv();inv.counts[ean]=Math.max(0,(inv.counts[ean]||0)+d);lastEan=ean;inv.log=inv.log||[];inv.log.push({ean,d,ts:nowIso(),who:who(inv)});save();renderLast(true);renderCounts()}
+function setCount(ean,v){const inv=activeInv();inv.counts[ean]=Math.max(0,Number(v)||0);inv.log.push({ean,set:inv.counts[ean],ts:nowIso(),who:who(inv)});save();renderLast();renderCounts()}
 
-function renderLast(flash){const inv=activeInv(),c=$('#lastCard');if(!inv||!inv.lastEan){c.hidden=true;return}const p=byCode(inv.lastEan);c.hidden=false;const n=inv.counts[inv.lastEan]||0,th=inv.snapshot[inv.lastEan]??0;
+function renderLast(flash){const inv=activeInv(),c=$('#lastCard');if(!inv||!lastEan){c.hidden=true;return}const p=byCode(lastEan);c.hidden=false;const n=inv.counts[lastEan]||0,th=inv.snapshot[lastEan]??0;
   c.innerHTML=`<div class="prod"><div><div class="n">${esc(label(p))}</div><div class="m">${esc(p?.ean)} · ${esc(p?.cat||'')} · teórico ${num(th)}${p?.pack>1?' · caja de '+p.pack:''}</div></div><div class="big ${flash?'flash':''}">${num(n)}</div></div>
   <div class="qty"><button type="button" class="neg" data-d="-1">−1</button><button type="button" data-d="1">+1</button><button type="button" data-d="6">+6</button><button type="button" data-d="12">+12</button>${p?.pack>1&&![6,12].includes(p.pack)?`<button type="button" data-d="${p.pack}">+${p.pack} caja</button>`:'<button type="button" data-d="24">+24</button>'}</div>
   <div class="row" style="margin-top:10px"><input class="grow" id="exactQty" type="number" inputmode="numeric" placeholder="Total exacto contado"><button class="b sm" type="button" id="setExact">Fijar</button></div>`;
-  c.querySelector('.qty').onclick=e=>{const b=e.target.closest('button');if(b)addCount(inv.lastEan,Number(b.dataset.d))};
-  c.querySelector('#setExact').onclick=()=>{const v=c.querySelector('#exactQty').value;if(v!=='')setCount(inv.lastEan,v)}}
+  c.querySelector('.qty').onclick=e=>{const b=e.target.closest('button');if(b)addCount(lastEan,Number(b.dataset.d))};
+  c.querySelector('#setExact').onclick=()=>{const v=c.querySelector('#exactQty').value;if(v!=='')setCount(lastEan,v)}}
 
 function renderCounts(){const inv=activeInv();if(!inv)return;const q=$('#countSearch').value.toLowerCase();const rows=Object.keys(inv.counts).map(e=>({p:byCode(e),e,c:inv.counts[e],t:inv.snapshot[e]??0})).filter(r=>!q||(label(r.p)+r.e).toLowerCase().includes(q)).sort((a,b)=>label(a.p).localeCompare(label(b.p)));
   $('#countBody').innerHTML=rows.map(r=>{const d=r.c-r.t;return`<tr data-e="${esc(r.e)}" style="cursor:pointer"><td>${esc(label(r.p))}</td><td class="r"><b>${num(r.c)}</b></td><td class="r">${num(r.t)}</td><td class="r ${d<0?'neg':d>0?'pos':''}">${d>0?'+':''}${num(d)}</td></tr>`}).join('')||'<tr><td colspan="4" class="hint">Aún no hay nada contado. Abre la cámara y apunta a un código de barras.</td></tr>';
   $('#progress').textContent=`${Object.keys(inv.counts).length} de ${db.products.length} productos`}
-$('#countBody').onclick=e=>{const tr=e.target.closest('tr[data-e]');if(!tr)return;activeInv().lastEan=tr.dataset.e;renderLast();$('#lastCard').scrollIntoView({behavior:'smooth',block:'center'})};
+$('#countBody').onclick=e=>{const tr=e.target.closest('tr[data-e]');if(!tr)return;lastEan=tr.dataset.e;renderLast();$('#lastCard').scrollIntoView({behavior:'smooth',block:'center'})};
 $('#countSearch').oninput=renderCounts;
 
 /* ---------- inventarios ---------- */
@@ -312,7 +327,7 @@ function renderCmp(){const sel=$('#cmpSel'),prevV=sel.value;const invs=[...db.in
   const only=$('#cmpOnlyDiff').checked;$('#cmpBody').innerHTML=rows.filter(r=>!only||r.d).map(r=>`<tr><td>${esc(label(r.p))}</td><td class="r">${num(r.t)}</td><td class="r">${num(r.c)}</td><td class="r ${r.d<0?'neg':r.d>0?'pos':''}">${r.d>0?'+':''}${num(r.d)}</td><td class="r ${r.v<0?'neg':''}">${eur(r.v)}</td><td class="r">${num(r.s)}</td></tr>`).join('')||'<tr><td colspan="6" class="hint">Todo cuadra.</td></tr>'}
 $('#cmpSel').onchange=renderCmp;$('#cmpOnlyDiff').onchange=renderCmp;
 const cmpSheet=inv=>cmpRows(inv).map(r=>({Codigo:r.e,Producto:r.p.name,Formato:r.p.format||'',Categoria:r.p.cat||'','Stock teorico':r.t,Contado:r.c,Diferencia:r.d,'Coste unitario':r.p.cost||0,'Valor diferencia':Math.round(r.v*100)/100,'Vendido en periodo':r.s}));
-$('#xlsCmp').onclick=()=>{const inv=db.inventories.find(i=>i.id===$('#cmpSel').value);if(!inv)return;const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(cmpSheet(inv)),'Comparativa');XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet((inv.log||[]).filter(l=>l.ean).map(l=>({Fecha:l.ts,Codigo:l.ean,Producto:byCode(l.ean)?.name||'',Cambio:l.d??'',Fijado:l.set??'',Quien:l.who||''}))),'Lecturas');xlsOut(wb,`inventario-${slug(inv.name)}-${inv.start.slice(0,10)}.xlsx`,'Inventario '+inv.name)};
+$('#xlsCmp').onclick=async()=>{const inv=db.inventories.find(i=>i.id===$('#cmpSel').value);if(!inv)return;let log=inv.log||[];if(root){try{const q=await root.collection('inventarios').doc(inv.id).collection('lecturas').get();log=q.docs.map(d=>d.data()).sort((a,b)=>String(a.ts).localeCompare(String(b.ts)))}catch(e){}}const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(cmpSheet(inv)),'Comparativa');XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(log.filter(l=>l.ean).map(l=>({Fecha:l.ts,Codigo:l.ean,Producto:byCode(l.ean)?.name||'',Cambio:l.d??'',Fijado:l.set??'',Quien:l.who||l.dev||''}))),'Lecturas');xlsOut(wb,`inventario-${slug(inv.name)}-${inv.start.slice(0,10)}.xlsx`,'Inventario '+inv.name)};
 $('#shareCmp').onclick=()=>{const inv=db.inventories.find(i=>i.id===$('#cmpSel').value);if(!inv)return;const rows=cmpRows(inv).filter(r=>r.d);const vm=rows.reduce((a,r)=>a+r.v,0);const c=db.contacts;
   sendText(`${c.name?c.name+' – ':''}${inv.name} (${inv.zone||''}) ${inv.start.slice(0,10)}\nContados: ${Object.keys(inv.counts).length} productos · Con diferencia: ${rows.length} · Neto: ${eur(vm)}\n\n${rows.slice(0,25).map(r=>`${r.d>0?'+':''}${r.d}  ${label(r.p)} (${eur(r.v)})`).join('\n')}${rows.length>25?'\n…':''}`,'Resumen de inventario',c.cEmail,c.cPhone)};
 
@@ -335,7 +350,7 @@ $('#xlsMov').onclick=()=>{const wb=XLSX.utils.book_new();XLSX.utils.book_append_
 const movSheet=()=>db.movements.map(v=>({Fecha:v.date,Tipo:v.type,Codigo:v.ean,Producto:byCode(v.ean)?.name||'',Cantidad:sign[v.type]*v.qty,Nota:v.note||''}));
 
 /* ---------- productos ---------- */
-function renderMore(){const q=$('#prodSearch').value.toLowerCase();$('#prodBody').innerHTML=[...db.products].sort((a,b)=>a.name.localeCompare(b.name)).filter(p=>!q||(p.name+p.ean+p.cat+p.format).toLowerCase().includes(q)).map(p=>`<tr><td>${esc(p.name)}<br><span class="hint">${esc(p.cat)}</span></td><td>${esc(p.ean)}</td><td>${esc(p.format)}${p.pack>1?' · caja '+p.pack:''}</td><td class="r">${eur(p.cost||0)}</td><td class="r">${eur(p.price||0)}</td><td><button class="b alt sm" data-ed="${esc(p.ean)}">Editar</button></td></tr>`).join('')||'<tr><td colspan="6" class="hint">Sin productos. Crea uno, importa tu catálogo o carga el ejemplo.</td></tr>';
+function renderMore(){renderSync();const q=$('#prodSearch').value.toLowerCase();$('#prodBody').innerHTML=[...db.products].sort((a,b)=>a.name.localeCompare(b.name)).filter(p=>!q||(p.name+p.ean+p.cat+p.format).toLowerCase().includes(q)).map(p=>`<tr><td>${esc(p.name)}<br><span class="hint">${esc(p.cat)}</span></td><td>${esc(p.ean)}</td><td>${esc(p.format)}${p.pack>1?' · caja '+p.pack:''}</td><td class="r">${eur(p.cost||0)}</td><td class="r">${eur(p.price||0)}</td><td><button class="b alt sm" data-ed="${esc(p.ean)}">Editar</button></td></tr>`).join('')||'<tr><td colspan="6" class="hint">Sin productos. Crea uno, importa tu catálogo o carga el ejemplo.</td></tr>';
   for(const k of['cEmail','cPhone','sEmail','sPhone','cName'])$('#'+k).value=db.contacts[k]||''}
 $('#prodSearch').oninput=renderMore;
 $('#prodBody').onclick=e=>{const b=e.target.closest('[data-ed]');if(b)editProduct(byCode(b.dataset.ed))};
@@ -366,16 +381,17 @@ $('#xlsAll').onclick=()=>{const m=stockMap(),wb=XLSX.utils.book_new();XLSX.utils
 const stockSheet=m=>db.products.map(p=>({Codigo:p.ean,Producto:p.name,Formato:p.format,Categoria:p.cat,'Uds caja':p.pack,Stock:m[p.ean]||0,Minimo:p.min,'Bajo minimo':(m[p.ean]||0)<=(p.min||0)?'SI':'','Coste':p.cost,'Valor coste':Math.round((m[p.ean]||0)*(p.cost||0)*100)/100,PVP:p.price}));
 $('#xlsStock').onclick=()=>{const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(stockSheet(stockMap())),'Stock');xlsOut(wb,`stock-${today()}.xlsx`,'Stock')};
 $('#backup').onclick=()=>shareFile(new Blob([JSON.stringify(db)],{type:'application/json'}),`copia-stock-${today()}.json`,'Copia de seguridad');
-$('#restoreIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const d=JSON.parse(await f.text());if(!Array.isArray(d.products))throw 0;dialog('<h3 style="margin-top:0">Restaurar copia</h3><p>Se sustituirán todos los datos de este dispositivo.</p>','Restaurar',()=>{db=Object.assign({products:[],movements:[],inventories:[],contacts:{},activeInv:null},d);save();renderAll();toast('Copia restaurada')})}catch(err){toast('Archivo no válido')}};
-$('#wipe').onclick=()=>dialog('<h3 style="margin-top:0">Borrar todos los datos</h3><p>Productos, movimientos e inventarios de este dispositivo. Haz antes una copia de seguridad.</p>','Borrar todo',()=>{const old=JSON.stringify(db);db={products:[],movements:[],inventories:[],contacts:{},activeInv:null};save();renderAll();undoToast('Datos borrados',()=>{db=JSON.parse(old);save();renderAll()})});
-$('#sample').onclick=()=>{const P=[['8410000000016','Agua mineral','Botella 1,5 L','Agua',6,60,.22,.6],['8410000000023','Agua mineral','Botella 0,5 L','Agua',24,96,.14,.45],['8410000000030','Refresco de cola','Lata 33 cl','Refrescos',24,96,.38,1.1],['8410000000047','Refresco de cola zero','Lata 33 cl','Refrescos',24,72,.38,1.1],['8410000000054','Refresco de naranja','Lata 33 cl','Refrescos',24,48,.35,1],['8410000000061','Tónica','Botella 20 cl','Refrescos',24,48,.42,1.3],['8410000000078','Cerveza lager','Botella 33 cl','Cerveza',24,120,.48,1.4],['8410000000085','Cerveza sin alcohol','Lata 33 cl','Cerveza',24,48,.45,1.3],['8410000000092','Cerveza lager','Barril 30 L','Cerveza',1,4,58,0],['8410000000108','Vino tinto crianza','Botella 75 cl','Vino',6,24,3.9,9.5],['8410000000115','Vino blanco verdejo','Botella 75 cl','Vino',6,18,3.2,8],['8410000000122','Zumo de naranja','Brik 1 L','Zumos',12,24,.85,2.1],['8410000000139','Bebida isotónica','Botella 50 cl','Refrescos',12,24,.6,1.6],['8410000000146','Ginebra','Botella 70 cl','Destilados',6,6,9.8,19],['8410000000153','Ron añejo','Botella 70 cl','Destilados',6,6,11.5,22]];
+$('#restoreIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const d=JSON.parse(await f.text());if(!Array.isArray(d.products))throw 0;dialog('<h3 style="margin-top:0">Restaurar copia</h3><p>'+(root?'Se sustituirán los datos de <b>todos los móviles</b> de la empresa.':'Se sustituirán todos los datos de este dispositivo.')+'</p>','Restaurar',()=>{db=Object.assign({products:[],movements:[],inventories:[],contacts:{},activeInv:null},d);save();renderAll();toast('Copia restaurada')})}catch(err){toast('Archivo no válido')}};
+$('#wipe').onclick=()=>dialog('<h3 style="margin-top:0">Borrar todos los datos</h3><p>'+(root?'Se borrarán para <b>todos los móviles</b> de la empresa.':'Productos, movimientos e inventarios de este dispositivo.')+' Haz antes una copia de seguridad.</p>','Borrar todo',()=>{const old=JSON.stringify(db);db={products:[],movements:[],inventories:[],contacts:{},activeInv:null};save();renderAll();undoToast('Datos borrados',()=>{db=JSON.parse(old);save();renderAll()})});
+$('#sample').onclick=()=>confirmShared('Los datos de ejemplo sustituirán el catálogo, las ventas y los inventarios de toda la empresa.',loadSample);
+function loadSample(){const P=[['8410000000016','Agua mineral','Botella 1,5 L','Agua',6,60,.22,.6],['8410000000023','Agua mineral','Botella 0,5 L','Agua',24,96,.14,.45],['8410000000030','Refresco de cola','Lata 33 cl','Refrescos',24,96,.38,1.1],['8410000000047','Refresco de cola zero','Lata 33 cl','Refrescos',24,72,.38,1.1],['8410000000054','Refresco de naranja','Lata 33 cl','Refrescos',24,48,.35,1],['8410000000061','Tónica','Botella 20 cl','Refrescos',24,48,.42,1.3],['8410000000078','Cerveza lager','Botella 33 cl','Cerveza',24,120,.48,1.4],['8410000000085','Cerveza sin alcohol','Lata 33 cl','Cerveza',24,48,.45,1.3],['8410000000092','Cerveza lager','Barril 30 L','Cerveza',1,4,58,0],['8410000000108','Vino tinto crianza','Botella 75 cl','Vino',6,24,3.9,9.5],['8410000000115','Vino blanco verdejo','Botella 75 cl','Vino',6,18,3.2,8],['8410000000122','Zumo de naranja','Brik 1 L','Zumos',12,24,.85,2.1],['8410000000139','Bebida isotónica','Botella 50 cl','Refrescos',12,24,.6,1.6],['8410000000146','Ginebra','Botella 70 cl','Destilados',6,6,9.8,19],['8410000000153','Ron añejo','Botella 70 cl','Destilados',6,6,11.5,22]];
   db.products=P.map(([ean,name,format,cat,pack,min,cost,price])=>({ean,name,format,cat,pack,min,cost,price}));db.movements=[];db.inventories=[];db.activeInv=null;
   const d0=new Date();d0.setDate(d0.getDate()-30);const ds=k=>{const d=new Date(d0);d.setDate(d.getDate()+k);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
   let seed=7;const rnd=()=>(seed=(seed*9301+49297)%233280)/233280;
   for(const p of db.products){db.movements.push({id:uid(),ts:ds(0)+'T08:00:00.000Z',date:ds(0),type:'entrada',ean:p.ean,qty:p.min*3,note:'Stock inicial (ejemplo)'});for(let k=1;k<28;k+=3)db.movements.push({id:uid(),ts:ds(k)+'T12:00:00.000Z',date:ds(k),type:'venta',ean:p.ean,qty:Math.max(1,Math.round(p.min*.22*rnd())),note:'Ventas TPV (ejemplo)'})}
   const snap=stockMap(),counts={};db.products.forEach((p,i)=>{if(i<12)counts[p.ean]=Math.max(0,snap[p.ean]-(i%4===1?Math.ceil(p.pack/2):i%5===2?p.pack:0)+(i===6?2:0))});
   db.inventories.push({id:uid(),name:'Inventario de ejemplo',zone:'Almacén principal',who:'Demo',start:ds(28)+'T18:00:00.000Z',snapshot:snap,counts,log:[],closed:null});db.activeInv=db.inventories[0].id;
-  db.contacts=Object.assign({name:'Distribuciones de ejemplo'},db.contacts);save();renderAll();toast('Datos de ejemplo cargados')};
+  db.contacts=Object.assign({name:'Distribuciones de ejemplo'},db.contacts);save();renderAll();toast('Datos de ejemplo cargados')}
 
 /* ---------- compartir / descargar ---------- */
 const slug=s=>norm(s).slice(0,30)||'x';
@@ -398,10 +414,109 @@ function dialog(html,okText,onOk){const d=$('#dlg'),f=$('#dlgForm');f.innerHTML=
   f.onsubmit=e=>{if(e.submitter&&e.submitter.value==='cancel')return;e.preventDefault();if(onOk(f)!==false)d.close()};d.showModal();const first=f.querySelector('input:not([type=checkbox]):not([type=radio]),textarea');if(first&&!first.value)first.focus()}
 function undoToast(m,undo){const t=$('#toast');t.innerHTML=esc(m)+' · <u>Deshacer</u>';t.style.pointerEvents='auto';t.classList.add('on');t.onclick=()=>{undo();t.classList.remove('on')};clearTimeout(t._h);t._h=setTimeout(()=>{t.classList.remove('on');t.style.pointerEvents='none';t.onclick=null},5000)}
 
+/* ---------- sincronización en tiempo real (Firebase Firestore) ---------- */
+const SKEY='stockbeb_sync';
+let sync=null;try{sync=JSON.parse(localStorage.getItem(SKEY)||'null')}catch(e){}
+let fs=null,root=null,base=null,unsubs=[],meta={},rtimer=null;
+const FV=()=>firebase.firestore.FieldValue;
+const clean=x=>JSON.parse(JSON.stringify(x));
+const docId=s=>String(s).replace(/\//g,'∕');
+const invDoc=i=>{const r=Object.assign({},i);delete r.log;return r};
+const randCode=()=>{const a=new Uint8Array(18);crypto.getRandomValues(a);return [...a].map(b=>'abcdefghijkmnpqrstuvwxyz23456789'[b%32]).join('')};
+function baseFromLocal(){base={products:{},movements:{},inventories:{},logLen:{},contacts:JSON.stringify(db.contacts||{})};
+  for(const p of db.products)base.products[docId(p.ean)]=JSON.stringify(p);for(const m of db.movements)base.movements[m.id]=JSON.stringify(m);
+  for(const i of db.inventories){base.inventories[i.id]=JSON.stringify(invDoc(i));base.logLen[i.id]=(i.log||[]).length}}
+function emptyBase(){base={products:{},movements:{},inventories:{},logLen:{},contacts:null}}
+
+function setDot(){const d=$('#syncDot');d.hidden=!root;if(!root)return;const vals=Object.values(meta);let st='ok',txt='Sincronizado';
+  if(vals.some(m=>m.err)){st='err';txt='Error de sincronización'}else if(!navigator.onLine||vals.some(m=>m.cache)){st='wait';txt='Sin conexión: se enviará al volver la cobertura'}else if(vals.some(m=>m.pend)){st='wait';txt='Enviando cambios…'}
+  d.className=st;d.title=txt;d.setAttribute('aria-label',txt);const t=$('#syncTag');if(t)t.textContent=txt}
+addEventListener('online',setDot);addEventListener('offline',setDot);
+
+function remoteChanged(){saveLocal();clearTimeout(rtimer);rtimer=setTimeout(()=>{if($('#dlg').open&&cur!=='scan')return;
+  if(cur==='scan'){const ae=document.activeElement;$('#invPill').textContent=activeInv()?`${activeInv().name} · ${activeInv().zone||''}`:'Sin inventario abierto';
+    if(!!activeInv()!==!$('#inInv').hidden)renderScan();else{renderCounts();if(!(ae&&ae.closest('#lastCard')))renderLast()}}
+  else render[cur]&&render[cur]()},120)}
+
+function listen(col,apply){meta[col]={cache:true};unsubs.push(root.collection(col).onSnapshot({includeMetadataChanges:true},snap=>{
+  meta[col]={cache:snap.metadata.fromCache,pend:snap.metadata.hasPendingWrites};if(snap.docChanges().length){apply(snap);remoteChanged()}setDot()},
+  err=>{meta[col]={err:true};setDot();toast('Sincronización: '+(err.code==='permission-denied'?'sin permiso (revisa las reglas de Firestore)':err.message))}))}
+
+function startSync(mode){
+  try{if(!firebase.apps.length)firebase.initializeApp(sync.cfg);fs=firebase.firestore();
+    if(/[?&]emu=1/.test(location.search))fs.useEmulator(location.hostname,8080);
+    fs.enablePersistence({synchronizeTabs:true}).catch(()=>{})}catch(e){toast('No se pudo conectar: '+e.message);return false}
+  root=fs.collection('empresas').doc(sync.code);
+  if(mode==='join'){db={products:[],movements:[],inventories:[],contacts:{},activeInv:null};emptyBase();saveLocal();renderAll()}
+  else if(mode==='create'){emptyBase();pushSync()}
+  else baseFromLocal();
+  listen('productos',snap=>{db.products=snap.docs.map(d=>d.data());base.products={};for(const p of db.products)base.products[docId(p.ean)]=JSON.stringify(p)});
+  listen('movimientos',snap=>{db.movements=snap.docs.map(d=>d.data());base.movements={};for(const m of db.movements)base.movements[m.id]=JSON.stringify(m)});
+  listen('inventarios',snap=>{const old={};for(const i of db.inventories)old[i.id]=i;base.inventories={};
+    db.inventories=snap.docs.map(d=>{const v=d.data();v.counts=v.counts||{};v.snapshot=v.snapshot||{};v.log=old[v.id]?.log||[];base.inventories[v.id]=JSON.stringify(invDoc(v));if(base.logLen[v.id]==null)base.logLen[v.id]=v.log.length;return v})});
+  meta.ajustes={cache:true};unsubs.push(root.collection('ajustes').doc('contactos').onSnapshot({includeMetadataChanges:true},d=>{meta.ajustes={cache:d.metadata.fromCache,pend:d.metadata.hasPendingWrites};
+    if(d.exists){const c=d.data();const j=JSON.stringify(c);if(j!==base.contacts){db.contacts=c;base.contacts=j;remoteChanged()}}setDot()},()=>{meta.ajustes={err:true};setDot()}));
+  setDot();return true}
+
+function stopSync(){for(const u of unsubs)try{u()}catch(e){}unsubs=[];meta={};root=null;try{firebase.apps.forEach(a=>a.delete())}catch(e){}fs=null;setDot()}
+
+function pushSync(){if(!root||!base)return;const ops=[];
+  for(const [k,col,idf] of [['products','productos',p=>docId(p.ean)],['movements','movimientos',m=>m.id]]){const seen=new Set();
+    for(const x of db[k]){const id=idf(x);seen.add(id);const j=JSON.stringify(x);if(base[k][id]!==j){base[k][id]=j;const ref=root.collection(col).doc(id),v=clean(x);ops.push(b=>b.set(ref,v))}}
+    for(const id in base[k])if(!seen.has(id)){delete base[k][id];const ref=root.collection(col).doc(id);ops.push(b=>b.delete(ref))}}
+  const seen=new Set();
+  for(const inv of db.inventories){seen.add(inv.id);const ref=root.collection('inventarios').doc(inv.id),d=invDoc(inv),j=JSON.stringify(d),prevJ=base.inventories[inv.id];
+    if(prevJ!==j){if(!prevJ){const v=clean(d);ops.push(b=>b.set(ref,v))}
+      else{const prev=JSON.parse(prevJ),pc=prev.counts||{},nc=d.counts||{};delete prev.counts;const rest=Object.assign({},d);delete rest.counts;
+        if(JSON.stringify(prev)!==JSON.stringify(rest)){const v=clean(rest);ops.push(b=>b.set(ref,v,{merge:true}))}
+        const upd=[];for(const e of new Set([...Object.keys(pc),...Object.keys(nc)])){const fp=new firebase.firestore.FieldPath('counts',e);
+          if(!(e in nc))upd.push(fp,FV().delete());else if(!(e in pc)||nc[e]!==pc[e])upd.push(fp,FV().increment(nc[e]-(pc[e]||0)))}
+        if(upd.length)ops.push(b=>b.update(ref,...upd))}
+      base.inventories[inv.id]=j}
+    const ll=base.logLen[inv.id]||0,log=inv.log||[];for(const l of log.slice(ll)){const v=clean(Object.assign({},l,{dev:(sync&&sync.device)||''}));ops.push(b=>b.set(ref.collection('lecturas').doc(),v))}base.logLen[inv.id]=log.length}
+  for(const id in base.inventories)if(!seen.has(id)){delete base.inventories[id];const ref=root.collection('inventarios').doc(id);ops.push(b=>b.delete(ref))}
+  const cj=JSON.stringify(db.contacts||{});if(cj!==base.contacts){base.contacts=cj;const v=clean(db.contacts||{});ops.push(b=>b.set(root.collection('ajustes').doc('contactos'),v))}
+  for(let i=0;i<ops.length;i+=400){const b=fs.batch();ops.slice(i,i+400).forEach(f=>f(b));b.commit().catch(e=>{toast('No se pudo sincronizar: '+(e.code||e.message))})}
+  if(ops.length)setDot()}
+
+const joinString=()=>'STK1:'+btoa(unescape(encodeURIComponent(JSON.stringify({c:sync.code,f:sync.cfg})))).replace(/=+$/,'');
+function parseJoin(t){t=String(t||'').trim();const m=t.match(/STK1:([A-Za-z0-9+\/_-]+)/);if(!m)return null;try{const o=JSON.parse(decodeURIComponent(escape(atob(m[1].replace(/-/g,'+').replace(/_/g,'/')))));return o.c&&o.f&&o.f.projectId?o:null}catch(e){return null}}
+function parseCfg(t){const o={};String(t).replace(/["']?(\w+)["']?\s*:\s*["']([^"']+)["']/g,(_,k,v)=>{o[k]=v});return o.apiKey&&o.projectId?o:null}
+function qrSvg(text){const q=qrcode(0,'L');q.addData(text);q.make();return q.createSvgTag({cellSize:4,margin:2,scalable:true})}
+
+let joinScanner=null;
+async function stopJoinScan(){if(joinScanner){try{await joinScanner.stop()}catch(e){}try{joinScanner.clear()}catch(e){}joinScanner=null}}
+function doJoin(o){stopJoinScan();const go=()=>{sync={cfg:o.f,code:o.c,device:($('#devName')?.value||'').trim()};try{localStorage.setItem(SKEY,JSON.stringify(sync))}catch(e){}
+  if(startSync('join')){toast('Móvil unido: descargando datos de la empresa');renderMore()}};
+  if(db.products.length||db.movements.length)dialog('<h3 style="margin-top:0">Unirse a la empresa</h3><p>Los datos que hay ahora en este móvil se sustituirán por los compartidos de la empresa. Si los necesitas, haz antes una copia de seguridad.</p>','Unirme',go);else go()}
+
+function renderSync(){const b=$('#syncBody');$('#dataHint').textContent=root?'Los datos se comparten en tiempo real con todos los móviles unidos y también se guardan en este, para trabajar sin cobertura.':'Los datos se guardan en este dispositivo. Haz copia de seguridad o pásala a otro móvil con los botones de abajo.';
+  if(root){b.innerHTML=`<p class="hint">Todos los móviles unidos ven el mismo catálogo, stock, ventas e inventarios al momento, y pueden contar a la vez el mismo inventario. Sin cobertura se sigue trabajando y se envía al volver la conexión.</p>
+    <p><b>Para unir otro móvil:</b> instala la app en él, ve a Más → «Unirme con QR» y escanea este código.</p><div class="qrbox">${qrSvg(joinString())}</div>
+    <label class="f">Nombre de este móvil (aparece en las lecturas)<input id="devName" value="${esc(sync.device||'')}" placeholder="Móvil de Ana"></label>
+    <div class="row"><button class="b alt sm" id="shareJoin">Enviar código de unión</button><button class="b warn sm" id="unsync">Desconectar este móvil</button></div>
+    <p class="hint">Trata este QR y el código como una llave: quien los tenga puede ver y cambiar los datos.</p>`;
+    $('#devName').onchange=e=>{sync.device=e.target.value.trim();try{localStorage.setItem(SKEY,JSON.stringify(sync))}catch(e){}};
+    $('#shareJoin').onclick=()=>sendText(joinString(),'Código para unir un móvil a Stock de bebidas',db.contacts.cEmail,'');
+    $('#unsync').onclick=()=>dialog('<h3 style="margin-top:0">Desconectar este móvil</h3><p>Dejará de recibir y enviar cambios. Los datos actuales se quedan en este móvil. Los demás siguen sincronizados.</p>','Desconectar',()=>{stopSync();sync=null;try{localStorage.removeItem(SKEY)}catch(e){}renderMore();toast('Móvil desconectado')});
+  }else{b.innerHTML=`<p class="hint">Conecta todos los móviles de la empresa para compartir datos en tiempo real. Se configura una sola vez en un móvil y los demás se unen escaneando un QR.</p>
+    <label class="f">Nombre de este móvil<input id="devName" placeholder="Móvil de Ana"></label>
+    <div class="row"><button class="b" id="joinQr">Unirme con QR</button><label class="b alt" for="joinPhoto">Foto del QR</label><button class="b alt" id="joinCode">Pegar código</button><button class="b alt" id="setupFb">Configurar por primera vez</button></div>`;
+    $('#joinQr').onclick=async()=>{await stopJoinScan();joinScanner=new Html5Qrcode('joinReader',{formatsToSupport:[Html5QrcodeSupportedFormats.QR_CODE],verbose:false});
+      try{await joinScanner.start({facingMode:'environment'},{fps:10,qrbox:220},t=>{const o=parseJoin(t);if(o)doJoin(o);else toast('Ese QR no es de esta app')},()=>{})}catch(e){toast('Sin acceso a la cámara: usa «Foto del QR» o «Pegar código»');stopJoinScan()}};
+    $('#joinCode').onclick=()=>dialog('<h3 style="margin-top:0">Pegar código de unión</h3><textarea name="t" rows="5" placeholder="STK1:…"></textarea>','Unirme',f=>{const o=parseJoin(f.t.value);if(!o){toast('Código no válido');return false}setTimeout(()=>doJoin(o),50)});
+    $('#setupFb').onclick=()=>dialog(`<h3 style="margin-top:0">Configurar sincronización</h3><p class="hint">Solo en el primer móvil. En la consola de Firebase, abre tu proyecto → Configuración del proyecto → Tus apps → app web, copia el bloque <b>firebaseConfig</b> y pégalo aquí. Los datos de este móvil se subirán como punto de partida.</p><textarea name="t" rows="8" placeholder="const firebaseConfig = { apiKey: &quot;…&quot;, projectId: &quot;…&quot;, … }"></textarea>`,'Conectar',f=>{
+      const cfg=parseCfg(f.t.value);if(!cfg){toast('No encuentro apiKey y projectId en lo pegado');return false}
+      sync={cfg,code:randCode(),device:($('#devName')?.value||'').trim()};try{localStorage.setItem(SKEY,JSON.stringify(sync))}catch(e){}
+      if(startSync('create')){renderMore();toast('Sincronización activada. Une los demás móviles con el QR.')}})}}
+$('#joinPhoto').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const h=new Html5Qrcode('joinReader',{formatsToSupport:[Html5QrcodeSupportedFormats.QR_CODE],verbose:false});const t=await h.scanFile(f,false);const o=parseJoin(t);o?doJoin(o):toast('Ese QR no es de esta app')}catch(err){toast('No se ha leído el QR en la foto')}};
+const confirmShared=(msg,fn)=>root?dialog(`<h3 style="margin-top:0">Afecta a todos los móviles</h3><p>${msg}</p>`,'Continuar',fn):fn();
+
 const render={scan:renderScan,stock:renderStock,cmp:renderCmp,mov:renderMov,more:renderMore};
 function renderAll(){renderScan();renderStock();renderCmp();renderMov();renderMore()}
+if(sync&&!startSync('resume')){}
 renderAll();
-if(!db.products.length)toast('Carga datos de ejemplo en Más para probar');
+if(!db.products.length&&!sync)toast('Carga datos de ejemplo en Más para probar');
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>

@@ -1,0 +1,10 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Cada empresa vive bajo un código secreto largo (el que va dentro del QR).
+    // No se puede listar /empresas, así que sin el código no se llega a los datos.
+    match /empresas/{codigo}/{document=**} {
+      allow read, write: if codigo.size() >= 16;
+    }
+  }
+}

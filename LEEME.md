@@ -19,5 +19,20 @@ Sube esta carpeta tal cual a cualquier hosting estático con HTTPS: GitHub Pages
 
 Para probar en local: `python3 -m http.server` y abre http://localhost:8000.
 
+## Sincronización en tiempo real entre móviles (Firebase)
+Todos los móviles comparten catálogo, stock, ventas, contactos e inventarios al momento. Varias personas pueden contar a la vez el mismo inventario sin pisarse, porque cada lectura se suma de forma atómica. Sin cobertura se sigue trabajando y los cambios se envían al volver la conexión. Cada lectura guarda qué móvil la hizo, y aparece en la hoja «Lecturas» del Excel.
+
+### Configuración (una sola vez, unos 10 minutos)
+1. Entra en https://console.firebase.google.com → **Crear proyecto** (Google Analytics no hace falta).
+2. **Compilación → Firestore Database → Crear base de datos**. Elige una ubicación en Europa (por ejemplo `europe-southwest1`, Madrid) y el **modo de producción**.
+3. En la pestaña **Reglas**, sustituye el contenido por el del archivo `firestore.rules` de este repositorio y pulsa **Publicar**.
+4. ⚙ **Configuración del proyecto → Tus apps →** icono **</>** (web). Registra la app con cualquier nombre y copia el bloque `firebaseConfig`.
+5. En el primer móvil: **Más → Configurar por primera vez** y pega ese bloque. Los datos de ese móvil se suben como punto de partida.
+6. En cada uno de los demás móviles: instala la app y entra en **Más → Unirme con QR** para escanear el QR que muestra el primero. También puedes usar «Foto del QR» o «Pegar código» si te lo envían por WhatsApp.
+
+El QR o código de unión funciona como una llave: quien lo tenga puede ver y cambiar los datos. No lo publiques.
+
+Coste: el plan gratuito de Firebase (Spark) incluye 50.000 lecturas y 20.000 escrituras al día, suficiente para una empresa pequeña. Cada vez que un móvil abre la app vuelve a descargar los movimientos. Si el historial crece mucho y se supera el límite, el plan de pago cuesta céntimos al mes.
+
 ## Límites actuales y siguiente paso
-Los datos viven en cada dispositivo (localStorage). Los recuentos se pasan entre móviles con archivos. Para una sincronización en tiempo real, con usuarios y roles, y para conectar automáticamente las ventas del TPV o del ERP, el siguiente paso es añadir un backend como Supabase o Firebase.
+Sin sincronización activada, los datos viven en cada dispositivo y los recuentos se pasan entre móviles con archivos. Mejoras posibles: usuarios con contraseña y permisos por rol (Firebase Authentication) y conexión automática con las ventas del TPV o del ERP.
