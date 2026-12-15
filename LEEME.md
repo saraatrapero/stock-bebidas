@@ -10,6 +10,8 @@ La app cuadra cada **control de stock** con el anterior:
 Si lo contado en el control actual no coincide, se marca como **descuadre**: *falta* si hay menos de lo que debería y *sobra* si hay más. Cada descuadre se muestra en unidades y en euros a coste.
 
 1. **Escanear → Empezar control.** Contáis el almacén escaneando cada producto con la cámara. Se lee en directo, sin hacer foto, y varios móviles pueden contar a la vez.
+   - **Uno a uno:** cada lectura suma 1. Pasáis la cámara de botella en botella y va sumando seguido. La «pausa con el mismo código» (0,5 a 3 s) evita contar dos veces la misma botella.
+   - **Con cantidad:** al leer un código sale un teclado numérico grande. Escribís la cantidad, o tocáis «Caja 24», 6 o 12, pulsáis Sumar y la cámara sigue. El mismo código no vuelve a abrir el teclado hasta que sale del encuadre.
 2. **Ventas → Importar ventas / Importar compras.** Cargáis los Excel o CSV que os da vuestro sistema, con las columnas `codigo` y `cantidad` y, si la hay, `fecha`. Si no traen fecha, la app pregunta a qué día apuntarlas. También se puede hacer desde la pestaña **Cuadre** con «Importar ventas/compras del periodo».
 3. **Cuadre.** Para cada producto muestra: control anterior, + compras, − ventas, − mermas, = debería haber, control actual, descuadre y su valor en €. Se pueden filtrar solo los descuadres, ver dónde falta más, exportar a Excel (hojas Resumen, Cuadre y Lecturas) y enviar el resumen por WhatsApp o correo.
 4. **Terminar control.** Ese control pasa a ser la base del siguiente.

@@ -73,6 +73,15 @@ tr.bad td{background:light-dark(#ffd3cf,#3a1d22)}
 .bars i{display:block;height:14px;border-radius:3px;background:var(--claret)}
 .bars span:last-child{text-align:right;font-weight:700}
 .hint{font-size:14px;color:var(--mute)}
+.seg{display:inline-flex;border:2px solid var(--teal);border-radius:10px;overflow:hidden}.seg button{font:600 15px "Libre Franklin",sans-serif;border:0;background:transparent;color:var(--teal);padding:8px 14px;min-height:44px;cursor:pointer}.seg button.on{background:var(--teal);color:#fff}
+#ov{position:absolute;left:5%;right:5%;bottom:6%;background:rgba(13,118,128,.92);color:#fff;font-weight:800;font-size:18px;padding:8px 12px;border-radius:10px;text-align:center;line-height:1.2}
+#pad{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:30;display:flex;align-items:flex-end;justify-content:center}#pad[hidden]{display:none}
+#pad .sheet{background:var(--card);width:min(520px,100%);border-radius:18px 18px 0 0;padding:14px 14px calc(14px + env(safe-area-inset-bottom))}
+#pad .ph{display:flex;gap:10px;align-items:center}#pad .ph img{width:48px;height:48px;object-fit:contain;background:#fff;border-radius:8px}#pad .ph b{display:block;font-size:18px;line-height:1.2}
+#padVal{font-weight:800;font-size:48px;text-align:center;line-height:1.1;margin:6px 0;color:var(--teal)}
+#pad .presets{display:flex;gap:6px;margin-bottom:8px}#pad .presets button{flex:1;font:700 16px "Libre Franklin",sans-serif;min-height:44px;border-radius:10px;border:2px solid var(--teal);background:transparent;color:var(--teal);cursor:pointer}
+#pad .keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}#pad .keys button{font:700 24px "Libre Franklin",sans-serif;min-height:56px;border-radius:10px;border:1px solid var(--line);background:light-dark(#fff,#1c1512);color:var(--ink);cursor:pointer}
+#pad .keys button.go{background:var(--teal);color:#fff;border:0;font-size:20px}
 .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;font-weight:600;z-index:20;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
 .toast.on{opacity:1}
 dialog{border:0;border-radius:16px;padding:0;width:min(520px,94vw);background:var(--card);color:var(--ink)}
@@ -101,7 +110,7 @@ pre,.scroll{overflow-x:auto}
   </div>
   <div id="inInv" hidden>
     <div class="card">
-      <div id="reader" hidden><video id="vid" playsinline muted autoplay></video><div class="band"></div></div><div id="fileReader" hidden></div>
+      <div id="reader" hidden><video id="vid" playsinline muted autoplay></video><div class="band"></div><div id="ov" hidden></div></div><div id="fileReader" hidden></div>
       <p class="hint" id="camHint" style="text-align:center;margin:8px 0 0">Apunta al código de barras: se lee solo, sin hacer foto.</p>
       <div class="row" style="margin-top:10px">
         <button class="b" id="camBtn">Abrir cámara</button>
@@ -111,7 +120,8 @@ pre,.scroll{overflow-x:auto}
         <label class="f grow" style="margin:0"><input id="manualCode" inputmode="numeric" placeholder="O escribe / usa lector USB-Bluetooth"></label>
       </div>
       <div class="row" style="margin-top:10px">
-        <label class="row hint"><input type="checkbox" id="autoAdd" checked style="width:22px;min-height:22px"> Sumar 1 en cada lectura</label>
+        <div class="seg" role="radiogroup" aria-label="Modo de recuento"><button type="button" data-m="one" role="radio">Uno a uno</button><button type="button" data-m="qty" role="radio">Con cantidad</button></div>
+        <label class="row hint" id="pauseRow">Pausa con el mismo código <select id="pauseSel" style="width:auto;min-height:40px;padding:6px 10px"><option value="500">0,5 s</option><option value="800">0,8 s</option><option value="1200">1,2 s</option><option value="2000">2 s</option><option value="3000">3 s</option></select></label>
       </div>
     </div>
     <div class="card" id="lastCard" hidden></div>
@@ -226,6 +236,13 @@ pre,.scroll{overflow-x:auto}
   <button data-s="more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>Más</button>
 </nav>
 
+<div id="pad" hidden role="dialog" aria-modal="true" aria-labelledby="padName"><div class="sheet">
+  <div class="ph"><img id="padImg" alt="" hidden><div><b id="padName"></b><span id="padInfo" class="hint"></span></div></div>
+  <div id="padVal" aria-live="polite">0</div>
+  <div class="presets" id="padPre"></div>
+  <div class="keys" id="padKeys"><button type="button">1</button><button type="button">2</button><button type="button">3</button><button type="button">4</button><button type="button">5</button><button type="button">6</button><button type="button">7</button><button type="button">8</button><button type="button">9</button><button type="button" data-k="del" aria-label="Borrar">⌫</button><button type="button">0</button><button type="button" data-k="ok" class="go">Sumar</button></div>
+  <button type="button" class="b alt" id="padCancel" style="width:100%;margin-top:8px">Cancelar</button>
+</div></div>
 <dialog id="dlg"><form method="dialog" id="dlgForm"></form></dialog>
 <div class="toast" id="toast"></div>
 
@@ -309,7 +326,7 @@ async function tick(){if(!camOn)return;const t0=performance.now();
     if(text)onCode(text)}}catch(e){}
   if(camOn)loopT=setTimeout(tick,Math.max(40,130-(performance.now()-t0)))}
 function camUi(){$('#reader').hidden=!camOn;$('#camBtn').textContent=camOn?'Parar cámara':'Abrir cámara';
-  $('#camHint').textContent=camOn?'Apunta al código dentro del recuadro: se lee solo. Para contar otra unidad igual, aparta la cámara y vuelve a apuntar, o usa los botones +.':(camDenied?'Sin acceso a la cámara. Revisa el permiso de cámara del navegador o usa «Usar foto».':'Pulsa «Abrir cámara» para leer códigos en directo.');
+  $('#camHint').textContent=camOn?(prefs.mode==='qty'?'Apunta al código: al leerlo escribes la cantidad y sigues.':'Apunta al código: cada lectura suma 1. Pasa de una botella a la siguiente y sigue sumando.'):(camDenied?'Sin acceso a la cámara. Revisa el permiso de cámara del navegador o usa «Usar foto».':'Pulsa «Abrir cámara» para leer códigos en directo.');
   let torch=false;try{torch=!!(camOn&&stream.getVideoTracks()[0].getCapabilities().torch)}catch(e){}$('#torchBtn').hidden=!torch;$('#torchBtn').textContent=torchOn?'Apagar linterna':'Linterna'}
 async function startCam(){if(camOn||camBusy||!activeInv())return;camBusy=true;
   try{await initDecoders();
@@ -328,11 +345,32 @@ $('#photoIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(
 $('#manualCode').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const v=e.target.value.trim();e.target.value='';if(v)onCode(v,true)}});
 $('#manualCode').addEventListener('change',e=>{const v=e.target.value.trim();if(v){e.target.value='';onCode(v,true)}});
 
-function onCode(code,manual){if(!manual&&$('#dlg').open)return;code=String(code).trim();const t=Date.now();if(!manual){const same=code===lastCode&&t-lastAt<1500;lastAt=t;lastCode=code;if(same)return}else{lastCode=code;lastAt=t}
+let prefs={mode:'one',pause:800};try{Object.assign(prefs,JSON.parse(localStorage.getItem('stockbeb_prefs')||'{}'))}catch(e){}
+const savePrefs=()=>{try{localStorage.setItem('stockbeb_prefs',JSON.stringify(prefs))}catch(e){}};
+function modeUi(){document.querySelectorAll('.seg button').forEach(b=>{const on=b.dataset.m===prefs.mode;b.classList.toggle('on',on);b.setAttribute('aria-checked',on)});$('#pauseRow').hidden=prefs.mode!=='one';$('#pauseSel').value=String(prefs.pause)}
+document.querySelector('.seg').onclick=e=>{const b=e.target.closest('button');if(!b)return;prefs.mode=b.dataset.m;lastCode='';savePrefs();modeUi();camUi()};
+$('#pauseSel').onchange=e=>{prefs.pause=Number(e.target.value)||800;savePrefs()};
+let lastCountAt=0,padEan=null,padStr='',ovT=null;
+function overlay(txt){const o=$('#ov');o.textContent=txt;o.hidden=false;clearTimeout(ovT);ovT=setTimeout(()=>o.hidden=true,1300)}
+function hit(){const rd=$('#reader');rd.classList.add('hit');setTimeout(()=>rd.classList.remove('hit'),300)}
+function handleRead(p){if(prefs.mode==='qty'){openPad(p);return}lastCountAt=Date.now();addCount(p.ean,1);overlay(`+1 ${p.name} · ${num(activeInv().counts[p.ean])}`)}
+function openPad(p){padEan=p.ean;padStr='';$('#padName').textContent=label(p);const inv=activeInv();$('#padInfo').textContent=`Llevas ${num(inv.counts[p.ean]||0)} contadas`;
+  const im=$('#padImg');im.hidden=!p.img;if(p.img)im.src=p.img;
+  const pre=[...new Set([p.pack>1?p.pack:null,6,12,24].filter(Boolean))].slice(0,4);$('#padPre').innerHTML=pre.map(n=>`<button type="button" data-n="${n}">${n===p.pack&&p.pack>1?'Caja '+n:n}</button>`).join('');
+  padShow();$('#pad').hidden=false}
+function padShow(){$('#padVal').textContent=padStr||'0'}
+function padClose(){$('#pad').hidden=true;padEan=null;lastAt=Date.now()}
+function padOk(){const n=Number(padStr);if(!n||!padEan)return;const p=byCode(padEan);addCount(padEan,n);padClose();overlay(`+${num(n)} ${p?p.name:''} · ${num(activeInv().counts[p.ean])}`)}
+$('#padKeys').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;if(k==='ok')return padOk();if(k==='del')padStr=padStr.slice(0,-1);else if(padStr.length<5)padStr=(padStr+b.textContent).replace(/^0+/,'');padShow()};
+$('#padPre').onclick=e=>{const b=e.target.closest('button');if(!b)return;padStr=b.dataset.n;padShow()};
+$('#padCancel').onclick=padClose;
+document.addEventListener('keydown',e=>{if($('#pad').hidden)return;if(/^\d$/.test(e.key)){if(padStr.length<5)padStr=(padStr+e.key).replace(/^0+/,'');padShow()}else if(e.key==='Backspace'){padStr=padStr.slice(0,-1);padShow()}else if(e.key==='Enter')padOk();else if(e.key==='Escape')padClose();else return;e.preventDefault()});
+function onCode(code,manual){if(!manual&&($('#dlg').open||!$('#pad').hidden))return;code=String(code).trim();const t=Date.now();
+  if(!manual){const same=code===lastCode,gap=t-lastAt;lastAt=t;lastCode=code;if(same){if(prefs.mode==='qty'){if(gap<1500)return}else if(t-lastCountAt<prefs.pause)return}}else{lastCode=code;lastAt=t}
   const inv=activeInv();if(!inv)return;
   let p=byCode(code)||(manual?findProd(code):null);
-  if(!p){beep(false);editProduct({ean:code},np=>{addCount(np.ean,$('#autoAdd').checked?1:0)});return}
-  const rd=$('#reader');rd.classList.add('hit');setTimeout(()=>rd.classList.remove('hit'),350);beep(true);addCount(p.ean,$('#autoAdd').checked?1:0)}
+  if(!p){beep(false);editProduct({ean:code},np=>handleRead(np));return}
+  hit();beep(true);handleRead(p)}
 
 function addCount(ean,d){const inv=activeInv();inv.counts[ean]=Math.max(0,(inv.counts[ean]||0)+d);lastEan=ean;inv.log=inv.log||[];inv.log.push({ean,d,ts:nowIso(),who:who(inv)});save();renderLast(true);renderCounts()}
 function setCount(ean,v){const inv=activeInv();inv.counts[ean]=Math.max(0,Number(v)||0);inv.log.push({ean,set:inv.counts[ean],ts:nowIso(),who:who(inv)});save();renderLast();renderCounts()}
@@ -646,6 +684,7 @@ const render={scan:renderScan,stock:renderStock,cmp:renderCmp,mov:renderMov,more
 function renderAll(){renderScan();renderStock();renderCmp();renderMov();renderMore()}
 if(sync&&!startSync('resume')){}
 renderAll();
+modeUi();
 autoCam();
 if(!db.products.length&&!sync)toast('Carga datos de ejemplo en Más para probar');
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
