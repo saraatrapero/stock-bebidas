@@ -143,6 +143,16 @@ input,select,textarea{border-radius:8px}
 .cntwrap .stack td:nth-child(3)::before{display:inline;content:'Debería ';float:none;width:auto;margin:0}.cntwrap .stack td:nth-child(4)::before{display:inline;content:'Dif. ';float:none;width:auto;margin:0;color:var(--mute);font-weight:400}}
 .cntwrap table.blind td:nth-child(n+3){display:none!important}
 nav#nav button{text-align:left}
+.redbar{background:light-dark(#d4d4d9,#2c2c2e);top:56px;padding:8px 10px}
+.redbar input{background-color:light-dark(#f2f2f5,#1c1c1e)}
+.cntwrap{margin:0;min-height:calc(100dvh - 56px - 52px - 58px - env(safe-area-inset-bottom));background:var(--card) repeating-linear-gradient(to bottom,transparent 0 63px,var(--line) 63px 64px)}
+.cntwrap table.cnt td:nth-child(n+3){display:none!important}
+.cntwrap tbody tr{background:var(--card)}
+.cntwrap .pn{display:block;font-weight:700;font-size:17px;line-height:1.3}
+.cntwrap .pc{display:flex;align-items:center;gap:6px;color:var(--ink);font-size:14px}.cntwrap .pc svg{width:18px;height:18px;flex:none}
+.cntwrap .pc .pt{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cntwrap .pc .pd{flex:none;white-space:nowrap;font-weight:600;margin-left:4px}.cntwrap .pcell>div{min-width:0}
+.cntwrap .thumb,.cntwrap .nothumb{border:0}
+#s-scan #inInv{margin-bottom:-12px}
 .cntwrap .stack tr{border-bottom:1px solid var(--line)}
 .glist{background:var(--card);border-top:1px solid var(--line);margin-bottom:22px}.glist>*{display:flex!important;width:100%;justify-content:flex-start!important;background:var(--card)!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;color:var(--teal)!important;font-weight:400!important;font-size:17px!important;min-height:48px;padding:0 16px!important}.glist>.warn{color:var(--claret)!important;font-weight:600!important}
 nav#nav{position:fixed;top:0;bottom:0;left:0;right:auto;width:min(330px,86vw);display:block;overflow-y:auto;transform:translateX(-105%);transition:transform .22s;z-index:45;background:var(--bg);border:0;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
@@ -207,10 +217,7 @@ nav .cur{background:var(--gh);color:#fff;padding:10px 16px;font-size:16px;font-w
       <div class="sh"><span class="grow">Productos <span id="progress" style="font-weight:400;opacity:.85"></span></span><select id="countSort" aria-label="Ordenar"><option value="name">Nombre ⌃</option><option value="code">Código</option><option value="qty">Cantidad</option><option value="recent">Últimos leídos</option></select></div>
       <table class="stack cnt"><thead><tr><th>Producto</th><th class="r">Contado</th><th class="r">Debería</th><th class="r">Dif.</th></tr></thead><tbody id="countBody"></tbody></table>
     </div>
-    <div class="card" id="lastCard" hidden></div>
-    <div class="card">
-      <h3 style="margin-top:0">Escaneo</h3>
-      <div id="scanBox"><div id="reader" hidden><video id="vid" playsinline muted autoplay></video><div class="band"></div><div id="ov" hidden></div><div id="fsInfo" aria-live="polite"></div></div>
+    <div id="scanBox"><div id="reader" hidden><video id="vid" playsinline muted autoplay></video><div class="band"></div><div id="ov" hidden></div><div id="fsInfo" aria-live="polite"></div></div>
         <div id="fsBar">
           <button type="button" id="fsClose"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></svg>Cerrar</button>
           <button type="button" id="fsLight" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/></svg>Luz</button>
@@ -219,6 +226,15 @@ nav .cur{background:var(--gh);color:#fff;padding:10px 16px;font-size:16px;font-w
           <button type="button" id="fsType"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h.01M11 10h.01M15 10h.01M7 14h10"/></svg>Teclear</button>
           <button type="button" id="fsLoc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9H3z"/><path d="M9 20v-6h6v6"/></svg>Ubicación</button>
         </div></div><div id="fileReader" hidden></div>
+  </div>
+</section>
+
+<!-- OPCIONES DEL RECUENTO -->
+<section id="s-opts">
+    <div class="card" id="lastCard" hidden></div>
+    <div class="card">
+      <h3 style="margin-top:0">Escaneo</h3>
+
       <p class="hint" id="camHint" style="margin:0 0 8px"></p>
       <div class="row">
         <button class="b" id="camBtn">Escanear con la cámara</button>
@@ -242,7 +258,6 @@ nav .cur{background:var(--gh);color:#fff;padding:10px 16px;font-size:16px;font-w
       <button class="b warn sm" id="closeInv" data-r="responsable">Terminar control</button>
     </div>
     <input type="file" id="mergeIn" accept=".json,application/json" hidden>
-  </div>
 </section>
 
 <!-- STOCK -->
@@ -360,6 +375,7 @@ nav .cur{background:var(--gh);color:#fff;padding:10px 16px;font-size:16px;font-w
   <button data-act="open"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 6h6l2 2h10v11H3z"/></svg>Abrir…</button>
   <div class="cur" id="navCur">Sin control abierto</div>
   <button data-s="scan" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 7V4h3M21 7V4h-3M3 17v3h3M21 17v3h-3M7 8v8M10 8v8M13 8v8M17 8v8"/></svg>Recuento</button>
+  <button data-s="opts" id="navOpts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Opciones del recuento</button>
   <div class="dh">Gestión de datos</div>
   <button data-s="cmp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg>Cuadre</button>
   <button data-s="stock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 8l8-4 8 4v10l-8 4-8-4zM4 8l8 4 8-4M12 12v10"/></svg>Stock</button>
@@ -375,7 +391,7 @@ nav .cur{background:var(--gh);color:#fff;padding:10px 16px;font-size:16px;font-w
 <div id="tb" hidden>
   <button type="button" id="tbType" aria-label="Escribir código"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/></svg></button>
   <button type="button" id="tbCam" aria-label="Escanear con la cámara"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
-  <button type="button" id="tbList" aria-label="Elegir de la lista"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 4h16v6H4zM4 14h16v6H4z"/><path d="M9 7h6M9 17h6"/></svg></button>
+  <button type="button" id="tbList" aria-label="Elegir de la lista"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 13l3-8h12l3 8v6H3z"/><path d="M3 13h5l1 2h6l1-2h5"/></svg></button>
 </div>
 
 <div id="login" hidden><div class="lbox">
@@ -472,8 +488,8 @@ const goMore=id=>{show('more');setTimeout(()=>$(id).scrollIntoView({block:'start
 $('#nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;menu(false);if(b.dataset.s)return show(b.dataset.s);
   ({new:()=>{show('scan');if(activeInv())newInvDialog();else $('#newInvName').focus()},open:()=>openInvs(),export:()=>{if(activeInv()){show('scan');$('#xlsCount').click()}else $('#xlsAll').click()},import:()=>goMore('#impCard'),backup:()=>$('#backup').click(),prods:()=>goMore('#prodCard'),config:()=>goMore('#cfgCard')})[b.dataset.act]?.()});
 $('#hdrR').onclick=()=>openInvs();
-const TT={stock:'Stock esperado',cmp:'Cuadre',mov:'Ventas y compras',more:'Ajustes'};
-function chrome(){const inv=activeInv();$('#hTitle').textContent=cur==='scan'?(inv?inv.name:'Stock de bebidas'):TT[cur];$('#navCur').textContent=inv?'Abierto: '+inv.name:'Sin control abierto';$('#tb').hidden=!(cur==='scan'&&inv&&!scanFs)}
+const TT={opts:'Opciones del recuento',stock:'Stock esperado',cmp:'Cuadre',mov:'Ventas y compras',more:'Ajustes'};
+function chrome(){const inv=activeInv();$('#hTitle').textContent=cur==='scan'?(inv?inv.name:'Stock de bebidas'):TT[cur];$('#navCur').textContent=inv?'Abierto: '+inv.name:'Sin control abierto';$('#tb').hidden=!(cur==='scan'&&inv&&!scanFs);$('#navOpts').hidden=!inv}
 $('#tbCam').onclick=()=>fsSet(true);$('#tbList').onclick=()=>pickToCount();$('#tbType').onclick=()=>$('#fsType').onclick();
 
 /* ---------- sonido y vibración ---------- */
@@ -512,7 +528,7 @@ async function startCam(){if(camOn||camBusy||!activeInv())return;camBusy=true;
   camBusy=false;camUi();if(cur!=='scan'||!activeInv())stopCam()}
 async function stopCam(){camOn=false;clearTimeout(loopT);if(stream){for(const t of stream.getTracks())t.stop();stream=null}vid.srcObject=null;camUi()}
 const autoCam=()=>{if(cur==='scan'&&scanFs&&activeInv()&&camWanted&&!camDenied&&!document.hidden)startCam()};
-$('#camBtn').onclick=()=>fsSet(true);
+$('#camBtn').onclick=()=>{show('scan');fsSet(true)};
 $('#torchBtn').onclick=async()=>{try{await stream.getVideoTracks()[0].applyConstraints({advanced:[{torch:!torchOn}]});torchOn=!torchOn;camUi()}catch(e){toast('Este móvil no permite usar la linterna desde la app')}};
 /* pantalla completa de escaneo */
 let scanFs=false;
@@ -591,12 +607,13 @@ function renderLast(flash){const inv=activeInv(),c=$('#lastCard');if(!inv||!last
   c.querySelector('.qty').onclick=e=>{const b=e.target.closest('button');if(b)addCount(lastEan,Number(b.dataset.d))};
   c.querySelector('#setExact').onclick=()=>{const v=c.querySelector('#exactQty').value;if(v!=='')setCount(lastEan,v)}}
 
+const BCI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 5v14M7 5v14M10 5v14M12.5 5v14M15 5v14M18 5v14M20 5v14"/></svg>';
 function renderCounts(){const inv=activeInv();if(!inv)return;const q=$('#countSearch').value.toLowerCase(),so=$('#countSort').value=prefs.sort||'name',em=can('responsable')?expectedMap(inv):null,last={},notes=inv.notes||{};(inv.log||[]).forEach((l,i)=>{if(l.ean)last[l.ean]=i});
   const rows=Object.keys(inv.counts).map(e=>({p:byCode(e),e,c:inv.counts[e],t:em?em[e]:undefined})).filter(r=>!q||[label(r.p),r.e,r.p?.ref,r.p?.cat,r.p?.sub,notes[r.e]].join(' ').toLowerCase().includes(q));
   const C={name:(a,b)=>label(a.p).localeCompare(label(b.p)),code:(a,b)=>String(a.p?.ref||a.e).localeCompare(String(b.p?.ref||b.e),'es',{numeric:true}),qty:(a,b)=>b.c-a.c,recent:(a,b)=>(last[b.e]??-1)-(last[a.e]??-1)};rows.sort(C[so]||C.name);
-  $('#countBody').innerHTML=rows.map(r=>{const d=r.t==null?null:rq(r.c-r.t);return`<tr data-e="${esc(r.e)}" style="cursor:pointer"><td><div class="pcell">${thumb(r.p)}<div>${esc(r.p?label(r.p):'Código '+r.e)}<small>${esc(r.p?codesTxt(r.p):r.e)}</small>${notes[r.e]?`<small>Nota: ${esc(notes[r.e])}</small>`:''}</div></div></td><td class="r"><span class="badge">${num(r.c)}</span><small>${esc(unitOf(r.p))}</small></td><td class="r">${r.t==null?'—':num(r.t)}</td><td class="r ${d<0?'neg':d>0?'pos':''}">${d==null?'':(d>0?'+':'')+num(d)}</td></tr>`}).join('')||'<tr><td colspan="4" class="hint">Aún no hay nada contado. Abre la cámara y apunta a un código de barras.</td></tr>';
+  $('#countBody').innerHTML=rows.map(r=>{const d=r.t==null?null:rq(r.c-r.t);return`<tr data-e="${esc(r.e)}" style="cursor:pointer"><td><div class="pcell">${thumb(r.p)}<div><b class="pn">${esc(r.p?label(r.p):'Código '+r.e)}</b><small class="pc">${BCI}<span class="pt">${esc(r.p?codesTxt(r.p):r.e)}</span>${d?`<span class="pd ${d<0?'neg':'pos'}">Dif. ${d>0?'+':''}${num(d)}</span>`:''}</small>${notes[r.e]?`<small>Nota: ${esc(notes[r.e])}</small>`:''}</div></div></td><td class="r"><span class="badge">${num(r.c)}</span><small>${esc(unitOf(r.p))}</small></td><td class="r">${r.t==null?'—':num(r.t)}</td><td class="r ${d<0?'neg':d>0?'pos':''}">${d==null?'':(d>0?'+':'')+num(d)}</td></tr>`}).join('')||'<tr><td colspan="4" class="hint">Aún no hay nada contado. Abre la cámara y apunta a un código de barras.</td></tr>';
   $('#progress').textContent=`${Object.keys(inv.counts).length} de ${db.products.length} productos`}
-$('#countBody').onclick=e=>{const tr=e.target.closest('tr[data-e]');if(!tr)return;lastEan=tr.dataset.e;renderLast();const p=byCode(tr.dataset.e);if(p)editProduct(p);else $('#lastCard').scrollIntoView({behavior:'smooth',block:'center'})};
+$('#countBody').onclick=e=>{const tr=e.target.closest('tr[data-e]');if(!tr)return;lastEan=tr.dataset.e;renderLast();const p=byCode(tr.dataset.e);editProduct(p||{ean:tr.dataset.e})};
 $('#countSearch').oninput=renderCounts;$('#countSort').onchange=e=>{prefs.sort=e.target.value;savePrefs();renderCounts()};
 
 /* ---------- inventarios ---------- */
@@ -1045,7 +1062,7 @@ function renderUsers(){const c=$('#usersCard'),b=$('#usersBody');
 
 const confirmShared=(msg,fn)=>root?dialog(`<h3 style="margin-top:0">Afecta a todos los móviles</h3><p>${msg}</p>`,'Continuar',fn):fn();
 
-const render={scan:renderScan,stock:renderStock,cmp:renderCmp,mov:renderMov,more:renderMore};
+const render={opts:()=>{if(!activeInv())return show('scan');renderLast();locUi()},scan:renderScan,stock:renderStock,cmp:renderCmp,mov:renderMov,more:renderMore};
 function renderAll(){renderScan();renderStock();renderCmp();renderMov();renderMore()}
 if(sync){role=(sync.me&&sync.me.rol)||'contador';if(fbInit())bootAuth()}
 applyRole();
