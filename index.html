@@ -170,6 +170,16 @@ html{background:var(--bg)}
 .sw::after{content:'';position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.25);transition:transform .2s}
 .sw:checked{background:var(--teal)}.sw:checked::after{transform:translateX(20px)}
 #s-cfg .ssec:first-child{margin-top:0}
+.oish{position:sticky;top:0;z-index:1;justify-content:flex-end;background:#3a3a3c!important;min-height:40px}
+.oil{list-style:none;margin:0;padding:0;min-height:calc(100vh - 110px);min-height:calc(100dvh - 110px);background:var(--card) repeating-linear-gradient(to bottom,transparent 0 83px,var(--line) 83px 84px)}
+.oil li{background:var(--card);border-bottom:1px solid var(--line)}
+.oil li button{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:12px;width:100%;height:83px;padding:6px 16px;cursor:pointer}
+.oil li button:focus-visible{outline:2px solid var(--teal);outline-offset:-2px}
+.oil .oit{flex:1;min-width:0}.oil .oit b{display:block;font-size:18px;font-weight:700;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.oil .oit small{display:block;font-size:15px;color:var(--ink);margin-top:3px}
+.oil .oim{margin-top:2px!important;color:var(--mute)!important;font-size:13px!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.oil .oist{color:var(--mute)}.oil .oist.open{color:var(--claret);font-weight:600}
+.oil .oic{flex:none;min-width:34px;padding:2px 10px;border-radius:14px;background:#48484a;color:#fff;font-weight:700;font-size:16px;text-align:center}
+.oil [aria-current] .oic{background:var(--teal)}
 .mlist{list-style:none;margin:0;padding:0}.mlist li{display:flex;align-items:center;min-height:64px;border-bottom:1px solid var(--line);background:var(--card);padding:6px 8px 6px 16px;cursor:pointer}.mlist li .pcell{flex:1;min-width:0}.mlist .chev{color:var(--mute);font-size:26px;padding:0 6px}
 .shb{background:transparent;border:0;color:#fff;font-weight:600;font-size:15px;min-height:34px;padding:2px 10px;cursor:pointer}
 .cntwrap .thumb,.cntwrap .nothumb{border:0}
@@ -728,13 +738,15 @@ function createInv(name,dt,zone,whoN,desc,note){if(!db.products.length)toast('Pr
 $('#startInv').onclick=()=>{createInv($('#newInvName').value.trim(),$('#newInvDate').value||today(),$('#newInvZone').value.trim(),$('#newInvWho').value.trim(),$('#newInvDesc').value.trim(),$('#newInvNote').value.trim());for(const k of['Name','Desc','Note'])$('#newInv'+k).value=''};
 const newInvForm=()=>`<label class="f">Nombre<input name="n" placeholder="Control ${fdate(today())}"></label><label class="f">Descripción<input name="ds" placeholder="Cierre de mes, inventario anual…"></label><div class="row"><label class="f grow">Fecha del control<input type="date" name="d" value="${today()}" required></label><label class="f grow">Ubicación<input name="z" list="locList"></label></div><label class="f">Comentario<textarea name="cm" rows="2"></textarea></label>`;
 function openInvs(){const a=activeInv(),resp=can('responsable');let so=prefs.invSort||'date';
-  dialog(`<div class="row"><h3 class="grow" style="margin:0">Abrir control</h3><select id="oiSort" style="width:auto" aria-label="Ordenar"><option value="date">Por fecha</option><option value="name">Por nombre</option></select></div><ul class="plist" id="oiL"></ul>${resp?'<button type="button" class="b alt sm" id="newCtrl" style="margin-top:10px">Nuevo control</button>':''}`,'Cerrar',()=>{});
-  const draw=()=>{let l=controls().filter(i=>resp||!i.closed);l=so==='name'?l.sort((x,y)=>x.name.localeCompare(y.name)):l.reverse();
-    $('#oiL').innerHTML=l.map(i=>{const n=Object.keys(i.counts).length;return`<li><button type="button" data-i="${esc(i.id)}"><span class="grow"><b>${esc(i.name)}${i.id===a?.id?' ✓':''}</b><small style="display:block;color:var(--mute)">${fdate(cdate(i))}${i.zone?' · '+esc(i.zone):''}${i.desc?' · '+esc(i.desc):''} · ${i.closed?'terminado: ver cuadre':'abierto'}</small></span><span class="badge" style="background:${i.closed?'var(--mute)':'var(--claret)'}" title="Productos contados">${num(n)}</span></button></li>`}).join('')||'<li class="hint">Aún no hay controles.</li>'};
+  dialog(`<div class="sh oish"><span class="grow"></span><select id="oiSort" aria-label="Ordenar"><option value="date">Fecha</option><option value="name">Nombre</option></select></div><ul class="oil" id="oiL"></ul>`,'Nuevo control',()=>{},'Abrir…');
+  const sb=$('#dlg .sbar');sb.querySelector('[value=cancel]').textContent='Atrás';const ok=sb.querySelector('[value=ok]');
+  if(resp){ok.type='button';ok.innerHTML='<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';ok.setAttribute('aria-label','Nuevo control');ok.title='Nuevo control';ok.onclick=()=>{$('#dlg').close();setTimeout(newInvDialog,30)}}else ok.style.visibility='hidden';
+  const when=i=>{const d=cdate(i),t=i.start&&ldate(i.start)===d?new Date(i.start).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'}):'';const dt=new Date(d+'T12:00');return dt.toLocaleDateString('es-ES',{day:'numeric',month:'short',year:'numeric'}).replace('.','')+(t?' a las '+t:'')};
+  const draw=()=>{let l=controls().filter(i=>resp||!i.closed);l=so==='name'?l.sort((x,y)=>x.name.localeCompare(y.name,'es',{numeric:true})):l.reverse();
+    $('#oiL').innerHTML=l.map(i=>{const n=Object.keys(i.counts).length,on=i.id===a?.id;return`<li><button type="button" data-i="${esc(i.id)}"${on?' aria-current="true"':''}><span class="oit"><b>${esc(i.name)}</b><small>${when(i)}</small><small class="oim"><span class="oist${i.closed?'':' open'}">${on?'Abierto ahora':i.closed?'Terminado':'Abierto'}</span>${i.zone?' · '+esc(i.zone):''}${i.desc?' · '+esc(i.desc):''}</small></span><span class="oic" title="Productos contados">${num(n)}</span></button></li>`}).join('')||'<li class="hint" style="padding:16px">Aún no hay controles.</li>'};
   $('#oiSort').value=so;$('#oiSort').onchange=e=>{so=prefs.invSort=e.target.value;savePrefs();draw()};draw();
   $('#oiL').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;const i=db.inventories.find(x=>x.id===b.dataset.i);$('#dlg').close();
-    if(i.closed){show('cmp');$('#cmpSel').value=i.id;renderCmp();return}db.activeInv=i.id;saveLocal();lastEan=null;if(cur!=='scan')show('scan');renderScan();toast('Control: '+i.name)};
-  const n=$('#newCtrl');if(n)n.onclick=()=>{$('#dlg').close();setTimeout(newInvDialog,30)}}
+    if(i.closed){show('cmp');$('#cmpSel').value=i.id;renderCmp();return}db.activeInv=i.id;saveLocal();lastEan=null;if(cur!=='scan')show('scan');renderScan();toast('Control: '+i.name)}}
 function newInvDialog(){dialog(`<h3 style="margin-top:0">Nuevo control</h3>${newInvForm()}`,'Empezar control',f=>{if(cur!=='scan')show('scan');createInv(f.n.value.trim(),f.d.value||today(),f.z.value.trim(),'',f.ds.value.trim(),f.cm.value.trim())})}
 $('#switchInv').onclick=openInvs;$('#openInvs').onclick=openInvs;
 async function getLog(inv){let log=inv.log||[];if(root){try{const q=await root.collection('inventarios').doc(inv.id).collection('lecturas').get();log=q.docs.map(d=>d.data()).sort((a,b)=>String(a.ts).localeCompare(String(b.ts)))}catch(e){}}return log}
