@@ -8,6 +8,27 @@ rules_version = '2';
 //                   y dar de alta códigos nuevos. No ve ventas, compras ni lecturas.
 service cloud.firestore {
   match /databases/{database}/documents {
+    // Servidor para el ordenador: un responsable lo activa en su móvil y el ordenador
+    // se conecta con un código. El ordenador no inicia sesión: solo ve lo que hay bajo
+    // /servidor/{id}, un identificador aleatorio de 28 letras que solo conoce quien tiene
+    // el código, y el móvil tiene que aprobar la conexión antes de enviarle nada.
+    match /servidorCodigos/{code} {
+      allow get: if true;
+      allow create, update, delete: if request.auth != null;
+    }
+    match /servidor/{sid} {
+      allow get: if sid.size() == 28;
+      allow create, update, delete: if request.auth != null && sid.size() == 28;
+      match /peticiones/{p} {
+        allow read, create: if sid.size() == 28;
+        allow update, delete: if request.auth != null;
+      }
+      match /{sub}/{p}/trozos/{t} {
+        allow read: if sid.size() == 28;
+        allow create: if sid.size() == 28 && sub == 'subidas';
+        allow write: if request.auth != null;
+      }
+    }
     match /empresas/{codigo} {
       function uref() { return /databases/$(database)/documents/empresas/$(codigo)/usuarios/$(request.auth.uid); }
       function member() { return request.auth != null && exists(uref()); }

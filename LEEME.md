@@ -94,3 +94,16 @@ Funciona en el navegador de cualquier dispositivo, sin instalar nada desde una t
 - **Terminales de almacén Android** (Zebra, Honeywell, Urovo…) y **pistolas USB o Bluetooth**: en la pantalla del recuento basta con disparar; el código se cuenta sin tocar ningún campo.
 
 Para tenerla como una app: Menú ☰ → «Instalar la app en este dispositivo». En Android y en el ordenador sale el aviso de instalar; en iPhone y iPad explica cómo hacerlo con Compartir → «Añadir a pantalla de inicio».
+
+## Servidor para el ordenador
+
+Como el «Import/Export Server» de los lectores de inventario, pero a través de internet (una web no puede abrir un servidor dentro del móvil):
+
+1. En el móvil o la tableta: Menú ☰ → **Importar** o **Exportar** → **Activar servidor**. Aparecen la dirección (`…/stock-bebidas/pc`) y un código de 6 letras y números.
+2. La primera vez pulsa **«Enviar enlace al ordenador»** y abre ese enlace en el ordenador. Las siguientes veces basta con abrir la dirección y escribir el código.
+3. El móvil pregunta si permites la conexión. Acepta.
+4. Desde el ordenador descargas el catálogo, el recuento, las ventas y compras, el cuadre, el stock, las fotos y la copia, y subes archivos para importarlos en el móvil.
+
+Necesita la sincronización activada y la app abierta en el móvil mientras se usa. El servidor se apaga solo a las 3 horas o al desactivarlo, y entonces se borra todo lo que se ha pasado.
+
+**Importante:** si ya tenías Firebase configurado, vuelve a pegar el contenido de `firestore.rules` en la consola de Firebase (Firestore → Reglas → Publicar); sin las reglas nuevas el servidor no se puede activar.

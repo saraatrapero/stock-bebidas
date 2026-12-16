@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stock de bebidas · Ordenador</title>
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--bg:#efeff4;--card:#fff;--ink:#1c1c1e;--mute:#6d6d72;--line:#d1d1d6;--red:#d0021b;--ok:#248a3d}
+@media (prefers-color-scheme:dark){:root{--bg:#000;--card:#1c1c1e;--ink:#f2f2f7;--mute:#98989f;--line:#38383a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+header{background:var(--red);color:#fff;padding:14px 20px;display:flex;align-items:center;gap:12px}
+header h1{margin:0;font-size:19px;font-weight:600;flex:1}
+#st{font-size:14px;opacity:.95}
+main{max-width:980px;margin:0 auto;padding:20px 16px 40px}
+.ssec{font-size:14px;text-transform:uppercase;color:var(--mute);padding:20px 16px 6px;font-weight:600;letter-spacing:.02em}
+.grp{background:var(--card);border-top:1px solid var(--line);border-bottom:1px solid var(--line);border-radius:10px;overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;min-height:54px;padding:8px 16px;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .l{flex:1;min-width:0}
+.row small{display:block;color:var(--mute);font-size:13px}
+button,.btn{font:inherit;font-size:15px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--red);font-weight:600;padding:7px 14px;cursor:pointer;min-height:38px}
+button.p{background:var(--red);border-color:var(--red);color:#fff}
+button:disabled{opacity:.45;cursor:default}
+input,select{font:inherit;font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);min-height:40px}
+#code{font:700 28px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.25em;text-transform:uppercase;width:9.5em;text-align:center}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media(max-width:760px){.cols{grid-template-columns:1fr}}
+.hint{color:var(--mute);font-size:14px;padding:8px 16px 0;margin:0}
+.msg{padding:12px 16px}
+#drop{border:2px dashed var(--line);border-radius:10px;padding:18px;text-align:center;color:var(--mute);margin:12px 16px}
+#drop.over{border-color:var(--red);color:var(--red)}
+.log{list-style:none;margin:0;padding:0}
+.log li{padding:8px 16px;border-bottom:1px solid var(--line);font-size:14px}
+.log li:last-child{border-bottom:0}
+.ok{color:var(--ok);font-weight:600}.err{color:var(--red);font-weight:600}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><h1>Stock de bebidas · Ordenador</h1><span id="st">Sin conectar</span></header>
+<main>
+  <section id="vCode">
+    <div class="ssec">Conectar con el móvil o la tableta</div>
+    <div class="grp">
+      <div class="msg">
+        <p style="margin-top:0">En el móvil: <b>Menú ☰ → Importar</b> o <b>Exportar</b> → <b>Activar servidor</b>. Escribe aquí el código que aparece.</p>
+        <form id="fCode" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><input id="code" maxlength="7" autocomplete="off" spellcheck="false" placeholder="ABC 123" aria-label="Código del servidor"><button class="p">Conectar</button></form>
+        <p id="noCfg" class="hint" style="padding:10px 0 0" hidden>Este ordenador aún no conoce tu empresa. La primera vez, en el móvil pulsa <b>«Enviar enlace al ordenador»</b> y abre ese enlace aquí. Después ya bastará con el código.</p>
+        <p id="codeMsg" class="err" style="margin:10px 0 0"></p>
+      </div>
+    </div>
+  </section>
+  <section id="vMain" hidden>
+    <div class="cols">
+      <div>
+        <div class="ssec">Exportar (descargar del móvil)</div>
+        <div class="grp" id="exList"></div>
+        <p class="hint">Formato CSV con el separador y la marca decimal configurados en el móvil.</p>
+      </div>
+      <div>
+        <div class="ssec">Importar (subir al móvil)</div>
+        <div class="grp">
+          <div class="row"><span class="l">Tipo de datos</span><select id="upType">
+            <option value="catalogo">Catálogo de productos</option><option value="control">Un control (recuento)</option><option value="ventas">Ventas</option><option value="compras">Compras</option><option value="movimientos">Ventas y compras juntas (columna Tipo)</option><option value="fotos">Fotos de productos (imágenes o .zip)</option></select></div>
+          <div id="drop">Arrastra aquí el archivo o <label class="btn" for="upFile" style="display:inline-block">elígelo</label><input type="file" id="upFile" hidden multiple></div>
+          <p class="hint" style="padding-bottom:12px">Excel (.xlsx) o CSV. Para las fotos, el nombre de cada archivo es el código o la referencia del producto. El móvil puede pedirte que confirmes algún dato.</p>
+        </div>
+      </div>
+    </div>
+    <div class="ssec">Actividad</div>
+    <div class="grp"><ul class="log" id="log"><li class="hint" style="padding:12px 16px">Aún no hay nada.</li></ul></div>
+    <p class="hint" style="padding-top:14px"><button id="disc">Desconectar</button></p>
+  </section>
+</main>
+<script src="lib/firebase-app-compat.js"></script>
+<script src="lib/firebase-firestore-compat.js"></script>
+<script>
+const $=s=>document.querySelector(s);const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const CK='stockbeb_pc_cfg',CHK=700000;
+const H=new URLSearchParams(location.hash.slice(1));const emu=H.get('emu')==='1'||/[?&]emu=1/.test(location.search);
+let cfg=null;try{cfg=JSON.parse(localStorage.getItem(CK)||'null')}catch(e){}
+if(H.get('f')){try{cfg=JSON.parse(decodeURIComponent(escape(atob(H.get('f').replace(/-/g,'+').replace(/_/g,'/')))));localStorage.setItem(CK,JSON.stringify(cfg))}catch(e){}}
+if(H.get('s'))$('#code').value=H.get('s');
+history.replaceState(null,'',location.pathname+location.search);
+let fs=null,sid=null,pcId=null,unSrv=null;
+const agente=()=>{const u=navigator.userAgent;const b=/Edg\//.test(u)?'Edge':/Chrome\//.test(u)?'Chrome':/Firefox\//.test(u)?'Firefox':/Safari\//.test(u)?'Safari':'Navegador';const o=/Windows/.test(u)?'Windows':/Mac OS/.test(u)?'Mac':/Linux/.test(u)?'Linux':/Android/.test(u)?'Android':/iPhone|iPad/.test(u)?'iOS':'';return b+(o?' en '+o:'')};
+const rid=()=>{const a=crypto.getRandomValues(new Uint8Array(16));return [...a].map(x=>x.toString(16).padStart(2,'0')).join('')};
+function init(){if(fs)return true;if(!cfg||!cfg.projectId){$('#noCfg').hidden=false;return false}firebase.initializeApp(cfg);fs=firebase.firestore();if(emu)fs.useEmulator(location.hostname,8080);return true}
+function setSt(t){$('#st').textContent=t}
+function log(html){const L=$('#log');if(L.querySelector('.hint'))L.innerHTML='';const li=document.createElement('li');li.innerHTML=html;L.prepend(li);return li}
+const wait=(ref,done,ms=120000)=>new Promise((ok,ko)=>{let un=null;const t=setTimeout(()=>{un&&un();ko(new Error('El móvil no responde. ¿Tiene la app abierta?'))},ms);un=ref.onSnapshot(d=>{const v=d.data()||{};if(done(v)){clearTimeout(t);un();ok(v)}},e=>{clearTimeout(t);ko(e)})});
+$('#fCode').onsubmit=async e=>{e.preventDefault();$('#codeMsg').textContent='';const code=$('#code').value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(code.length!==6){$('#codeMsg').textContent='El código tiene 6 letras y números.';return}
+  if(!init()){$('#codeMsg').textContent='';return}
+  try{setSt('Conectando…');const c=await fs.collection('servidorCodigos').doc(code).get();if(!c.exists||c.data().exp<Date.now())throw new Error('Código no válido o caducado. Comprueba que el servidor sigue activado en el móvil.');
+    sid=c.data().sid;pcId=rid();const req=fs.collection('servidor').doc(sid).collection('peticiones').doc();await req.set({tipo:'conectar',pcId,agente:agente(),ts:Date.now()});
+    $('#codeMsg').className='hint';$('#codeMsg').textContent='Acepta la conexión en el móvil…';
+    const r=await wait(req,v=>!!v.estado);if(r.estado!=='ok')throw new Error(r.mensaje||'Conexión rechazada');
+    $('#vCode').hidden=true;$('#vMain').hidden=false;setSt('Conectado');
+    unSrv=fs.collection('servidor').doc(sid).onSnapshot(d=>{const v=d.data()||{};if(v.cerrado||v.pc!==pcId){setSt('Desconectado');bye('El servidor se ha desactivado en el móvil.')}},()=>{})}
+  catch(err){setSt('Sin conectar');$('#codeMsg').className='err';$('#codeMsg').textContent=err.message||String(err)}};
+function bye(m){if(unSrv){unSrv();unSrv=null}$('#vMain').hidden=true;$('#vCode').hidden=false;$('#codeMsg').className='err';$('#codeMsg').textContent=m||'';sid=null}
+$('#disc').onclick=()=>{setSt('Sin conectar');bye('')};
+const EX=[['catalogo','Catálogo de productos',1],['recuento','Recuento del control abierto',1],['movimientos','Ventas y compras',1],['cuadre','Cuadre (descuadres)',0],['stock','Stock esperado',0],['todo','Todo en un Excel',0],['fotos','Fotos de productos (.zip)',-1],['copia','Copia de seguridad (solo administrador)',-1]];
+$('#exList').innerHTML=EX.map(([k,l,c])=>`<div class="row"><span class="l">${l}</span>${c>=0?`<button data-q="${k}" data-f="xlsx">Excel</button>`:`<button data-q="${k}" data-f="">Descargar</button>`}${c===1?`<button data-q="${k}" data-f="csv">CSV</button>`:''}</div>`).join('');
+$('#exList').onclick=async e=>{const b=e.target.closest('button[data-q]');if(!b||!sid)return;const lbl=b.closest('.row').querySelector('.l').textContent;const li=log(`⬇ ${esc(lbl)} · <span>pidiendo al móvil…</span>`);b.disabled=true;
+  try{const req=fs.collection('servidor').doc(sid).collection('peticiones').doc();await req.set({tipo:'descargar',que:b.dataset.q,formato:b.dataset.f,pcId,ts:Date.now()});
+    const r=await wait(req,v=>['listo','error','rechazado'].includes(v.estado));if(r.estado!=='listo')throw new Error(r.mensaje||'No se pudo');
+    li.querySelector('span').textContent='recibiendo…';const q=await fs.collection('servidor').doc(sid).collection('archivos').doc(req.id).collection('trozos').get();
+    const t=q.docs.sort((a,b)=>a.id.localeCompare(b.id)).map(d=>d.data().d).join('');const bin=atob(t),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([u],{type:r.mime||''}));a.download=r.nombre;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);
+    li.innerHTML=`⬇ ${esc(lbl)} · <span class="ok">descargado</span> ${esc(r.nombre)}`}
+  catch(err){li.innerHTML=`⬇ ${esc(lbl)} · <span class="err">${esc(err.message||err)}</span>`}b.disabled=false};
+async function upload(files){if(!sid||!files.length)return;const que=$('#upType').value,lbl=$('#upType').selectedOptions[0].textContent;
+  for(const f of files){const li=log(`⬆ ${esc(lbl)} · ${esc(f.name)} · <span>subiendo…</span>`);
+    try{if(f.size>20*1024*1024)throw new Error('El archivo pasa de 20 MB');const u=await new Promise((ok,ko)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=ko;r.readAsDataURL(f)});const t=u.slice(u.indexOf(',')+1),n=Math.max(1,Math.ceil(t.length/CHK));
+      const req=fs.collection('servidor').doc(sid).collection('peticiones').doc();const tz=fs.collection('servidor').doc(sid).collection('subidas').doc(req.id).collection('trozos');
+      for(let i=0;i<n;i++)await tz.doc(String(i).padStart(4,'0')).set({d:t.slice(i*CHK,(i+1)*CHK)});
+      await req.set({tipo:'subir',que,nombre:f.name,mime:f.type,n,pcId,ts:Date.now()});li.querySelector('span').textContent='importando en el móvil…';
+      const r=await wait(req,v=>['importado','error','rechazado'].includes(v.estado),300000);if(r.estado!=='importado')throw new Error(r.mensaje||'No se pudo importar');
+      li.innerHTML=`⬆ ${esc(lbl)} · ${esc(f.name)} · <span class="ok">importado en el móvil</span>`}
+    catch(err){li.innerHTML=`⬆ ${esc(lbl)} · ${esc(f.name)} · <span class="err">${esc(err.message||err)}</span>`}}}
+$('#upFile').onchange=e=>{const f=[...e.target.files];e.target.value='';upload(f)};
+const D=$('#drop');D.ondragover=e=>{e.preventDefault();D.classList.add('over')};D.ondragleave=()=>D.classList.remove('over');D.ondrop=e=>{e.preventDefault();D.classList.remove('over');upload([...e.dataTransfer.files])};
+if(!cfg)$('#noCfg').hidden=false;else if($('#code').value)$('#fCode').requestSubmit();
+</script>
+</body>
+</html>

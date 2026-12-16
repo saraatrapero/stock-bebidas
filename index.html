@@ -160,6 +160,7 @@ html{background:var(--bg)}
 .cntwrap .pn{display:block;font-weight:700;font-size:17px;line-height:1.3}
 .cntwrap .pc{display:flex;align-items:center;gap:6px;color:var(--ink);font-size:14px}.cntwrap .pc svg{width:18px;height:18px;flex:none}
 .cntwrap .pc .pt{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cntwrap .pc .pd{flex:none;white-space:nowrap;font-weight:600;margin-left:4px}.cntwrap .pcell>div{min-width:0}
+.srow .sv.srvCode{font:700 22px/1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.12em;color:var(--ink)}.srow .srvAddr{font-size:14px;color:var(--ink);overflow-wrap:anywhere;text-align:right;max-width:60%}.srow .srvPc.ok{color:var(--ok);font-weight:600}
 .srow .sin{flex:1.3;min-width:0;border:0;background:transparent;text-align:right;color:var(--mute);font-size:16px;padding:0;min-height:40px}.srow:disabled{opacity:.45;cursor:default}
 .sfoot{padding:8px 16px 0;margin:0;font-size:14px}
 .sgrp{background:var(--card);border-top:1px solid var(--line)}
@@ -332,6 +333,13 @@ nav .cur{background:var(--gh);color:#fff;padding:10px 16px;font-size:16px;font-w
 <section id="s-imp">
   <div class="ssec">Ayuda</div>
   <div class="sgrp"><button type="button" class="srow" id="impHelp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.5v.7M12 17h.01"/></svg><span class="sl">Ayuda</span><span class="chev" aria-hidden="true">›</span></button></div>
+  <div class="ssec">Servidor para el ordenador</div>
+  <div class="sgrp srvG"><label class="srow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19" r="1" fill="currentColor"/></svg><span class="sl">Activar servidor</span><input type="checkbox" class="sw srvOn"></label>
+  <div class="srow srvInfo" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="1"/><path d="M9 7h6v4H9z"/></svg><span class="sl">Dirección</span><span class="sv srvAddr"></span></div>
+  <div class="srow srvInfo" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M14 9l2 2"/></svg><span class="sl">Código</span><span class="sv srvCode"></span></div>
+  <button type="button" class="srow srvInfo srvLink" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 12l16-8-6 16-3-7z"/><path d="M11 13l9-9"/></svg><span class="sl">Enviar enlace al ordenador</span><span class="chev" aria-hidden="true">›</span></button>
+  <div class="srow srvInfo" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="1"/><path d="M8 20h8M12 16v4"/></svg><span class="sl">Ordenador</span><span class="sv srvPc">Esperando…</span></div></div>
+  <p class="hint sfoot">Con el servidor activado y la app abierta, desde el navegador del ordenador descargas los datos y subes archivos para importarlos aquí. La primera vez abre en el ordenador el enlace que te envías; después basta con la dirección y el código. Necesita la sincronización activada.</p>
   <div class="ssec">Datos desde Excel o CSV</div>
   <div class="sgrp"><label class="srow" for="prodIn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 9l2-5h12l2 5v10H4z"/><path d="M4 9h16M9 13h6"/></svg><span class="sl">Catálogo de productos</span><span class="chev" aria-hidden="true">›</span></label><label class="srow" for="ctrlIn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 7V4h3M21 7V4h-3M3 17v3h3M21 17v3h-3M7 8v8M10 8v8M13 8v8M17 8v8"/></svg><span class="sl">Un control (recuento)</span><span class="chev" aria-hidden="true">›</span></label><label class="srow" for="salesIn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 7h13l-3-3"/><path d="M20 17H7l3 3"/></svg><span class="sl">Ventas</span><span class="chev" aria-hidden="true">›</span></label><label class="srow" for="buyIn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 5h2l2 11h12l2-8H6"/><circle cx="9" cy="20" r="1.3"/><circle cx="17" cy="20" r="1.3"/></svg><span class="sl">Compras</span><span class="chev" aria-hidden="true">›</span></label><label class="srow" for="movIn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 7h13l-3-3M20 17H7l3 3"/></svg><span class="sl">Ventas y compras juntas (columna Tipo)</span><span class="chev" aria-hidden="true">›</span></label></div>
   <input type="file" id="movIn" accept=".xlsx,.xls,.csv,.txt" hidden>
@@ -357,6 +365,13 @@ nav .cur{background:var(--gh);color:#fff;padding:10px 16px;font-size:16px;font-w
   <div class="sgrp"><button type="button" class="srow" id="exMail" data-need="inv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1"/><path d="M3 6l9 7 9-7"/></svg><span class="sl">Enviar recuento por correo</span><span class="chev" aria-hidden="true">›</span></button><label class="srow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M16 12v1.5a2.5 2.5 0 0 0 5 0V12a9 9 0 1 0-3.5 7.1"/></svg><span class="sl">Destinatario</span><input id="exEmail" type="email" inputmode="email" autocomplete="email" placeholder="almacen@empresa.es" class="sin"></label></div>
   <div class="ssec">WhatsApp</div>
   <div class="sgrp"><button type="button" class="srow" id="exWa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 1c-1-.5-1.5-1-2-2l1-1-1-2z"/></svg><span class="sl">Enviar resumen del cuadre</span><span class="chev" aria-hidden="true">›</span></button><label class="srow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg><span class="sl">Teléfono</span><input id="exPhone" inputmode="tel" placeholder="34600000000" class="sin"></label></div>
+  <div class="ssec">Servidor para el ordenador</div>
+  <div class="sgrp srvG"><label class="srow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19" r="1" fill="currentColor"/></svg><span class="sl">Activar servidor</span><input type="checkbox" class="sw srvOn"></label>
+  <div class="srow srvInfo" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="1"/><path d="M9 7h6v4H9z"/></svg><span class="sl">Dirección</span><span class="sv srvAddr"></span></div>
+  <div class="srow srvInfo" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M14 9l2 2"/></svg><span class="sl">Código</span><span class="sv srvCode"></span></div>
+  <button type="button" class="srow srvInfo srvLink" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 12l16-8-6 16-3-7z"/><path d="M11 13l9-9"/></svg><span class="sl">Enviar enlace al ordenador</span><span class="chev" aria-hidden="true">›</span></button>
+  <div class="srow srvInfo" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="1"/><path d="M8 20h8M12 16v4"/></svg><span class="sl">Ordenador</span><span class="sv srvPc">Esperando…</span></div></div>
+  <p class="hint sfoot">Con el servidor activado y la app abierta, desde el navegador del ordenador descargas los datos y subes archivos para importarlos aquí. La primera vez abre en el ordenador el enlace que te envías; después basta con la dirección y el código. Necesita la sincronización activada.</p>
   <div class="ssec">Datos</div>
   <div class="sgrp"><button type="button" class="srow" id="exProd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 9l2-5h12l2 5v10H4z"/><path d="M4 9h16M9 13h6"/></svg><span class="sl">Catálogo de productos</span><span class="chev" aria-hidden="true">›</span></button><button type="button" class="srow" id="exMov"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 7h13l-3-3M20 17H7l3 3"/></svg><span class="sl">Ventas y compras</span><span class="chev" aria-hidden="true">›</span></button></div>
   <div class="ssec" id="exInvH">Control abierto</div>
@@ -1007,7 +1022,7 @@ $('#cfLoc').onchange=e=>{setCfg({autoLoc:e.target.checked});locUi()};
 $('#cfDq').onchange=e=>{setCfg({decQty:Number(e.target.value)});toast('Guardado')};
 $('#cfDc').onchange=e=>{setCfg({decCur:Number(e.target.value)});toast('Guardado')};
 $('#cfBk').onclick=()=>$('#backup').click();$('#cfSync').onclick=()=>show('more');$('#cfFmt').onclick=()=>$('#fmtBtn').click();
-function renderExp(){syncCsvUi();const inv=activeInv();$('#exInvH').textContent=inv?'Control abierto · '+inv.name:'Control abierto';$('#exNoInv').hidden=!!inv;document.querySelectorAll('#s-exp [data-need=inv]').forEach(b=>b.disabled=!inv);$('#exEmail').value=db.contacts.cEmail||'';$('#exPhone').value=db.contacts.cPhone||''}
+function renderExp(){syncCsvUi();srvUi();const inv=activeInv();$('#exInvH').textContent=inv?'Control abierto · '+inv.name:'Control abierto';$('#exNoInv').hidden=!!inv;document.querySelectorAll('#s-exp [data-need=inv]').forEach(b=>b.disabled=!inv);$('#exEmail').value=db.contacts.cEmail||'';$('#exPhone').value=db.contacts.cPhone||''}
 $('#exEmail').onchange=e=>{db.contacts.cEmail=e.target.value.trim();save();if($('#cEmail'))$('#cEmail').value=db.contacts.cEmail};
 $('#exPhone').onchange=e=>{db.contacts.cPhone=e.target.value.replace(/[^\d]/g,'');e.target.value=db.contacts.cPhone;save();if($('#cPhone'))$('#cPhone').value=db.contacts.cPhone};
 function prodSheet(){const F=cfg().fields||[];return [...db.products].sort((a,b)=>a.name.localeCompare(b.name)).map(p=>{const o={codigo:p.ref&&p.ref===p.ean?'':p.ean,referencia:p.ref||'',nombre:p.name,formato:p.format||'',unidad:unitOf(p),categoria:p.cat||'',subcategoria:p.sub||'',ubicacion:p.loc||'',uds_caja:p.pack||1,codigo_caja:p.boxCode||'',otros_codigos:(p.codes||[]).join(', '),minimo:p.min||0,coste:p.cost||0,pvp:p.price||0,descripcion:p.desc||''};F.forEach((f,i)=>{if(f)o[f]=(p.cf||[])[i]||''});return o})}
@@ -1057,7 +1072,8 @@ function loadSample(){const P=[['8410000000016','Agua mineral','Botella 1,5 L','
 const slug=s=>norm(s).slice(0,30)||'x';
 let dlCap=null;try{window.claude&&window.claude.use&&window.claude.use('downloads').then(d=>{dlCap=d}).catch(()=>{})}catch(e){}
 async function download(blob,name){if(dlCap){try{await dlCap.save({filename:name,data:blob});return}catch(e){try{await dlCap.save({filename:name,data:new Uint8Array(await blob.arrayBuffer())});return}catch(e2){}}}const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
-async function shareFile(blob,name,title){const file=new File([blob],name,{type:blob.type});
+let outCap=null;
+async function shareFile(blob,name,title){if(outCap){const c=outCap;outCap=null;c({blob,name});return}const file=new File([blob],name,{type:blob.type});
   if(navigator.canShare&&navigator.canShare({files:[file]})){dialog(`<h3 style="margin-top:0">${esc(title||name)}</h3><p>${esc(name)}</p><p class="hint">Compartir abre WhatsApp, Mail, Drive, etc. Descargar lo guarda en el dispositivo.</p><div class="row"><button type="button" class="b alt" id="dlOnly">Descargar</button></div>`,'Compartir…',async()=>{try{await navigator.share({files:[file],title:title||name})}catch(e){}});$('#dlOnly').onclick=()=>{download(blob,name);$('#dlg').close()}}
   else{download(blob,name);toast('Archivo guardado: '+name)}}
 function xlsOut(wb,name,title){const out=XLSX.write(wb,{bookType:'xlsx',type:'array'});shareFile(new Blob([out],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),name,title)}
@@ -1242,7 +1258,7 @@ function renderUsers(){const c=$('#usersCard'),b=$('#usersBody');
 
 const confirmShared=(msg,fn)=>root?dialog(`<h3 style="margin-top:0">Afecta a todos los móviles</h3><p>${msg}</p>`,'Continuar',fn):fn();
 
-const render={imp:()=>syncCsvUi(),exp:renderExp,cfg:renderCfg,prods:renderProds,opts:()=>{if(!activeInv())return show('scan');renderLast();locUi()},scan:renderScan,stock:renderStock,cmp:renderCmp,mov:renderMov,more:renderMore};
+const render={imp:()=>{syncCsvUi();srvUi()},exp:renderExp,cfg:renderCfg,prods:renderProds,opts:()=>{if(!activeInv())return show('scan');renderLast();locUi()},scan:renderScan,stock:renderStock,cmp:renderCmp,mov:renderMov,more:renderMore};
 function renderAll(){renderScan();renderStock();renderCmp();renderMov();renderMore()}
 if(sync){role=(sync.me&&sync.me.rol)||'contador';if(fbInit())bootAuth()}
 applyRole();
@@ -1265,6 +1281,58 @@ if(!standalone())$('#navInstall').hidden=false;
 $('#navInstall').onclick=async()=>{menu(false);if(instEv){instEv.prompt();try{await instEv.userChoice}catch(e){}instEv=null;return}
   const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),and=/Android/.test(ua);
   dialog(`<h3 style="margin-top:0">Instalar la app</h3>${ios?`<p><b>iPhone o iPad:</b> ábrela en <b>Safari</b>, pulsa el botón <b>Compartir</b> (el cuadrado con la flecha hacia arriba) y elige <b>«Añadir a pantalla de inicio»</b>.</p><p class="hint">En Chrome para iPhone también funciona: menú Compartir → «Añadir a pantalla de inicio».</p>`:and?`<p><b>Android:</b> en Chrome, pulsa el menú <b>⋮</b> de arriba a la derecha y elige <b>«Instalar aplicación»</b> o <b>«Añadir a pantalla de inicio»</b>.</p><p class="hint">En Samsung Internet: menú ☰ → «Añadir página a» → «Pantalla de inicio».</p>`:`<p><b>Ordenador:</b> en Chrome o Edge, pulsa el icono de instalar que aparece a la derecha de la barra de direcciones, o el menú ⋮ → «Instalar Stock de bebidas».</p><p class="hint">En Safari para Mac: menú Archivo → «Añadir al Dock».</p>`}<p class="hint">Instalada se abre a pantalla completa, como una app normal, y funciona sin conexión.</p>`,'Entendido',()=>{})};
+
+/* ---------- servidor para el ordenador: el móvil hace de servidor a través de Firestore ---------- */
+const SRV_AB='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const rnd=n=>{const a=crypto.getRandomValues(new Uint8Array(n));return [...a].map(x=>SRV_AB[x%32]).join('')};
+let srv=null;const CHK=700000;
+const srvUrl=()=>location.origin+location.pathname.replace(/[^/]*$/,'')+'pc';
+function srvUi(){document.querySelectorAll('.srvOn').forEach(x=>x.checked=!!srv);document.querySelectorAll('.srvInfo').forEach(x=>x.hidden=!srv);
+  if(!srv)return;document.querySelectorAll('.srvAddr').forEach(x=>x.textContent=srvUrl().replace(/^https?:\/\//,''));document.querySelectorAll('.srvCode').forEach(x=>x.textContent=srv.code.slice(0,3)+' '+srv.code.slice(3));
+  document.querySelectorAll('.srvPc').forEach(x=>{x.textContent=srv.pc?'Conectado: '+srv.pcName:'Esperando…';x.classList.toggle('ok',!!srv.pc)})}
+function produce(fn){return new Promise((ok,ko)=>{const t=setTimeout(()=>{outCap=null;ko(new Error('El móvil no ha podido preparar el archivo'))},30000);outCap=r=>{clearTimeout(t);ok(r)};try{const p=fn();if(p&&p.catch)p.catch(e=>{clearTimeout(t);outCap=null;ko(e)})}catch(e){clearTimeout(t);outCap=null;ko(e)}})}
+const wbBlob=(rows,sheet)=>{const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(rows),sheet);return new Blob([XLSX.write(wb,{bookType:'xlsx',type:'array'})],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})};
+async function srvMake(que,fmt){const csv=fmt==='csv',T=today(),inv=activeInv();
+  const rowsOut=(rows,base,sheet)=>({blob:csv?new Blob([toCsv(rows)],{type:'text/csv'}):wbBlob(rows,sheet),name:base+(csv?'.csv':'.xlsx')});
+  if(que==='catalogo')return rowsOut(prodSheet(),'catalogo-'+T,'Catalogo');
+  if(que==='movimientos')return rowsOut(movSheet(),'movimientos-'+T,'Movimientos');
+  if(que==='recuento'){if(!inv)throw new Error('No hay ningún control abierto');if(csv)return rowsOut(countRows(inv),`recuento-${slug(inv.name)}-${cdate(inv)}`,'Recuento');return produce(()=>recXls(inv))}
+  if(que==='cuadre'){renderCmp();if(!selInv())throw new Error('Aún no hay ningún control para cuadrar');return produce(()=>$('#xlsCmp').onclick())}
+  if(que==='stock')return produce(()=>$('#xlsStock').onclick());
+  if(que==='todo')return produce(()=>$('#xlsAll').onclick());
+  if(que==='fotos'){if(!db.products.some(p=>['img','img2','img3'].some(k=>p[k]&&p[k].startsWith('data:'))))throw new Error('Ningún producto tiene foto todavía');return produce(()=>$('#exPhotos').onclick())}
+  if(que==='copia'){if(!can('admin'))throw new Error('Solo el administrador puede sacar la copia');return produce(()=>$('#backup').onclick())}
+  throw new Error('Petición desconocida')}
+const b64=async blob=>{const u=await new Promise((ok,ko)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=ko;r.readAsDataURL(blob)});return u.slice(u.indexOf(',')+1)};
+async function srvPut(ref,blob){const t=await b64(blob),n=Math.max(1,Math.ceil(t.length/CHK));for(let i=0;i<n;i++)await ref.collection('trozos').doc(String(i).padStart(4,'0')).set({d:t.slice(i*CHK,(i+1)*CHK)});return n}
+async function srvGet(ref,n,mime,name){const q=await ref.collection('trozos').get();const parts=q.docs.sort((a,b)=>a.id.localeCompare(b.id)).map(d=>d.data().d);if(parts.length<n)throw new Error('Archivo incompleto');
+  const bin=atob(parts.join('')),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new File([u],name,{type:mime||''})}
+const IMPIN={catalogo:'#prodIn',control:'#ctrlIn',ventas:'#salesIn',compras:'#buyIn',movimientos:'#movIn',fotos:'#photosIn'};
+async function srvReq(doc){const r=doc.data(),ref=doc.ref;if(r.estado)return;
+  if(r.tipo==='conectar'){if(srv.pc){await ref.update({estado:'rechazado',mensaje:'Ya hay un ordenador conectado'});return}
+    dialog(`<h3 style="margin-top:0">¿Conectar el ordenador?</h3><p>Un ordenador quiere conectarse al servidor:</p><p><b>${esc(r.agente||'Navegador')}</b></p><p class="hint">Solo acepta si eres tú quien lo está conectando ahora.</p>`,'Permitir',()=>{srv.pc=r.pcId;srv.pcName=r.agente||'ordenador';base0().doc(srv.sid).update({pc:r.pcId,pcName:srv.pcName});ref.update({estado:'ok'});srvUi();toast('Ordenador conectado')});
+    $('#dlgForm').querySelector('[value=cancel]').onclick=()=>ref.update({estado:'rechazado',mensaje:'El móvil no ha permitido la conexión'});return}
+  if(r.pcId!==srv.pc){await ref.update({estado:'rechazado',mensaje:'Ordenador no autorizado'});return}
+  try{if(r.tipo==='descargar'){await ref.update({estado:'preparando'});const o=await srvMake(r.que,r.formato);const n=await srvPut(base0().doc(srv.sid).collection('archivos').doc(doc.id),o.blob);await ref.update({estado:'listo',nombre:o.name,mime:o.blob.type,n,tam:o.blob.size});toast('Enviado al ordenador: '+o.name)}
+    else if(r.tipo==='subir'){const sel=IMPIN[r.que];if(!sel||!can('responsable'))throw new Error('No se puede importar eso');await ref.update({estado:'importando'});
+      const file=await srvGet(base0().doc(srv.sid).collection('subidas').doc(doc.id),r.n,r.mime,r.nombre);await $(sel).onchange({target:{files:[file],value:''}});await ref.update({estado:'importado'})}}
+  catch(e){try{await ref.update({estado:'error',mensaje:e.message||String(e)})}catch(e2){}}}
+const base0=()=>fs.collection('servidor');
+let srvQ=Promise.resolve();
+async function srvStart(){if(!sync||!fs||!me){dialog('<h3 style="margin-top:0">Servidor para el ordenador</h3><p>El servidor usa la sincronización para pasar los archivos entre este dispositivo y el ordenador. Actívala antes en Menú ☰ → Ajustes, usuarios y sincronización.</p>','Entendido',()=>{});srvUi();return}
+  if(!can('responsable')){toast('Solo un responsable puede activar el servidor');srvUi();return}
+  const sid=rnd(28),code=rnd(6),exp=Date.now()+3*3600e3;
+  try{await base0().doc(sid).set({exp,empresa:db.contacts.name||'',creado:nowIso(),pc:null});await fs.collection('servidorCodigos').doc(code).set({sid,exp})}catch(e){toast('No se pudo activar el servidor: '+e.message);srvUi();return}
+  srv={sid,code,exp,pc:null,pcName:''};srv.un=base0().doc(sid).collection('peticiones').onSnapshot(q=>q.docChanges().forEach(c=>{if(c.type==='added')srvQ=srvQ.then(()=>srvReq(c.doc))}),()=>{});
+  srv.t=setTimeout(()=>srvStop(true),exp-Date.now());srvUi();toast('Servidor activado')}
+async function srvStop(auto){if(!srv)return;const o=srv;srv=null;clearTimeout(o.t);try{o.un&&o.un()}catch(e){}srvUi();
+  try{await fs.collection('servidorCodigos').doc(o.code).delete();const b=base0().doc(o.sid);await b.update({cerrado:true});const ps=await b.collection('peticiones').get();
+    for(const p of ps.docs){for(const sub of['archivos','subidas']){const tz=await b.collection(sub).doc(p.id).collection('trozos').get();for(const t of tz.docs)await t.ref.delete()}await p.ref.delete()}}catch(e){}
+  if(auto)toast('Servidor desactivado')}
+document.querySelectorAll('.srvOn').forEach(x=>x.onchange=e=>{e.target.checked?srvStart():srvStop()});
+document.querySelectorAll('.srvLink').forEach(x=>x.onclick=()=>{if(!srv)return;const cf=btoa(unescape(encodeURIComponent(JSON.stringify(sync.cfg)))).replace(/=+$/,'');const url=srvUrl()+'#s='+srv.code+'&f='+cf+(emu?'&emu=1':'');
+  sendText(`Abre este enlace en el ordenador para conectarlo al servidor de Stock de bebidas:\n${url}\n\nCódigo: ${srv.code}`,'Servidor de Stock de bebidas',db.contacts.cEmail,'')});
+window.addEventListener('pagehide',()=>{if(srv)srvStop()});
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
