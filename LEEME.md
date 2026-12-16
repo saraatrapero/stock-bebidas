@@ -83,3 +83,14 @@ Coste: el plan gratuito de Firebase (Spark) incluye 50.000 lecturas y 20.000 esc
 
 ## Límites actuales y siguiente paso
 Sin sincronización activada, los datos viven en cada dispositivo y los recuentos se pasan entre móviles con archivos. Mejora posible: conexión automática con las ventas del TPV o del ERP. Para guardar en Dropbox o Drive se usa el botón Compartir del móvil al exportar.
+
+## Dispositivos compatibles
+
+Funciona en el navegador de cualquier dispositivo, sin instalar nada desde una tienda de apps:
+
+- **iPhone y iPad**: Safari o Chrome (iOS 15.4 o posterior).
+- **Android**: Chrome, Samsung Internet, Edge o Firefox (Android 8 o posterior con el navegador actualizado).
+- **Ordenador** (Windows, Mac, Linux): Chrome, Edge, Firefox o Safari. Usa la webcam o un lector de códigos USB.
+- **Terminales de almacén Android** (Zebra, Honeywell, Urovo…) y **pistolas USB o Bluetooth**: en la pantalla del recuento basta con disparar; el código se cuenta sin tocar ningún campo.
+
+Para tenerla como una app: Menú ☰ → «Instalar la app en este dispositivo». En Android y en el ordenador sale el aviso de instalar; en iPhone y iPad explica cómo hacerlo con Compartir → «Añadir a pantalla de inicio».
