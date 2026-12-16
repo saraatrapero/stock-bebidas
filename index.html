@@ -189,7 +189,7 @@ html{background:var(--bg)}
 .glist{background:var(--card);border-top:1px solid var(--line);margin-bottom:22px}.glist>*{display:flex!important;width:100%;justify-content:flex-start!important;background:var(--card)!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;color:var(--teal)!important;font-weight:400!important;font-size:17px!important;min-height:48px;padding:0 16px!important}.glist>.warn{color:var(--claret)!important;font-weight:600!important}
 nav#nav{position:fixed;top:0;bottom:0;left:0;right:auto;width:min(330px,86vw);display:block;overflow-y:auto;transform:translateX(-105%);transition:transform .22s;z-index:45;background:var(--bg);border:0;padding:env(safe-area-inset-top) 0 calc(28px + env(safe-area-inset-bottom))}
 nav#nav.open{transform:none;box-shadow:0 0 30px rgba(0,0,0,.35)}
-nav .dh{background:var(--gh);color:#fff;font-size:14px;font-weight:600;text-transform:uppercase;letter-spacing:.03em;padding:18px 16px 6px}
+nav .dh.dsp{padding:14px 0 0}nav .dh{background:var(--gh);color:#fff;font-size:14px;font-weight:600;text-transform:uppercase;letter-spacing:.03em;padding:18px 16px 6px}
 nav#nav button{flex-direction:row;justify-content:flex-start;gap:16px;width:100%;min-height:52px;padding:0 16px;font-size:17px;font-weight:400;color:var(--ink);background:var(--card);border-bottom:1px solid var(--line)}
 nav#nav button svg{width:26px;height:26px;flex:none}
 nav#nav button.on{color:var(--teal);font-weight:600}
@@ -228,6 +228,35 @@ nav .cur{background:var(--gh);color:#fff;padding:10px 16px;font-size:16px;font-w
 .slink{display:block;width:100%;text-align:left;background:var(--card);border:0;border-bottom:1px solid var(--line);color:var(--teal);font:400 17px inherit;font-family:inherit;min-height:52px;padding:0 16px;cursor:pointer}.slink.warn{color:var(--claret);text-align:center;font-weight:600;margin-top:24px;border-top:1px solid var(--line)}
 #lookMsg:empty{display:none}#lookMsg{padding:8px 16px;margin:0;background:var(--card);border-bottom:1px solid var(--line)}
 @media(prefers-reduced-motion:reduce){nav#nav{transition:none}}
+.gone{display:none!important}
+.lel{list-style:none;margin:0;padding:0;background:var(--card)}
+.lel li{display:flex;align-items:center;min-height:56px;border-bottom:1px solid var(--line);padding-left:16px;gap:8px}
+.lel li>input{flex:1;min-width:0;border:0;background:transparent;font-size:17px;min-height:54px;padding:0;margin:0;border-radius:0;color:var(--ink)}
+.lel li>input:focus-visible{outline:none}.lel li:focus-within{background:var(--ld10)}
+.lel .lek{font-weight:600;min-width:90px}
+.lel .lex{background:none;border:0;color:var(--mute);min-width:52px;min-height:52px;cursor:pointer;display:grid;place-items:center}.lel .lex svg{width:22px;height:22px}
+.lel .lea>button,.lel .lec>button{display:flex;align-items:center;gap:14px;background:none;border:0;font-size:18px;font-weight:600;color:var(--ink);min-height:56px;width:100%;cursor:pointer;padding:0 12px 0 0;font-family:inherit;text-align:left}
+.lel .lea svg{width:30px;height:30px;flex:none}
+.lel .lec>button{font-size:17px}.lel .lec span{flex:1;min-width:0;display:flex;flex-direction:column}.lel .lec small{font-weight:400;color:var(--mute);font-size:14px;margin-top:2px}
+.lel .lec .chev{flex:none;color:var(--mute);font-size:22px;font-weight:400}
+.lel .lef{min-height:56px}
+.lel .ledel>button{color:var(--claret);font-weight:600}
+.tcw{background:#6d6d72;padding:14px 12px 40px;min-height:calc(100vh - 60px);min-height:calc(100dvh - 60px)}@media(min-width:601px){.tcw{min-height:60vh}}
+.tcw input{width:100%;background:#fff;color:#000;border:0;border-radius:6px;min-height:48px;font-size:18px;padding:0 12px;margin:0}
+.tcw svg{display:block;margin:22px auto 0;width:min(260px,80%);height:auto}
+.pkbar{position:static!important}
+.pkl{list-style:none;margin:0;padding:0;background:var(--card)}
+.pkl li{border-bottom:1px solid var(--line);min-height:78px}
+.pkl button{display:flex;align-items:center;gap:16px;width:100%;min-height:78px;background:none;border:0;padding:6px 16px;cursor:pointer;text-align:left;color:var(--ink);font-family:inherit}
+.pkl button>span:last-child{display:flex;flex-direction:column;min-width:0}
+.pkl b{font-size:18px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pkl small{font-size:15px;color:var(--ink);opacity:.8;margin-top:2px;padding-left:16px}
+.pkl .thumb,.pkl .nothumb{width:56px;height:56px;flex:none;border-radius:4px}.pkl .nothumb svg{width:44px;height:44px}
+.infw{background:#8e8e93;min-height:70vh;min-height:70dvh}
+.infc{background:var(--card);text-align:center;padding:22px 20px 18px;border-top:12px solid #6d6d72}
+.infc img{width:96px;height:96px;border-radius:20px}.infc h2{margin:10px 0 2px;font-size:28px}.infc p{margin:2px 0}
+.infc small{display:block;text-align:left;margin-top:22px;font-size:12px;color:var(--mute)}
+.hlp p{background:var(--card);margin:0;padding:12px 16px;border-bottom:1px solid var(--line);line-height:1.45}
+@media(max-width:600px){#s-cmp tr.bad td{background:none}#s-cmp tr.bad{box-shadow:inset 4px 0 var(--claret)}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -321,13 +350,26 @@ nav .cur{background:var(--gh);color:#fff;padding:10px 16px;font-size:16px;font-w
  </div>
   <div class="ssec">Memoria</div>
   <div class="sgrp" id="cfMem"></div>
- <div data-r="responsable">
-  <div class="ssec">Listas</div>
-  <div class="sgrp"><button type="button" class="srow" data-cfg="locs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 21s-7-6.5-7-12a7 7 0 0 1 14 0c0 5.5-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg><span class="sl">Ubicaciones</span><span class="chev" aria-hidden="true">›</span></button><button type="button" class="srow" data-cfg="cats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg><span class="sl">Categorías</span><span class="chev" aria-hidden="true">›</span></button><button type="button" class="srow" data-cfg="units"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="1"/><path d="M7 6h4M7 10h3M7 14h4M7 18h3"/></svg><span class="sl">Unidades</span><span class="chev" aria-hidden="true">›</span></button><button type="button" class="srow" data-cfg="fields"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg><span class="sl">Campos propios</span><span class="chev" aria-hidden="true">›</span></button><button type="button" class="srow" data-cfg="snips"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 3h14v18l-7-4-7 4z"/></svg><span class="sl">Textos rápidos</span><span class="chev" aria-hidden="true">›</span></button></div>
- </div>
   <div class="ssec">Este móvil</div>
   <div class="sgrp"><button type="button" class="srow" id="cfFmt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 6v12M7 6v12M10 6v12M14 6v12M17 6v12M20 6v12"/></svg><span class="sl">Tipos de código de barras</span><span class="chev" aria-hidden="true">›</span></button></div>
-  <p class="hint" style="padding:8px 16px">Los ajustes de imágenes, decimales y listas se comparten con todos los móviles de la empresa.</p>
+  <p class="hint" style="padding:8px 16px">Los ajustes de imágenes y decimales se comparten con todos los móviles de la empresa.</p>
+</section>
+
+<!-- CONFIGURACIÓN (listas) -->
+<section id="s-conf">
+ <div data-r="responsable">
+  <div class="ssec">Ubicaciones</div>
+  <div class="sgrp"><button type="button" class="srow" data-cfg="locs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg><span class="sl">Editar ubicaciones</span><span class="chev" aria-hidden="true">›</span></button></div>
+  <div class="ssec">Categorías</div>
+  <div class="sgrp"><button type="button" class="srow" data-cfg="cats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg><span class="sl">Editar categorías</span><span class="chev" aria-hidden="true">›</span></button></div>
+  <div class="ssec">Unidades</div>
+  <div class="sgrp"><button type="button" class="srow" data-cfg="units"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="1"/><path d="M7 6h4M7 10h3M7 14h4M7 18h3"/></svg><span class="sl">Editar unidades</span><span class="chev" aria-hidden="true">›</span></button></div>
+  <div class="ssec">Campos propios</div>
+  <div class="sgrp"><button type="button" class="srow" data-cfg="fields"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg><span class="sl">Editar campos propios</span><span class="chev" aria-hidden="true">›</span></button></div>
+  <div class="ssec">Textos rápidos</div>
+  <div class="sgrp"><button type="button" class="srow" data-cfg="snips"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4M4 20h16"/></svg><span class="sl">Editar textos rápidos</span><span class="chev" aria-hidden="true">›</span></button></div>
+  <p class="hint" style="padding:10px 16px">Estas listas se usan al dar de alta productos y al contar, y se comparten con todos los móviles de la empresa.</p>
+ </div>
 </section>
 
 <!-- IMPORTAR -->
@@ -448,7 +490,6 @@ nav .cur{background:var(--gh);color:#fff;padding:10px 16px;font-size:16px;font-w
 
 <!-- MÁS -->
 <section id="s-more">
-  <h2>Ajustes</h2>
   <div class="card" id="syncCard">
     <div class="row"><h3 class="grow" style="margin:0">Sincronización entre móviles</h3><span class="tag" id="syncTag">Desactivada</span></div>
     <div id="syncBody"></div>
@@ -457,25 +498,25 @@ nav .cur{background:var(--gh);color:#fff;padding:10px 16px;font-size:16px;font-w
   </div>
   <div class="card" id="accCard" hidden><h3 style="margin-top:0">Mi cuenta</h3><div id="accBody"></div></div>
   <div class="card" id="usersCard"><h3 style="margin-top:0">Usuarios y permisos</h3><div id="usersBody"></div></div>
-  <div class="card" data-r="responsable" id="prodCard">
+  <div class="card gone" data-r="responsable" id="prodCard">
     <h3 style="margin-top:0">Productos</h3>
     <div class="row"><input class="grow" id="prodSearch" placeholder="Buscar producto"><button class="b sm" id="newProd">Nuevo producto</button></div>
     <div class="scroll"><table class="stack" style="margin-top:10px"><thead><tr><th>Producto</th><th>Códigos</th><th>Formato</th><th class="r">Coste</th><th class="r">PVP</th><th></th></tr></thead><tbody id="prodBody"></tbody></table></div>
     <div class="row" style="margin-top:12px"><label class="b alt sm" for="prodIn">Importar catálogo Excel</label><input type="file" id="prodIn" accept=".xlsx,.xls,.csv" hidden><button class="b alt sm" id="tplProd">Plantilla catálogo</button></div>
   </div>
-  <div class="card" data-r="responsable" id="impCard">
+  <div class="card gone" data-r="responsable" id="impCard">
     <h3 style="margin-top:0">Importar</h3>
     <p class="hint">Desde Excel o CSV. En el iPad y el iPhone puedes elegir el archivo en Archivos, iCloud, Drive o Dropbox.</p>
     <div class="cfg"><label class="b alt sm" for="prodIn">Catálogo de productos</label><label class="b alt sm" for="photosIn">Fotos de productos</label><label class="b alt sm" for="ctrlIn">Un control (recuento)</label><label class="b alt sm" for="salesIn">Ventas</label><label class="b alt sm" for="buyIn">Compras</label><label class="b alt sm" for="restoreIn" data-r="admin">Copia de seguridad</label></div>
     <input type="file" id="photosIn" accept="image/*,.zip,application/zip" multiple hidden>
     <p class="hint" style="margin-bottom:0">Fotos: el nombre de cada archivo debe ser el código de barras o la referencia del producto, por ejemplo <b>8410000000016.jpg</b> o <b>1341.png</b>. Puedes elegir muchas a la vez.</p>
   </div>
-  <div class="card" data-r="responsable" id="cfgCard">
+  <div class="card gone" data-r="responsable" id="cfgCard">
     <h3 style="margin-top:0">Configuración</h3>
     <p class="hint">Listas que se usan al dar de alta productos y al contar. Se comparten con todos los móviles de la empresa.</p>
     <div class="cfg"><button class="b alt sm" data-cfg="locs">Ubicaciones</button><button class="b alt sm" data-cfg="cats">Categorías</button><button class="b alt sm" data-cfg="units">Unidades</button><button class="b alt sm" data-cfg="fields">Campos propios</button><button class="b alt sm" data-cfg="snips">Textos rápidos</button><button class="b alt sm" data-cfg="opts">Fotos y decimales</button></div>
   </div>
-  <div class="card">
+  <div class="card gone">
     <h3 style="margin-top:0">Este móvil</h3>
     <div class="cfg"><button class="b alt sm" id="fmtBtn">Tipos de código</button><button class="b alt sm" id="memBtn">Memoria</button></div>
   </div>
@@ -507,17 +548,21 @@ nav .cur{background:var(--gh);color:#fff;padding:10px 16px;font-size:16px;font-w
   <div class="cur" id="navCur">Sin control abierto</div>
   <button data-s="scan" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 7V4h3M21 7V4h-3M3 17v3h3M21 17v3h-3M7 8v8M10 8v8M13 8v8M17 8v8"/></svg>Recuento</button>
   <button data-s="opts" id="navOpts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Opciones del recuento</button>
-  <div class="dh">Gestión de datos</div>
   <button data-s="cmp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg>Cuadre</button>
   <button data-s="stock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 8l8-4 8 4v10l-8 4-8-4zM4 8l8 4 8-4M12 12v10"/></svg>Stock</button>
   <button data-s="mov"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 7h13l-3-3M20 17H7l3 3"/></svg>Ventas y compras</button>
+  <div class="dh">Gestión de datos</div>
   <button data-act="export" data-r="responsable"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M7 17a4 4 0 0 1-.5-8A6 6 0 0 1 18 9a4 4 0 0 1 0 8M12 12v8M9 15l3-3 3 3"/></svg>Exportar</button>
   <button data-act="import" data-r="responsable"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M7 17a4 4 0 0 1-.5-8A6 6 0 0 1 18 9a4 4 0 0 1 0 8M12 12v8M9 17l3 3 3-3"/></svg>Importar</button>
   <button data-act="backup" data-r="responsable"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M12 8v7M9 12l3 3 3-3"/></svg>Copias de seguridad</button>
   <button data-act="prods" data-r="responsable"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 9l2-5h12l2 5v10H4z"/><path d="M4 9h16M9 13h6"/></svg>Productos</button>
   <button data-act="config" data-r="responsable"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M6 4v16M12 4v16M18 4v16"/><circle cx="6" cy="9" r="2"/><circle cx="12" cy="15" r="2"/><circle cx="18" cy="8" r="2"/></svg>Configuración</button>
+  <div class="dh dsp" aria-hidden="true"></div>
   <div class="dh">Más</div>
-  <button data-s="more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg>Ajustes, usuarios y sincronización</button>
+  <button data-act="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg>Ajustes</button>
+  <button data-s="more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.300-5.5 6.500-5.5s5.700 2 6.500 5.5"/><path d="M16 4.500a3.500 3.500 0 0 1 0 7M18.500 14.800c1.700.8 2.700 2.600 3 5.200"/></svg>Usuarios y sincronización</button>
+  <button data-act="help"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.5v.7M12 17h.01"/></svg>Ayuda</button>
+  <button data-act="info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/></svg>Información</button>
   <button id="navInstall" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M12 7v7M9 11l3 3 3-3M10 18h4"/></svg>Instalar la app en este dispositivo</button>
 </nav>
 <div id="tb" hidden>
@@ -618,9 +663,9 @@ $('#menuBtn').onclick=()=>menu(true);$('#scrim').onclick=()=>menu(false);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#nav').classList.contains('open'))menu(false)});
 const goMore=id=>{show('more');setTimeout(()=>$(id).scrollIntoView({block:'start'}),30)};
 $('#nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;menu(false);if(b.dataset.s)return show(b.dataset.s);
-  ({new:()=>{show('scan');newInvDialog()},open:()=>openInvs(),export:()=>show('exp'),import:()=>show('imp'),backup:()=>$('#backup').click(),prods:()=>show('prods'),config:()=>show('cfg')})[b.dataset.act]?.()});
+  ({new:()=>{show('scan');newInvDialog()},open:()=>openInvs(),export:()=>show('exp'),import:()=>show('imp'),backup:()=>$('#backup').click(),prods:()=>show('prods'),config:()=>show('conf'),settings:()=>show('cfg'),help:helpDlg,info:infoDlg})[b.dataset.act]?.()});
 $('#hdrR').onclick=()=>openInvs();
-const TT={exp:'Exportar',imp:'Importar',cfg:'Configuración',prods:'Productos',opts:'Opciones del recuento',stock:'Stock esperado',cmp:'Cuadre',mov:'Ventas y compras',more:'Ajustes'};
+const TT={exp:'Exportar',imp:'Importar',cfg:'Ajustes',conf:'Configuración',prods:'Productos',opts:'Opciones del recuento',stock:'Stock esperado',cmp:'Cuadre',mov:'Ventas y compras',more:'Usuarios y sincronización'};
 function chrome(){const inv=activeInv();$('#hTitle').textContent=cur==='scan'?(inv?inv.name:'Stock de bebidas'):TT[cur];$('#navCur').textContent=inv?'Abierto: '+inv.name:'Sin control abierto';$('#tb').hidden=!(cur==='scan'&&inv&&!scanFs);$('#navOpts').hidden=!inv}
 $('#tbCam').onclick=()=>fsSet(true);$('#tbList').onclick=()=>pickToCount();$('#tbType').onclick=()=>$('#fsType').onclick();
 
@@ -671,7 +716,9 @@ $('#fsClose').onclick=()=>fsSet(false);
 $('#fsLight').onclick=()=>{if(!camOn)return toast('Abre la cámara primero');$('#torchBtn').onclick()};
 $('#fsMode').onclick=()=>{prefs.mode=prefs.mode==='qty'?'one':'qty';lastCode='';savePrefs();modeUi();camUi()};
 $('#fsPick').onclick=()=>pickToCount();
-$('#fsType').onclick=()=>dialog('<h3 style="margin-top:0">Escribir código</h3><label class="f">Código de barras o referencia<input name="c" autocomplete="off" required></label>','Contar',f=>{const v=f.c.value.trim();if(v)setTimeout(()=>onCode(v,true),30)});
+const BCD=(()=>{let x=14,r='';const w=[2,1,1,2,3,1,1,1,2,1,3,2,1,1,2,1,1,3,2,1,1,2,1,1,3,1,2,1,1,2,1,1,2,3,1,1,2,1,2,1,1,3,1,2];for(let i=0;i<w.length;i++){if(i%2===0)r+=`<rect x="${x}" y="8" width="${w[i]*1.6}" height="${i<4||i>w.length-5?62:52}" fill="#000"/>`;x+=w[i]*1.6}return`<svg viewBox="0 0 ${x+14} 84" aria-hidden="true"><rect width="${x+14}" height="84" fill="#fff"/>${r}<rect x="4" y="61" width="${x+6}" height="20" fill="none" stroke="#d0021b" stroke-width="1.6"/><text x="${(x+14)/2}" y="77" text-anchor="middle" font-family="monospace" font-size="15" fill="#000" textLength="${x}" lengthAdjust="spacingAndGlyphs">0 123456 789012</text></svg>`})();
+$('#fsType').onclick=()=>{dialog(`<div class="tcw"><input name="c" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="Código de barras o referencia" aria-label="Código de barras o referencia">${BCD}<p style="color:#fff;text-align:center;font-size:14px;margin:14px 0 0">Escribe los números que hay debajo de las barras, o la referencia del producto.</p></div>`,'Contar',f=>{const v=f.c.value.trim();if(!v){toast('Escribe un código');return false}setTimeout(()=>onCode(v,true),30)},'Código de producto');
+  const inp=$('#dlgForm [name=c]');inp.focus();inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('#dlgForm').requestSubmit($('#dlg .sbar [value=ok]'))}}};
 $('#fsLoc').onclick=()=>chooseLoc();
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&scanFs&&!$('#dlg').open&&$('#pad').hidden){fsSet(false);e.preventDefault()}});
 /* ubicación donde se está contando */
@@ -684,9 +731,10 @@ function chooseLoc(){const L=locsFor(activeInv());if(!L.length)return toast('Cre
   dialog(`<h3 style="margin-top:0">¿Dónde estás contando?</h3><ul class="plist">${['',...L].map(l=>`<li><button type="button" data-l="${esc(l)}">${l?esc(l):'Sin ubicación'}${l===v?' ✓':''}</button></li>`).join('')}</ul>`,'Cerrar',()=>{});
   $('#dlgForm .plist').onclick=e=>{const b=e.target.closest('[data-l]');if(b){setLoc(b.dataset.l);$('#dlg').close()}}}
 /* elegir un producto de la lista (productos sin código o etiqueta dañada) */
-function pickProduct(title,onPick){dialog(`<h3 style="margin-top:0">${esc(title)}</h3><input id="pkQ" type="search" placeholder="Buscar por nombre, código o referencia" autocomplete="off"><ul class="plist" id="pkL"></ul>`,'Cerrar',()=>{});
+function pickProduct(title,onPick){dialog(`<div class="redbar pkbar"><input id="pkQ" type="search" placeholder="Buscar" aria-label="Buscar por nombre, código o referencia" autocomplete="off"></div><ul class="pkl" id="pkL"></ul>`,'Cerrar',()=>{},title);
+  $('#dlg .sbar [value=ok]').style.visibility='hidden';
   const draw=()=>{const q=$('#pkQ').value.toLowerCase().trim();const l=db.products.filter(p=>!q||[p.name,p.format,p.ean,p.ref,p.boxCode,p.cat,p.sub,...(p.codes||[])].join(' ').toLowerCase().includes(q)).sort((a,b)=>a.name.localeCompare(b.name)).slice(0,200);
-    $('#pkL').innerHTML=l.map(p=>`<li><button type="button" data-e="${esc(p.ean)}">${thumb(p)}<span><b>${esc(label(p))}</b><small style="display:block;color:var(--mute)">${esc(codesTxt(p))}</small></span></button></li>`).join('')||'<li class="hint">Nada encontrado.</li>'};
+    $('#pkL').innerHTML=l.map(p=>`<li><button type="button" data-e="${esc(p.ean)}">${thumb(p)}<span><b>${esc(label(p))}</b><small>${esc(p.ref||p.ean)}</small></span></button></li>`).join('')||'<li class="hint" style="padding:16px">Nada encontrado.</li>'};
   $('#pkQ').oninput=draw;draw();$('#pkL').onclick=e=>{const b=e.target.closest('[data-e]');if(!b)return;const p=byCode(b.dataset.e);$('#dlg').close();onPick(p)}}
 function pickToCount(){if(!activeInv())return;pickProduct('Elegir producto',p=>{beep(true);handleRead(p)})}
 $('#pickBtn').onclick=pickToCount;
@@ -997,23 +1045,36 @@ $('#photosIn').onchange=async e=>{let fl=[...e.target.files];e.target.value='';i
 $('#tplProd').onclick=()=>{const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet([{codigo:'8410000000016',referencia:'1341',nombre:'Agua mineral',formato:'Botella 1,5 L',unidad:'uds',categoria:'Agua',subcategoria:'Sin gas',ubicacion:'Almacén principal',uds_caja:6,codigo_caja:'',minimo:60,coste:0.22,pvp:0.6,stock:0}]),'Catalogo');xlsOut(wb,'plantilla-catalogo.xlsx')};
 
 /* ---------- configuración ---------- */
-function listEdit(title,hint,items,onSave){let L=[...items];
-  dialog(`<h3 style="margin-top:0">${title}</h3><p class="hint">${hint}</p><ul class="elist" id="leL"></ul><div class="row"><input class="grow" id="leN" placeholder="Añadir…" autocomplete="off"><button type="button" class="b sm" id="leA">Añadir</button></div>`,'Guardar',()=>{onSave([...new Set(L.map(x=>x.trim()).filter(Boolean))]);toast('Guardado')});
-  const draw=()=>{$('#leL').innerHTML=L.map((t,i)=>`<li><input value="${esc(t)}" data-i="${i}" aria-label="Elemento ${i+1}"><button type="button" class="b alt sm" data-x="${i}" aria-label="Quitar">✕</button></li>`).join('')||'<li class="hint">Lista vacía.</li>'};
-  const add=()=>{const v=$('#leN').value.trim();if(v){L.push(v);$('#leN').value='';draw()}$('#leN').focus()};
-  $('#leL').oninput=e=>{const i=e.target.dataset.i;if(i!=null)L[i]=e.target.value};$('#leL').onclick=e=>{const b=e.target.closest('[data-x]');if(b){L.splice(Number(b.dataset.x),1);draw()}};
-  $('#leA').onclick=add;$('#leN').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();add()}};draw()}
-function catEdit(){let L=[...allCats()].map(([n,s])=>({n,s:[...s].join(', ')}));
-  dialog(`<h3 style="margin-top:0">Categorías</h3><p class="hint">Cada categoría con sus subcategorías separadas por comas. Ejemplo: Cerveza → Lager, Sin alcohol, Barril.</p><ul class="elist" id="ceL"></ul><button type="button" class="b alt sm" id="ceA">Añadir categoría</button>`,'Guardar',()=>{setCfg({cats:L.filter(c=>c.n.trim()).map(c=>({n:c.n.trim(),s:[...new Set(c.s.split(',').map(x=>x.trim()).filter(Boolean))]}))});toast('Categorías guardadas')});
-  const draw=()=>{$('#ceL').innerHTML=L.map((c,i)=>`<li style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) auto;gap:6px"><input data-i="${i}" data-k="n" value="${esc(c.n)}" placeholder="Categoría" aria-label="Categoría"><input data-i="${i}" data-k="s" value="${esc(c.s)}" placeholder="Subcategorías" aria-label="Subcategorías de ${esc(c.n)}"><button type="button" class="b alt sm" data-x="${i}" aria-label="Quitar">✕</button></li>`).join('')||'<li class="hint">Sin categorías.</li>'};
-  $('#ceL').oninput=e=>{const t=e.target;if(t.dataset.i!=null)L[t.dataset.i][t.dataset.k]=t.value};$('#ceL').onclick=e=>{const b=e.target.closest('[data-x]');if(b){L.splice(Number(b.dataset.x),1);draw()}};
-  $('#ceA').onclick=()=>{L.push({n:'',s:''});draw();$('#ceL').lastElementChild.querySelector('input').focus()};draw()}
+const PLUS_I='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 7.5v9M7.5 12h9"/></svg>',DEL_I='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg>';
+const FILL=n=>'<li class="lef" aria-hidden="true"></li>'.repeat(n);
+function listEdit(title,hint,items,onSave,addL){let L=[...items];
+  dialog(`<ul class="lel" id="leL"></ul><p class="hint" style="padding:10px 16px">${hint}</p>`,'Guardar',()=>{onSave([...new Set(L.map(x=>x.trim()).filter(Boolean))]);toast('Guardado')},title);
+  const draw=()=>{$('#leL').innerHTML=`<li class="lea"><button type="button" id="leA">${PLUS_I}${esc(addL)}</button></li>`+L.map((t,i)=>`<li><input value="${esc(t)}" data-i="${i}" aria-label="${esc(title)} ${i+1}" autocomplete="off"><button type="button" class="lex" data-x="${i}" aria-label="Quitar ${esc(t)}">${DEL_I}</button></li>`).join('')+FILL(Math.max(2,6-L.length))};
+  $('#leL').oninput=e=>{const i=e.target.dataset.i;if(i!=null)L[i]=e.target.value};
+  $('#leL').onkeydown=e=>{if(e.key==='Enter'&&e.target.dataset.i!=null){e.preventDefault();e.target.blur()}};
+  $('#leL').onclick=e=>{if(e.target.closest('#leA')){L.push('');draw();const ins=$('#leL').querySelectorAll('input');ins[ins.length-1].focus();return}const b=e.target.closest('[data-x]');if(b){L.splice(Number(b.dataset.x),1);draw()}};draw()}
+function catEdit(){let L=[...allCats()].map(([n,s])=>({n,s:[...s]})),v=-1;
+  dialog(`<div id="ceW"></div>`,'Guardar',()=>{setCfg({cats:L.filter(c=>c.n.trim()).map(c=>({n:c.n.trim(),s:[...new Set(c.s.map(x=>x.trim()).filter(Boolean))]}))});toast('Categorías guardadas')},'Categorías');
+  const sb=$('#dlg .sbar'),cb=sb.querySelector('[value=cancel]'),h=sb.querySelector('h3');
+  cb.addEventListener('click',e=>{if(v>=0){e.preventDefault();v=-1;draw()}});
+  const draw=()=>{if(v<0){cb.textContent='Cancelar';h.textContent='Categorías';
+      $('#ceW').innerHTML=`<ul class="lel"><li class="lea"><button type="button" id="ceA">${PLUS_I}Añadir categoría</button></li>${L.map((c,i)=>`<li class="lec"><button type="button" data-o="${i}"><span><b>${esc(c.n)||'<i>Sin nombre</i>'}</b><small>${c.s.length} subcategoría${c.s.length===1?'':'s'}</small></span><span class="chev" aria-hidden="true">›</span></button></li>`).join('')}${FILL(Math.max(2,6-L.length))}</ul><p class="hint" style="padding:10px 16px">Toca una categoría para cambiarle el nombre y poner sus subcategorías. Ejemplo: Cerveza → Lager, Sin alcohol, Barril.</p>`;return}
+    const c=L[v];cb.textContent='‹ Categorías';h.textContent=c.n||'Nueva categoría';
+    $('#ceW').innerHTML=`<div class="ssec">Nombre</div><ul class="lel"><li><input id="ceN" value="${esc(c.n)}" placeholder="Nombre de la categoría" aria-label="Nombre de la categoría" autocomplete="off"></li></ul><div class="ssec">Subcategorías</div><ul class="lel" id="ceS"><li class="lea"><button type="button" id="ceSA">${PLUS_I}Añadir subcategoría</button></li>${c.s.map((t,j)=>`<li><input value="${esc(t)}" data-j="${j}" aria-label="Subcategoría ${j+1}" autocomplete="off"><button type="button" class="lex" data-x="${j}" aria-label="Quitar ${esc(t)}">${DEL_I}</button></li>`).join('')}</ul><div class="ssec"></div><ul class="lel"><li class="lea ledel"><button type="button" id="ceD">${DEL_I}Eliminar categoría</button></li></ul>`};
+  $('#ceW').oninput=e=>{const t=e.target;if(t.id==='ceN'){L[v].n=t.value;h.textContent=t.value||'Nueva categoría'}else if(t.dataset.j!=null)L[v].s[t.dataset.j]=t.value};
+  $('#ceW').onkeydown=e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();e.target.blur()}};
+  $('#ceW').onclick=e=>{const t=e.target;
+    if(t.closest('#ceA')){L.push({n:'',s:[]});v=L.length-1;draw();$('#ceN').focus();return}
+    const o=t.closest('[data-o]');if(o){v=Number(o.dataset.o);draw();return}
+    if(t.closest('#ceSA')){L[v].s.push('');draw();const ins=$('#ceS').querySelectorAll('input');ins[ins.length-1].focus();return}
+    const x=t.closest('[data-x]');if(x){L[v].s.splice(Number(x.dataset.x),1);draw();return}
+    if(t.closest('#ceD')){L.splice(v,1);v=-1;draw()}};draw()}
 function cfgEdit(k){const C=cfg();
-  if(k==='locs')listEdit('Ubicaciones','Almacenes, cámaras, barras… Al contar eliges en cuál estás y cada lectura queda apuntada en esa ubicación.',C.locs,v=>{setCfg({locs:v});locUi()});
-  else if(k==='units')listEdit('Unidades','Unidad en que se cuenta cada producto: uds, cajas, litros, kg…',C.units,v=>setCfg({units:v.length?v:['uds']}));
-  else if(k==='snips')listEdit('Textos rápidos','Frases que se añaden a las notas de un toque: «Botella rota», «Caducado», «Pendiente de devolver»…',C.snips,v=>setCfg({snips:v}));
+  if(k==='locs')listEdit('Ubicaciones','Almacenes, cámaras, barras… Al contar eliges en cuál estás y cada lectura queda apuntada en esa ubicación.',C.locs,v=>{setCfg({locs:v});locUi()},'Añadir ubicación');
+  else if(k==='units')listEdit('Unidades','Unidad en que se cuenta cada producto: uds, cajas, litros, kg…',C.units,v=>setCfg({units:v.length?v:['uds']}),'Añadir unidad');
+  else if(k==='snips')listEdit('Textos rápidos','Frases que se añaden a las notas de un toque: «Botella rota», «Caducado», «Pendiente de devolver»…',C.snips,v=>setCfg({snips:v}),'Añadir texto');
   else if(k==='cats')catEdit();
-  else if(k==='fields')dialog(`<h3 style="margin-top:0">Campos propios del producto</h3><p class="hint">Hasta tres datos más en la ficha de cada producto (lote, proveedor, pasillo…). Déjalo en blanco para no usarlo. Salen también en el Excel del recuento.</p>${[0,1,2].map(i=>`<label class="f">Campo ${i+1}<input name="f${i}" value="${esc((C.fields||[])[i]||'')}"></label>`).join('')}`,'Guardar',f=>{setCfg({fields:[0,1,2].map(i=>f['f'+i].value.trim())});toast('Guardado')});
+  else if(k==='fields')dialog(`<div class="ssec">Ficha del producto</div><ul class="lel">${[0,1,2].map(i=>`<li><span class="lek">Campo ${i+1}</span><input name="f${i}" value="${esc((C.fields||[])[i]||'')}" placeholder="Sin usar" aria-label="Nombre del campo ${i+1}" autocomplete="off" style="text-align:right;padding-right:16px"></li>`).join('')}</ul><p class="hint" style="padding:10px 16px">Hasta tres datos más en la ficha de cada producto (lote, proveedor, pasillo…). Escribe el nombre que quieras darle; déjalo en blanco para no usarlo. Salen también en el Excel del recuento.</p>`,'Guardar',f=>{setCfg({fields:[0,1,2].map(i=>f['f'+i].value.trim())});toast('Guardado')},'Campos propios');
   else if(k==='opts')dialog(`<h3 style="margin-top:0">Fotos y decimales</h3><label class="f">Tamaño de las fotos de producto<select name="img">${[128,256,512].map(n=>`<option value="${n}"${n===C.imgSize?' selected':''}>${n} × ${n}${n===256?' (recomendado)':''}</option>`).join('')}</select></label>
     <label class="f">Decimales en las cantidades<select name="dq">${[0,1,2,3].map(n=>`<option value="${n}"${n===C.decQty?' selected':''}>${n}${n?' (para litros, kg…)':' (solo enteros)'}</option>`).join('')}</select></label>
     <label class="row"><input type="checkbox" name="al"${C.autoLoc?' checked':''} style="width:22px;min-height:22px"> Usar la ubicación del control al contar</label>`,'Guardar',f=>{setCfg({imgSize:Number(f.img.value),decQty:Number(f.dq.value),autoLoc:f.al.checked});locUi();toast('Guardado')})}
@@ -1047,7 +1108,7 @@ $('#exStock').onclick=()=>$('#xlsStock').click();$('#exMov').onclick=()=>fmtDlg(
 $('#impHelp').onclick=()=>dialog(`<h3 style="margin-top:0">Cómo importar</h3><p><b>Catálogo de productos.</b> Una fila por producto. Columnas: <i>Codigo</i> (código de barras), <i>Referencia</i>, <i>Nombre</i>, <i>Formato</i>, <i>Categoria</i>, <i>Uds caja</i>, <i>Minimo</i>, <i>Coste</i>, <i>PVP</i>. Si el producto ya existe, se actualiza.</p><p><b>Un control (recuento).</b> Columnas <i>Codigo</i> o <i>Referencia</i> y <i>Cantidad</i>. Sirve para cargar el último recuento que tengas en Excel.</p><p><b>Ventas y compras.</b> Columnas <i>Fecha</i>, <i>Codigo</i> o <i>Referencia</i> y <i>Cantidad</i>. Se usan en el cuadre: control anterior + compras − ventas = lo que debería haber.</p><p><b>Fotos.</b> El nombre del archivo es el código o la referencia del producto.</p><p class="hint">Descarga una plantilla para ver el formato exacto. Los nombres de columna pueden ir con o sin tildes y mayúsculas.</p>`,'Cerrar',()=>{});
 $('#impTplP').onclick=()=>$('#tplProd').click();$('#impTplC').onclick=()=>$('#tplCtrl').click();$('#impTplS').onclick=()=>$('#tplSales').click();
 document.querySelectorAll('[data-cfg]').forEach(b=>b.onclick=()=>cfgEdit(b.dataset.cfg));
-$('#fmtBtn').onclick=()=>{const on=fmtOn().map(b=>b[0]);dialog(`<h3 style="margin-top:0">Tipos de código</h3><p class="hint">Deja activados solo los que usan tus productos: la cámara lee más rápido y no confunde códigos. Las bebidas llevan casi siempre EAN-13; las cajas, ITF o GS1-128.</p>${BT.map(b=>`<label class="row" style="justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)"><span>${b[1]}</span><input type="checkbox" name="${b[0]}"${on.includes(b[0])?' checked':''} style="width:24px;min-height:24px"></label>`).join('')}`,'Guardar',f=>{const sel=BT.filter(b=>f[b[0]].checked).map(b=>b[0]);if(!sel.length){toast('Deja al menos un tipo');return false}prefs.fmt=sel;savePrefs();detector=null;zr=null;initDecoders();toast('Tipos de código guardados')})};
+$('#fmtBtn').onclick=()=>{const on=fmtOn().map(b=>b[0]);dialog(`<div class="ssec">Tipos de código</div><div class="sgrp">${BT.map(b=>`<label class="srow">${BCI}<span class="sl">${b[1]}</span><input type="checkbox" class="sw" name="${b[0]}"${on.includes(b[0])?' checked':''}></label>`).join('')}</div><p class="hint" style="padding:10px 16px">Deja activados solo los que usan tus productos: la cámara lee más rápido y no confunde códigos. Las bebidas llevan casi siempre EAN-13; las cajas, ITF o GS1-128. Este ajuste es de este dispositivo.</p>`,'Guardar',f=>{const sel=BT.filter(b=>f[b[0]].checked).map(b=>b[0]);if(!sel.length){toast('Deja al menos un tipo');return false}prefs.fmt=sel;savePrefs();detector=null;zr=null;initDecoders();toast('Tipos de código guardados')},'Tipos de código')};
 $('#memBtn').onclick=async()=>{const sz=x=>new Blob([x||'']).size,kb=n=>n<1024?n+' B':n<1048576?(n/1024).toFixed(1).replace('.',',')+' KB':n<1073741824?(n/1048576).toFixed(1).replace('.',',')+' MB':(n/1073741824).toFixed(1).replace('.',',')+' GB';
   const all=sz(localStorage.getItem(KEY)),img=db.products.reduce((a,p)=>a+['img','img2','img3'].reduce((b,k)=>b+(p[k]&&p[k].startsWith('data:')?sz(p[k]):0),0),0);let q='';try{const e=await navigator.storage.estimate();if(e.quota)q=`<tr><td>Espacio libre del navegador</td><td class="r">${kb(e.quota-e.usage)}</td></tr>`}catch(e){}
   dialog(`<h3 style="margin-top:0">Memoria</h3><table><tbody><tr><td><b>Total en este móvil</b></td><td class="r"><b>${kb(all)}</b></td></tr><tr><td>Datos</td><td class="r">${kb(all-img)}</td></tr><tr><td>Fotos de productos</td><td class="r">${kb(img)}</td></tr><tr><td>Productos</td><td class="r">${num(db.products.length)}</td></tr><tr><td>Controles</td><td class="r">${num(db.inventories.length)}</td></tr><tr><td>Ventas y compras</td><td class="r">${num(db.movements.length)}</td></tr>${q}</tbody></table><p class="hint">Las fotos ocupan poco porque se reducen al guardarlas (Más → Configuración → Fotos y decimales).</p>`,'Cerrar',()=>{})};
@@ -1092,10 +1153,13 @@ function sendText(text,subject,email,phone){const ph=String(phone||'').replace(/
   const s=$('#shTxt');if(s)s.onclick=async()=>{try{await navigator.share({title:subject,text:$('#dlgForm').t.value})}catch(e){}}}
 
 /* ---------- diálogo propio ---------- */
+const APPV='2.20';
 const SAVE_ICON='<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/></svg>';
 function dialog(html,okText,onOk,sheet){const d=$('#dlg'),f=$('#dlgForm');d.classList.toggle('sheet',!!sheet);
   f.innerHTML=sheet?`<div class="sbar"><button value="cancel" formnovalidate>Cancelar</button><h3>${esc(sheet)}</h3><button value="ok" aria-label="${esc(okText)}" title="${esc(okText)}">${SAVE_ICON}</button></div><div class="sbody">${html}</div>`:html+`<div class="row" style="margin-top:16px;justify-content:flex-end"><button class="b alt" value="cancel" formnovalidate>Cancelar</button><button class="b" value="ok">${esc(okText)}</button></div>`;
   f.onsubmit=e=>{if(e.submitter&&e.submitter.value==='cancel')return;e.preventDefault();if(onOk(f)!==false)d.close()};d.showModal();const first=f.querySelector('input:not([type=checkbox]):not([type=radio]):not([type=hidden]):not(:disabled),textarea');if(first&&!first.value&&!sheet)first.focus();else if(sheet)f.querySelector('.sbar button').focus({preventScroll:true})}
+function infoDlg(){menu(false);dialog(`<div class="infw"><div class="infc"><img src="icon-192.png" alt=""><h2>Stock de bebidas</h2><p>Versión ${APPV}</p><p class="hint" style="margin-top:12px">Control de stock e inventario: contar con la cámara, cuadrar con ventas y compras, y compartir los resultados.</p><small>Hecha con bibliotecas de código abierto, cada una con su licencia: html5-qrcode, ZXing, SheetJS, Firebase y qrcode-generator. Los datos de productos que se buscan por internet vienen de Open Food Facts (licencia ODbL).</small></div></div>`,'',()=>{},'Información');const sb=$('#dlg .sbar');sb.querySelector('[value=cancel]').textContent='Atrás';sb.querySelector('[value=ok]').style.visibility='hidden'}
+function helpDlg(){menu(false);const H=(t,p)=>`<div class="ssec">${t}</div>${p.map(x=>`<p>${x}</p>`).join('')}`;dialog(`<div class="hlp">${H('Empezar',['Menú → <b>Nuevo</b> crea un control de stock (un recuento). <b>Abrir…</b> muestra todos los controles y deja seguir uno o crear otro.'])}${H('Contar',['Apunta la cámara al código de barras: se lee solo, sin hacer foto, y suma 1 cada vez. En <b>Opciones del recuento</b> eliges contar de uno en uno o escribir la cantidad en cada lectura.','Abajo tienes tres botones: <b>teclear</b> el código, abrir la <b>cámara</b> y <b>elegir</b> el producto de la lista. También funciona un lector de códigos USB o Bluetooth.'])}${H('Cuadre',['Control anterior + compras − ventas = lo que debería haber. Si lo contado no coincide, sale el descuadre: <b>falta</b> o <b>sobra</b>. Las ventas y compras se cargan en <b>Ventas y compras</b> o en <b>Importar</b>.'])}${H('Importar y exportar',['Excel o CSV, con las mismas opciones en las dos pantallas. Todo lo que exportas se puede volver a importar. Con <b>Servidor</b> lo haces desde el navegador del ordenador.'])}${H('Varios móviles',['En <b>Usuarios y sincronización</b> conectas los móviles de la empresa: todos ven el mismo recuento al momento. Cada persona entra con su usuario y contraseña.'])}</div>`,'',()=>{},'Ayuda');const sb=$('#dlg .sbar');sb.querySelector('[value=cancel]').textContent='Atrás';sb.querySelector('[value=ok]').style.visibility='hidden'}
 function undoToast(m,undo){const t=$('#toast');t.innerHTML=esc(m)+' · <u>Deshacer</u>';t.style.pointerEvents='auto';t.classList.add('on');t.onclick=()=>{undo();t.classList.remove('on')};clearTimeout(t._h);t._h=setTimeout(()=>{t.classList.remove('on');t.style.pointerEvents='none';t.onclick=null},5000)}
 
 /* ---------- sincronización en tiempo real (Firebase Firestore) ---------- */
@@ -1264,7 +1328,7 @@ function renderUsers(){const c=$('#usersCard'),b=$('#usersBody');
 
 const confirmShared=(msg,fn)=>root?dialog(`<h3 style="margin-top:0">Afecta a todos los móviles</h3><p>${msg}</p>`,'Continuar',fn):fn();
 
-const render={imp:()=>{syncCsvUi();srvUi()},exp:renderExp,cfg:renderCfg,prods:renderProds,opts:()=>{if(!activeInv())return show('scan');renderLast();locUi()},scan:renderScan,stock:renderStock,cmp:renderCmp,mov:renderMov,more:renderMore};
+const render={conf:()=>{},imp:()=>{syncCsvUi();srvUi()},exp:renderExp,cfg:renderCfg,prods:renderProds,opts:()=>{if(!activeInv())return show('scan');renderLast();locUi()},scan:renderScan,stock:renderStock,cmp:renderCmp,mov:renderMov,more:renderMore};
 function renderAll(){renderScan();renderStock();renderCmp();renderMov();renderMore()}
 if(sync){role=(sync.me&&sync.me.rol)||'contador';if(fbInit())bootAuth()}
 applyRole();
