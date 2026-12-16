@@ -143,6 +143,9 @@ input,select,textarea{border-radius:8px}
 .cntwrap .stack td:nth-child(3)::before{display:inline;content:'Debería ';float:none;width:auto;margin:0}.cntwrap .stack td:nth-child(4)::before{display:inline;content:'Dif. ';float:none;width:auto;margin:0;color:var(--mute);font-weight:400}}
 .cntwrap table.blind td:nth-child(n+3){display:none!important}
 nav#nav button{text-align:left}
+/* En Safari (no instalada) la cabecera no queda fija arriba: Safari 26 tiñe su barra con el color de lo que esté fijo arriba */
+@media (display-mode: browser){header,.redbar{position:relative;top:0}}
+html{background:var(--bg)}
 .redbar{background:light-dark(#d4d4d9,#2c2c2e);top:56px;padding:8px 10px}
 .redbar input{background-color:light-dark(#f2f2f5,#1c1c1e)}
 .cntwrap{margin:0;min-height:calc(100dvh - 56px - 52px - 58px - env(safe-area-inset-bottom));background:var(--card) repeating-linear-gradient(to bottom,transparent 0 63px,var(--line) 63px 64px)}
