@@ -144,9 +144,9 @@ input,select,textarea{border-radius:8px}
 .cntwrap table.blind td:nth-child(n+3){display:none!important}
 nav#nav button{text-align:left}
 /* En Safari (no instalada) la cabecera no queda fija arriba: Safari 26 tiñe su barra con el color de lo que esté fijo arriba */
-@media (display-mode: browser){header,.redbar{position:relative;top:0}}
+@media (display-mode: browser){header,.redbar{position:relative!important;top:auto!important}}
 html{background:var(--bg)}
-.redbar{background:light-dark(#d4d4d9,#2c2c2e);top:56px;padding:8px 10px}
+.redbar{background:light-dark(#d4d4d9,#2c2c2e);padding:8px 10px}
 .redbar input{background-color:light-dark(#f2f2f5,#1c1c1e)}
 .cntwrap{margin:0;min-height:calc(100dvh - 56px - 52px - 58px - env(safe-area-inset-bottom));background:var(--card) repeating-linear-gradient(to bottom,transparent 0 63px,var(--line) 63px 64px)}
 .cntwrap table.cnt td:nth-child(n+3){display:none!important}
@@ -154,6 +154,8 @@ html{background:var(--bg)}
 .cntwrap .pn{display:block;font-weight:700;font-size:17px;line-height:1.3}
 .cntwrap .pc{display:flex;align-items:center;gap:6px;color:var(--ink);font-size:14px}.cntwrap .pc svg{width:18px;height:18px;flex:none}
 .cntwrap .pc .pt{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cntwrap .pc .pd{flex:none;white-space:nowrap;font-weight:600;margin-left:4px}.cntwrap .pcell>div{min-width:0}
+.mlist{list-style:none;margin:0;padding:0}.mlist li{display:flex;align-items:center;min-height:64px;border-bottom:1px solid var(--line);background:var(--card);padding:6px 8px 6px 16px;cursor:pointer}.mlist li .pcell{flex:1;min-width:0}.mlist .chev{color:var(--mute);font-size:26px;padding:0 6px}
+.shb{background:transparent;border:0;color:#fff;font-weight:600;font-size:15px;min-height:34px;padding:2px 10px;cursor:pointer}
 .cntwrap .thumb,.cntwrap .nothumb{border:0}
 #s-scan #inInv{margin-bottom:-12px}
 .cntwrap .stack tr{border-bottom:1px solid var(--line)}
@@ -185,6 +187,11 @@ nav .cur{background:var(--gh);color:#fff;padding:10px 16px;font-size:16px;font-w
 .frow>input:focus-visible,.frow>select:focus-visible{outline:2px solid var(--teal);outline-offset:-2px}
 .frow>.chev{display:grid;place-items:center;color:var(--mute);padding-right:12px;font-size:20px}
 .frow>.u{display:grid;place-items:center;color:var(--mute);padding-right:14px}
+.imgs{display:flex;gap:12px;padding:10px 14px;align-items:center;flex-wrap:wrap}
+.iw{position:relative}.islot{display:grid;place-items:center;width:64px;height:64px;border:1px solid var(--ink);cursor:pointer;background:var(--card);margin:0;overflow:hidden}
+.islot img{width:100%;height:100%;object-fit:cover}.islot .ph svg{width:40px;height:40px}.imgs.ro .islot{pointer-events:none;border-color:var(--line)}
+.ix{position:absolute;top:-8px;right:-8px;width:24px;height:24px;min-height:0;border-radius:50%;border:0;background:var(--claret);color:#fff;font-size:16px;line-height:1;padding:0;cursor:pointer}
+.frow>textarea{border:0;border-radius:0;background:transparent;min-height:60px;padding:16px 14px;margin:0;font-size:17px;resize:vertical;font-family:inherit}
 .pphoto{display:flex;gap:16px;align-items:center;background:var(--card);padding:14px 16px;border-bottom:1px solid var(--line)}
 .pphoto #lookImg,.pphoto #noImgPh{width:104px;height:104px;border-radius:8px;flex:none;object-fit:contain;background:#fff}
 .pphoto #noImgPh{display:grid;place-items:center;background:transparent;border:1px solid var(--line);color:var(--ink)}.pphoto #noImgPh svg{width:56px;height:56px}
@@ -261,6 +268,15 @@ nav .cur{background:var(--gh);color:#fff;padding:10px 16px;font-size:16px;font-w
       <button class="b warn sm" id="closeInv" data-r="responsable">Terminar control</button>
     </div>
     <input type="file" id="mergeIn" accept=".json,application/json" hidden>
+</section>
+
+<!-- PRODUCTOS -->
+<section id="s-prods">
+  <div class="redbar"><input id="plSearch" type="search" placeholder="Buscar" aria-label="Buscar producto"></div>
+  <div class="cntwrap">
+    <div class="sh"><span class="grow">Productos <span id="plCount" style="font-weight:400;opacity:.85"></span></span><button type="button" id="plNew" class="shb">+ Nuevo</button></div>
+    <ul id="plList" class="mlist"></ul>
+  </div>
 </section>
 
 <!-- STOCK -->
@@ -489,9 +505,9 @@ $('#menuBtn').onclick=()=>menu(true);$('#scrim').onclick=()=>menu(false);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#nav').classList.contains('open'))menu(false)});
 const goMore=id=>{show('more');setTimeout(()=>$(id).scrollIntoView({block:'start'}),30)};
 $('#nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;menu(false);if(b.dataset.s)return show(b.dataset.s);
-  ({new:()=>{show('scan');if(activeInv())newInvDialog();else $('#newInvName').focus()},open:()=>openInvs(),export:()=>{if(activeInv()){show('scan');$('#xlsCount').click()}else $('#xlsAll').click()},import:()=>goMore('#impCard'),backup:()=>$('#backup').click(),prods:()=>goMore('#prodCard'),config:()=>goMore('#cfgCard')})[b.dataset.act]?.()});
+  ({new:()=>{show('scan');if(activeInv())newInvDialog();else $('#newInvName').focus()},open:()=>openInvs(),export:()=>{if(activeInv()){show('scan');$('#xlsCount').click()}else $('#xlsAll').click()},import:()=>goMore('#impCard'),backup:()=>$('#backup').click(),prods:()=>show('prods'),config:()=>goMore('#cfgCard')})[b.dataset.act]?.()});
 $('#hdrR').onclick=()=>openInvs();
-const TT={opts:'Opciones del recuento',stock:'Stock esperado',cmp:'Cuadre',mov:'Ventas y compras',more:'Ajustes'};
+const TT={prods:'Productos',opts:'Opciones del recuento',stock:'Stock esperado',cmp:'Cuadre',mov:'Ventas y compras',more:'Ajustes'};
 function chrome(){const inv=activeInv();$('#hTitle').textContent=cur==='scan'?(inv?inv.name:'Stock de bebidas'):TT[cur];$('#navCur').textContent=inv?'Abierto: '+inv.name:'Sin control abierto';$('#tb').hidden=!(cur==='scan'&&inv&&!scanFs);$('#navOpts').hidden=!inv}
 $('#tbCam').onclick=()=>fsSet(true);$('#tbList').onclick=()=>pickToCount();$('#tbType').onclick=()=>$('#fsType').onclick();
 
@@ -738,7 +754,13 @@ $('#xlsMov').onclick=()=>{const wb=XLSX.utils.book_new();XLSX.utils.book_append_
 const movSheet=()=>db.movements.map(v=>({Fecha:v.date,Tipo:TN[v.type]||v.type,Codigo:v.ean,Producto:byCode(v.ean)?.name||'',Cantidad:sign[v.type]*v.qty,Nota:v.note||''}));
 
 /* ---------- productos ---------- */
-function renderMore(){renderSync();renderUsers();const q=$('#prodSearch').value.toLowerCase();$('#prodBody').innerHTML=[...db.products].sort((a,b)=>a.name.localeCompare(b.name)).filter(p=>!q||[p.name,p.ean,p.ref,p.boxCode,p.cat,p.sub,p.format,...(p.codes||[])].join(' ').toLowerCase().includes(q)).map(p=>`<tr><td><div class="pcell">${thumb(p)}<div>${esc(p.name)}<small>${esc([p.cat,p.sub].filter(Boolean).join(' / '))}</small></div></div></td><td>${esc(codesTxt(p))}</td><td>${esc(p.format)}${p.pack>1?' · caja '+p.pack:''}</td><td class="r">${eur(p.cost||0)}</td><td class="r">${eur(p.price||0)}</td><td><button class="b alt sm" data-ed="${esc(p.ean)}">Editar</button></td></tr>`).join('')||'<tr><td colspan="6" class="hint">Sin productos. Crea uno, importa tu catálogo o carga el ejemplo.</td></tr>';
+function renderProds(){const q=$('#plSearch').value.toLowerCase(),L=[...db.products].sort((a,b)=>a.name.localeCompare(b.name,'es',{numeric:true})).filter(p=>!q||[p.name,p.ean,p.ref,p.boxCode,p.cat,p.sub,p.format,p.desc,...(p.codes||[])].join(' ').toLowerCase().includes(q));
+  $('#plCount').textContent=L.length+(q?' de '+db.products.length:'');
+  $('#plList').innerHTML=L.map(p=>`<li data-e="${esc(p.ean)}" tabindex="0" role="button"><div class="pcell">${thumb(p)}<div><b class="pn">${esc(label(p))}</b><small class="pc">${BCI}<span class="pt">${esc(codesTxt(p))}</span></small></div></div><span class="chev" aria-hidden="true">›</span></li>`).join('')||'<li class="hint">No hay productos. Pulsa «+ Nuevo» o impórtalos desde Excel.</li>'}
+$('#plSearch').oninput=renderProds;$('#plNew').onclick=()=>editProduct({});
+$('#plList').onclick=e=>{const li=e.target.closest('li[data-e]');if(li)editProduct(byCode(li.dataset.e))};
+$('#plList').onkeydown=e=>{if(e.key==='Enter'){const li=e.target.closest('li[data-e]');if(li)editProduct(byCode(li.dataset.e))}};
+function renderMore(){renderProds();renderSync();renderUsers();const q=$('#prodSearch').value.toLowerCase();$('#prodBody').innerHTML=[...db.products].sort((a,b)=>a.name.localeCompare(b.name)).filter(p=>!q||[p.name,p.ean,p.ref,p.boxCode,p.cat,p.sub,p.format,...(p.codes||[])].join(' ').toLowerCase().includes(q)).map(p=>`<tr><td><div class="pcell">${thumb(p)}<div>${esc(p.name)}<small>${esc([p.cat,p.sub].filter(Boolean).join(' / '))}</small></div></div></td><td>${esc(codesTxt(p))}</td><td>${esc(p.format)}${p.pack>1?' · caja '+p.pack:''}</td><td class="r">${eur(p.cost||0)}</td><td class="r">${eur(p.price||0)}</td><td><button class="b alt sm" data-ed="${esc(p.ean)}">Editar</button></td></tr>`).join('')||'<tr><td colspan="6" class="hint">Sin productos. Crea uno, importa tu catálogo o carga el ejemplo.</td></tr>';
   for(const k of['cEmail','cPhone','sEmail','sPhone','cName'])$('#'+k).value=db.contacts[k]||''}
 $('#prodSearch').oninput=renderMore;
 $('#prodBody').onclick=e=>{const b=e.target.closest('[data-ed]');if(b)editProduct(byCode(b.dataset.ed))};
@@ -768,13 +790,14 @@ const allCats=()=>{const m=new Map();for(const c of cfg().cats||[])m.set(c.n,new
 function editProduct(p,after){const isNew=!p.ean||!byCode(p.ean);const v=k=>esc(p[k]??'');const C=cfg(),cats=allCats(),F3=C.fields||[];const units=[...new Set([...(C.units||[]),p.unit].filter(Boolean))];
   const ro=!isNew&&!can('responsable'),dis=ro?' disabled':'',inv=!isNew?activeInv():null,cq=inv?inv.counts[p.ean]:undefined;
   const FR=(ic,l,inp,ex='')=>`<label class="frow"><span class="fl">${ic}${l}</span>${inp}${ex?`<span class="u">${ex}</span>`:'<span></span>'}</label>`,SS=t=>`<div class="ssec">${t}</div>`;
-  dialog(`<div class="pphoto"><img id="lookImg" alt="Foto del producto" hidden><span id="noImgPh" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 17l5-5 4 4 3-3 6 6"/><circle cx="16" cy="9" r="1.5"/></svg></span><div class="acts"${ro?' hidden':''}><label class="b alt sm" for="photoProd">Hacer foto</label><input type="file" id="photoProd" accept="image/*" capture="environment" hidden><button type="button" class="b alt sm" id="noPhoto">Quitar foto</button></div></div>
-  <p class="hint" id="lookMsg"></p>
-  <input type="hidden" name="img" value="${v('img')}">
+  dialog(`<p class="hint" id="lookMsg"></p>
+  <input type="hidden" name="img" value="${v('img')}"><input type="hidden" name="img2" value="${v('img2')}"><input type="hidden" name="img3" value="${v('img3')}">
   ${inv?SS('Inventario · '+esc(inv.name))+FR('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M8 15h2M12 15h2M16 11v4"/></svg>','Cantidad',`<input name="iq" type="number" step="any" inputmode="${C.decQty?'decimal':'numeric'}" value="${cq??''}" placeholder="Sin contar">`,esc(unitOf(p)))+FR('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 4h16v12l-4 4H4z"/><path d="M16 20v-4h4"/></svg>','Nota',`<input name="inote" value="${esc((inv.notes||{})[p.ean]||'')}" list="snipList" placeholder="Botella rota, caducado…">`)+`<datalist id="snipList">${(C.snips||[]).map(t=>`<option value="${esc(t)}">`).join('')}</datalist>`:''}
   ${SS('Producto')}
   ${FR('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 3h9l3 3v15H6z"/><path d="M9 9h6M9 13h6M9 17h4"/></svg>','Nombre',`<input name="name" required value="${v('name')}" placeholder="Agua mineral"${dis}>`)}
   ${FR('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 6v12M7 6v12M10 6v12M14 6v12M17 6v12M20 6v12"/></svg>','Código de barras',`<input name="ean" value="${p.ref&&p.ref===p.ean?'':v('ean')}" inputmode="numeric"${dis}>`)}
+  <div class="frow"><span class="fl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 17l5-5 4 4 3-3 6 6"/><circle cx="16" cy="9" r="1.5"/></svg>Imágenes</span><div class="imgs${ro?' ro':''}">${[0,1,2].map(i=>`<span class="iw"><label class="islot" for="ph${i}" aria-label="Foto ${i+1}"><img alt="" hidden><span class="ph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="5" width="15" height="13" rx="1"/><path d="M3 15l4-4 4 4 2-2 5 5"/><circle cx="13" cy="9" r="1.3"/><circle cx="18.5" cy="17.5" r="4" fill="var(--card)"/><path d="M18.5 15.5v4M16.5 17.5h4"/></svg></span></label><input type="file" id="ph${i}" data-i="${i}" accept="image/*" hidden${dis}><button type="button" class="ix" data-x="${i}" aria-label="Quitar foto ${i+1}" hidden>×</button></span>`).join('')}</div><span></span></div>
+  ${FR('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 3h12v18H6z"/><path d="M9 7h6M9 10h6M9 13h6M9 16h4"/></svg>','Descripción',`<textarea name="desc" rows="2" placeholder="Escribe una descripción"${dis}>${v('desc')}</textarea>`)}
   ${FR('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>','Referencia',`<input name="ref" value="${v('ref')}" placeholder="Código interno, ej. 1341"${dis}>`)}
   <div class="sacts"${ro?' hidden':''}><button type="button" class="b alt sm" id="lookBtn">Buscar en internet</button><a class="b alt sm" id="gBtn" target="_blank" rel="noopener" href="#">Buscar en Google</a></div>
   ${SS('Detalles')}
@@ -795,17 +818,18 @@ function editProduct(p,after){const isNew=!p.ean||!byCode(p.ean);const v=k=>esc(
     if(inv){const nq=f.iq.value.trim(),nt=f.inote.value.trim();if(nq!==''&&Number(nq.replace(',','.'))!==(cq??null)){lastEan=p.ean;setCount(p.ean,nq)}const on=(inv.notes||{})[p.ean]||'';if(nt!==on){inv.notes=Object.assign({},inv.notes);if(nt)inv.notes[p.ean]=nt;else delete inv.notes[p.ean];save();renderCounts();renderLast()}}
     if(ro){toast('Guardado');return}
     const ean=f.ean.value.trim(),ref=f.ref.value.trim(),key=ean||ref;
-    const np=Object.assign({},p,{ean:key,ref,name:f.name.value.trim(),img:f.img.value||'',format:f.format.value.trim(),unit:f.unit.value,cat:f.cat.value.trim(),sub:f.sub.value.trim(),pack:Number(f.pack.value)||1,boxCode:f.boxCode.value.trim(),min:Number(f.min.value)||0,loc:f.loc.value.trim(),codes:f.codes.value.split(/[,;\s]+/).map(x=>x.trim()).filter(Boolean),cost:Number(f.cost.value)||0,price:Number(f.price.value)||0});
+    const np=Object.assign({},p,{ean:key,ref,name:f.name.value.trim(),img:f.img.value||'',img2:f.img2.value||'',img3:f.img3.value||'',desc:f.desc.value.trim(),format:f.format.value.trim(),unit:f.unit.value,cat:f.cat.value.trim(),sub:f.sub.value.trim(),pack:Number(f.pack.value)||1,boxCode:f.boxCode.value.trim(),min:Number(f.min.value)||0,loc:f.loc.value.trim(),codes:f.codes.value.split(/[,;\s]+/).map(x=>x.trim()).filter(Boolean),cost:Number(f.cost.value)||0,price:Number(f.price.value)||0});
     if(F3.some(Boolean))np.cf=F3.map((x,i)=>f['cf'+i]?f['cf'+i].value.trim():((p.cf||[])[i]||''));
-    for(const k of['ref','boxCode','loc','sub','img'])if(!np[k])delete np[k];if(!np.codes.length)delete np.codes;
+    for(const k of['ref','boxCode','loc','sub','img','img2','img3','desc'])if(!np[k])delete np[k];if(!np.codes.length)delete np.codes;
     if(!key||!np.name){toast('Pon el nombre y un código de barras o una referencia');return false}
     for(const c of[key,np.ref,np.boxCode,...(np.codes||[])].filter(Boolean)){const ex=byCode(c);if(ex&&ex.ean!==(p.ean||key)){toast(`El código ${c} ya es de ${label(ex)}`);return false}}
     const i=db.products.findIndex(x=>x.ean===(p.ean||key));if(i>=0){if(p.ean&&p.ean!==key){for(const m of db.movements)if(m.ean===p.ean)m.ean=key;const inv=activeInv();if(inv&&p.ean in inv.counts){inv.counts[key]=(inv.counts[key]||0)+inv.counts[p.ean];delete inv.counts[p.ean]}}db.products[i]=np}else db.products.push(np);save();renderMore();renderCounts();toast('Producto guardado');after&&after(np)},isNew?(p.ean?'Código nuevo':'Nuevo producto'):'Producto');
   const subs=()=>{const set=cats.get($('#dlgForm').cat.value.trim());$('#subList').innerHTML=set?[...set].map(x=>`<option value="${esc(x)}">`).join(''):''};subs();$('#dlgForm').cat.addEventListener('input',subs);
-  $('#photoProd').onchange=async e=>{const fl=e.target.files[0];e.target.value='';if(!fl)return;try{const u=await shrinkImg(fl,cfg().imgSize||256);$('#dlgForm').img.value=u;showImg(u)}catch(err){toast('No se pudo usar la foto')}};
-  $('#noPhoto').onclick=()=>{$('#dlgForm').img.value='';showImg('')};
-  const F=$('#dlgForm'),msg=$('#lookMsg'),im=$('#lookImg');
-  function showImg(u){im.hidden=!u;if(u)im.src=u;$('#noImgPh').hidden=!!u}showImg(p.img||'');
+  const F=$('#dlgForm'),msg=$('#lookMsg'),IK=['img','img2','img3'];
+  function setSlot(i,u){F[IK[i]].value=u||'';const w=F.querySelectorAll('.iw')[i],im=w.querySelector('img');im.hidden=!u;if(u)im.src=u;w.querySelector('.ph').hidden=!!u;w.querySelector('.ix').hidden=!u||ro}
+  const showImg=u=>setSlot(0,u);IK.forEach((k,i)=>setSlot(i,p[k]||''));
+  F.querySelectorAll('.iw input[type=file]').forEach(inp=>inp.onchange=async e=>{const fl=e.target.files[0];e.target.value='';if(!fl)return;try{setSlot(+inp.dataset.i,await shrinkImg(fl,cfg().imgSize||256))}catch(err){toast('No se pudo usar la foto')}});
+  F.querySelectorAll('.ix').forEach(b=>b.onclick=()=>setSlot(+b.dataset.x,''));
   const gl=()=>{$('#gBtn').href='https://www.google.com/search?q='+encodeURIComponent(F.ean.value.trim())};gl();F.ean.addEventListener('input',gl);
   const look=async auto=>{const ean=F.ean.value.trim();if(!ean){if(!auto)msg.textContent='Escribe o escanea el código de barras para buscarlo.';return}msg.textContent='Buscando el código '+ean+' en internet…';const r=await lookupEan(ean);if(!$('#dlg').open||F.ean.value.trim()!==ean)return;
     if(r===undefined){msg.textContent='Sin conexión o la búsqueda no responde. Rellena los datos a mano o prueba «Buscar en Google».';return}
@@ -1065,7 +1089,7 @@ function renderUsers(){const c=$('#usersCard'),b=$('#usersBody');
 
 const confirmShared=(msg,fn)=>root?dialog(`<h3 style="margin-top:0">Afecta a todos los móviles</h3><p>${msg}</p>`,'Continuar',fn):fn();
 
-const render={opts:()=>{if(!activeInv())return show('scan');renderLast();locUi()},scan:renderScan,stock:renderStock,cmp:renderCmp,mov:renderMov,more:renderMore};
+const render={prods:renderProds,opts:()=>{if(!activeInv())return show('scan');renderLast();locUi()},scan:renderScan,stock:renderStock,cmp:renderCmp,mov:renderMov,more:renderMore};
 function renderAll(){renderScan();renderStock();renderCmp();renderMov();renderMore()}
 if(sync){role=(sync.me&&sync.me.rol)||'contador';if(fbInit())bootAuth()}
 applyRole();
