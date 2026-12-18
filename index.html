@@ -256,6 +256,27 @@ nav .cur{background:var(--gh);color:#fff;padding:10px 16px;font-size:16px;font-w
 .infc img{width:96px;height:96px;border-radius:20px}.infc h2{margin:10px 0 2px;font-size:28px}.infc p{margin:2px 0}
 .infc small{display:block;text-align:left;margin-top:22px;font-size:12px;color:var(--mute)}
 .hlp p{background:var(--card);margin:0;padding:12px 16px;border-bottom:1px solid var(--line);line-height:1.45}
+.agtabs{display:flex;gap:8px;overflow-x:auto;padding:10px 2px 12px;margin:0 0 4px;scrollbar-width:none;}.agtabs::-webkit-scrollbar{display:none}
+.agtabs button{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:8px 14px;min-height:40px;font:inherit;font-size:15px;cursor:pointer}
+.agtabs button.on{background:var(--claret);border-color:var(--claret);color:#fff;font-weight:600}
+.agc{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:12px}
+.agc h3{margin:0 0 4px;font-size:17px;display:flex;align-items:center;gap:8px}.agc h3 .tag{margin-left:auto}
+.agc p{margin:4px 0;color:var(--mute);font-size:14px}
+button.agc{display:block;width:100%;text-align:left;font:inherit;color:var(--ink);cursor:pointer}
+.agl{list-style:none;margin:0;padding:0}.agl li{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}.agl li:last-child{border-bottom:0}
+.agl .agm{flex:1;min-width:0}.agl .agm b{display:block;font-size:15px}.agl .agm small{display:block;color:var(--mute);font-size:13px;margin-top:2px}
+.agl .agq{text-align:right;white-space:nowrap;font-weight:700}
+.agl input.agin{width:5.5em;text-align:right;min-height:40px;padding:4px 8px}
+.chart{display:flex;align-items:flex-end;gap:4px;height:150px;padding-top:18px;border-bottom:1px solid var(--line)}
+.chart div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;min-width:0;position:relative}
+.chart i{display:block;width:100%;max-width:34px;background:var(--claret);border-radius:3px 3px 0 0;min-height:1px}
+.chart i.fc{background:repeating-linear-gradient(135deg,var(--ok) 0 4px,#8fcf9f 4px 8px)}.chart i.pt{opacity:.45}
+.chart em{position:absolute;top:-16px;font-size:10px;font-style:normal;color:var(--mute);white-space:nowrap}
+.chartx{display:flex;gap:4px}.chartx span{flex:1;text-align:center;font-size:10px;color:var(--mute);min-width:0;overflow:hidden}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--mute);margin-top:6px}.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--claret);margin-right:4px;vertical-align:-1px}.legend i.fc{background:var(--ok)}
+.agpar{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.agpar label{font-size:13px;color:var(--mute)}.agpar input{margin-top:4px}
+#s-agt{padding:0 12px 28px}
+
 @media(max-width:600px){#s-cmp tr.bad td{background:none}#s-cmp tr.bad{box-shadow:inset 4px 0 var(--claret)}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -491,6 +512,12 @@ nav .cur{background:var(--gh);color:#fff;padding:10px 16px;font-size:16px;font-w
   </div>
 </section>
 
+<!-- AGENTES -->
+<section id="s-agt">
+  <div class="agtabs" role="tablist" id="agTabs"><button type="button" data-t="res">Resumen</button><button type="button" data-t="stk">Stock</button><button type="button" data-t="ped">Pedidos</button><button type="button" data-t="dem">Demanda</button><button type="button" data-t="prev">Previsión</button><button type="button" data-t="ven">Ventas</button><button type="button" data-t="desc">Descuadres</button></div>
+  <div id="agBody"></div>
+</section>
+
 <!-- MÁS -->
 <section id="s-more">
   <div class="card" id="syncCard">
@@ -554,6 +581,7 @@ nav .cur{background:var(--gh);color:#fff;padding:10px 16px;font-size:16px;font-w
   <button data-s="cmp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg>Cuadre</button>
   <button data-s="stock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 8l8-4 8 4v10l-8 4-8-4zM4 8l8 4 8-4M12 12v10"/></svg>Stock</button>
   <button data-s="mov"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 7h13l-3-3M20 17H7l3 3"/></svg>Ventas y compras</button>
+  <button data-s="agt" data-r="responsable"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 8V4M10 4h4M9 13h.01M15 13h.01M9.5 16.5h5M3 12v3M21 12v3"/></svg>Agentes</button>
   <div class="dh">Gestión de datos</div>
   <button data-act="export" data-r="responsable"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M7 17a4 4 0 0 1-.5-8A6 6 0 0 1 18 9a4 4 0 0 1 0 8M12 12v8M9 15l3-3 3 3"/></svg>Exportar</button>
   <button data-act="import" data-r="responsable"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M7 17a4 4 0 0 1-.5-8A6 6 0 0 1 18 9a4 4 0 0 1 0 8M12 12v8M9 17l3 3 3-3"/></svg>Importar</button>
@@ -668,7 +696,7 @@ const goMore=id=>{show('more');setTimeout(()=>$(id).scrollIntoView({block:'start
 $('#nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;menu(false);if(b.dataset.s)return show(b.dataset.s);
   ({new:()=>{show('scan');newInvDialog()},open:()=>openInvs(),export:()=>show('exp'),import:()=>show('imp'),backup:()=>$('#backup').click(),prods:()=>show('prods'),config:()=>show('conf'),settings:()=>show('cfg'),help:helpDlg,info:infoDlg})[b.dataset.act]?.()});
 $('#hdrR').onclick=()=>openInvs();
-const TT={exp:'Exportar',imp:'Importar',cfg:'Ajustes',conf:'Configuración',prods:'Productos',opts:'Opciones del recuento',stock:'Stock esperado',cmp:'Cuadre',mov:'Ventas y compras',more:'Usuarios y sincronización'};
+const TT={exp:'Exportar',imp:'Importar',cfg:'Ajustes',conf:'Configuración',prods:'Productos',opts:'Opciones del recuento',stock:'Stock esperado',cmp:'Cuadre',mov:'Ventas y compras',agt:'Agentes',more:'Usuarios y sincronización'};
 function chrome(){const inv=activeInv();$('#hTitle').textContent=cur==='scan'?(inv?inv.name:'Stock de bebidas'):TT[cur];$('#navCur').textContent=inv?'Abierto: '+inv.name:'Sin control abierto';$('#tb').hidden=!(cur==='scan'&&inv&&!scanFs);$('#navOpts').hidden=!inv}
 $('#tbCam').onclick=()=>fsSet(true);$('#tbList').onclick=()=>pickToCount();$('#tbType').onclick=()=>$('#fsType').onclick();
 
@@ -1156,6 +1184,7 @@ function loadSample(){const P=[['8410000000016','Agua mineral','Botella 1,5 L','
     db.movements.push({id:uid(),ts:addDay(d1,12)+'T09:00:00.000Z',date:addDay(d1,12),type:'entrada',ean:p.ean,qty:p.pack*Math.max(1,Math.round(p.min/p.pack)),note:'Compra proveedor (ejemplo)'});
     let sold=0;for(let k=2;k<=29;k+=3){const q=Math.max(1,Math.round(p.min*.2*rnd()));sold+=q;db.movements.push({id:uid(),ts:addDay(d1,k)+'T12:00:00.000Z',date:addDay(d1,k),type:'venta',ean:p.ean,qty:q,note:'Ventas TPV (ejemplo)'})}
     if(i===9)db.movements.push({id:uid(),ts:addDay(d1,20)+'T10:00:00.000Z',date:addDay(d1,20),type:'merma',ean:p.ean,qty:1,note:'Botella rota (ejemplo)'})});
+  const SEA=[.8,.8,.9,1,1.1,1.4,1.6,1.5,1.1,1,.95,1.35];db.products.forEach((p,i)=>{for(let w=2;w<=60;w+=2){const d=addDay(d1,-w*7+3),m=+d.slice(5,7)-1;const q=Math.max(1,Math.round(p.min*.45*SEA[m]*(1+w/200)*(.75+.5*rnd())));db.movements.push({id:uid(),ts:d+'T12:00:00.000Z',date:d,type:'venta',ean:p.ean,qty:q,note:'Ventas TPV (ejemplo)'})}});
   db.inventories.push({id:uid(),name:'Control de noviembre',date:d1,zone:'Almacén principal',who:'Demo',start:d1+'T19:00:00.000Z',counts:c1,log:[],closed:d1+'T20:00:00.000Z'});
   const cur={id:uid(),name:'Control de diciembre',date:d2,zone:'Almacén principal',who:'Demo',start:nowIso(),counts:c2,log:[],closed:null};db.inventories.push(cur);
   const em=expectedMap(cur);db.products.forEach((p,i)=>{if(i<12)c2[p.ean]=Math.max(0,em[p.ean]-(i%4===1?Math.ceil(p.pack/2):i%5===2?p.pack:0)+(i===6?2:0))});db.activeInv=cur.id;
@@ -1179,13 +1208,13 @@ function sendText(text,subject,email,phone){const ph=String(phone||'').replace(/
   const s=$('#shTxt');if(s)s.onclick=async()=>{try{await navigator.share({title:subject,text:$('#dlgForm').t.value})}catch(e){}}}
 
 /* ---------- diálogo propio ---------- */
-const APPV='2.21';
+const APPV='2.22';
 const SAVE_ICON='<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/></svg>';
 function dialog(html,okText,onOk,sheet){const d=$('#dlg'),f=$('#dlgForm');d.classList.toggle('sheet',!!sheet);
   f.innerHTML=sheet?`<div class="sbar"><button value="cancel" formnovalidate>Cancelar</button><h3>${esc(sheet)}</h3><button value="ok" aria-label="${esc(okText)}" title="${esc(okText)}">${SAVE_ICON}</button></div><div class="sbody">${html}</div>`:html+`<div class="row" style="margin-top:16px;justify-content:flex-end"><button class="b alt" value="cancel" formnovalidate>Cancelar</button><button class="b" value="ok">${esc(okText)}</button></div>`;
   f.onsubmit=e=>{if(e.submitter&&e.submitter.value==='cancel')return;e.preventDefault();if(onOk(f)!==false)d.close()};d.showModal();const first=f.querySelector('input:not([type=checkbox]):not([type=radio]):not([type=hidden]):not(:disabled),textarea');if(first&&!first.value&&!sheet)first.focus();else if(sheet)f.querySelector('.sbar button').focus({preventScroll:true})}
 function infoDlg(){menu(false);dialog(`<div class="infw"><div class="infc"><img src="icon-192.png" alt=""><h2>Stock de bebidas</h2><p>Versión ${APPV}</p><p class="hint" style="margin-top:12px">Control de stock e inventario: contar con la cámara, cuadrar con ventas y compras, y compartir los resultados.</p><small>Hecha con bibliotecas de código abierto, cada una con su licencia: html5-qrcode, ZXing, SheetJS, Firebase y qrcode-generator. Los datos de productos que se buscan por internet vienen de Open Food Facts (licencia ODbL) y, si se configura, de la búsqueda web de Tavily.</small></div></div>`,'',()=>{},'Información');const sb=$('#dlg .sbar');sb.querySelector('[value=cancel]').textContent='Atrás';sb.querySelector('[value=ok]').style.visibility='hidden'}
-function helpDlg(){menu(false);const H=(t,p)=>`<div class="ssec">${t}</div>${p.map(x=>`<p>${x}</p>`).join('')}`;dialog(`<div class="hlp">${H('Empezar',['Menú → <b>Nuevo</b> crea un control de stock (un recuento). <b>Abrir…</b> muestra todos los controles y deja seguir uno o crear otro.'])}${H('Contar',['Apunta la cámara al código de barras: se lee solo, sin hacer foto, y suma 1 cada vez. En <b>Opciones del recuento</b> eliges contar de uno en uno o escribir la cantidad en cada lectura.','Abajo tienes tres botones: <b>teclear</b> el código, abrir la <b>cámara</b> y <b>elegir</b> el producto de la lista. También funciona un lector de códigos USB o Bluetooth.'])}${H('Cuadre',['Control anterior + compras − ventas = lo que debería haber. Si lo contado no coincide, sale el descuadre: <b>falta</b> o <b>sobra</b>. Las ventas y compras se cargan en <b>Ventas y compras</b> o en <b>Importar</b>.'])}${H('Importar y exportar',['Excel o CSV, con las mismas opciones en las dos pantallas. Todo lo que exportas se puede volver a importar. Con <b>Servidor</b> lo haces desde el navegador del ordenador.'])}${H('Varios móviles',['En <b>Usuarios y sincronización</b> conectas los móviles de la empresa: todos ven el mismo recuento al momento. Cada persona entra con su usuario y contraseña.'])}</div>`,'',()=>{},'Ayuda');const sb=$('#dlg .sbar');sb.querySelector('[value=cancel]').textContent='Atrás';sb.querySelector('[value=ok]').style.visibility='hidden'}
+function helpDlg(){menu(false);const H=(t,p)=>`<div class="ssec">${t}</div>${p.map(x=>`<p>${x}</p>`).join('')}`;dialog(`<div class="hlp">${H('Empezar',['Menú → <b>Nuevo</b> crea un control de stock (un recuento). <b>Abrir…</b> muestra todos los controles y deja seguir uno o crear otro.'])}${H('Contar',['Apunta la cámara al código de barras: se lee solo, sin hacer foto, y suma 1 cada vez. En <b>Opciones del recuento</b> eliges contar de uno en uno o escribir la cantidad en cada lectura.','Abajo tienes tres botones: <b>teclear</b> el código, abrir la <b>cámara</b> y <b>elegir</b> el producto de la lista. También funciona un lector de códigos USB o Bluetooth.'])}${H('Cuadre',['Control anterior + compras − ventas = lo que debería haber. Si lo contado no coincide, sale el descuadre: <b>falta</b> o <b>sobra</b>. Las ventas y compras se cargan en <b>Ventas y compras</b> o en <b>Importar</b>.'])}${H('Importar y exportar',['Excel o CSV, con las mismas opciones en las dos pantallas. Todo lo que exportas se puede volver a importar. Con <b>Servidor</b> lo haces desde el navegador del ordenador.'])}${H('Agentes',['Menú → <b>Agentes</b> analiza tus ventas, compras y controles: qué pedir y qué no, el pedido al proveedor, cómo evoluciona la demanda, la previsión de los próximos meses, las ventas mensuales y los descuadres que se repiten. Cuantas más ventas cargues, mejor calculan.'])}${H('Varios móviles',['En <b>Usuarios y sincronización</b> conectas los móviles de la empresa: todos ven el mismo recuento al momento. Cada persona entra con su usuario y contraseña.'])}</div>`,'',()=>{},'Ayuda');const sb=$('#dlg .sbar');sb.querySelector('[value=cancel]').textContent='Atrás';sb.querySelector('[value=ok]').style.visibility='hidden'}
 function undoToast(m,undo){const t=$('#toast');t.innerHTML=esc(m)+' · <u>Deshacer</u>';t.style.pointerEvents='auto';t.classList.add('on');t.onclick=()=>{undo();t.classList.remove('on')};clearTimeout(t._h);t._h=setTimeout(()=>{t.classList.remove('on');t.style.pointerEvents='none';t.onclick=null},5000)}
 
 /* ---------- sincronización en tiempo real (Firebase Firestore) ---------- */
@@ -1354,7 +1383,170 @@ function renderUsers(){const c=$('#usersCard'),b=$('#usersBody');
 
 const confirmShared=(msg,fn)=>root?dialog(`<h3 style="margin-top:0">Afecta a todos los móviles</h3><p>${msg}</p>`,'Continuar',fn):fn();
 
-const render={conf:()=>{},imp:()=>{syncCsvUi();srvUi()},exp:renderExp,cfg:renderCfg,prods:renderProds,opts:()=>{if(!activeInv())return show('scan');renderLast();locUi()},scan:renderScan,stock:renderStock,cmp:renderCmp,mov:renderMov,more:renderMore};
+/* ---------- agentes: stock, pedidos, demanda, previsión, ventas, descuadres ---------- */
+const AG0={lead:3,review:7,safety:3,excess:60};
+const agc=()=>Object.assign({},AG0,cfg().agt||{});
+const dbt=(a,b)=>Math.round((new Date(b+'T12:00:00')-new Date(a+'T12:00:00'))/864e5);
+const MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'],MESL=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const ym=d=>d.slice(0,7),ymAdd=(m,n)=>{let y=+m.slice(0,4),k=+m.slice(5,7)-1+n;y+=Math.floor(k/12);k=((k%12)+12)%12;return y+'-'+String(k+1).padStart(2,'0')};
+const ymL=m=>MES[+m.slice(5,7)-1]+' '+m.slice(2,4),ymLL=m=>MESL[+m.slice(5,7)-1]+' '+m.slice(0,4);
+const f1=n=>Number(n||0).toLocaleString('es-ES',{maximumFractionDigits:1});
+const pct=n=>n==null||!isFinite(n)?'—':(n>0?'+':'')+Math.round(n*100)+' %';
+const pv=p=>p.price||p.cost||0;
+const orders=()=>(cfg().orders||[]);
+function agData(){const t=today(),S={},M={},a=agc();
+  for(const v of db.movements){if(v.type!=='venta')continue;const q=Number(v.qty)||0;(S[v.ean]||(S[v.ean]=[])).push(v);const k=ym(v.date);(M[v.ean]||(M[v.ean]={}))[k]=((M[v.ean]||{})[k]||0)+q}
+  const pend={};for(const o of orders())for(const l of o.lines)pend[l.ean]=(pend[l.ean]||0)+l.qty;
+  const sm=stockMap(),rows=[];
+  for(const p of db.products){const L=S[p.ean]||[];let first=null,last=null;for(const v of L){if(!first||v.date<first)first=v.date;if(!last||v.date>last)last=v.date}
+    const span=first?Math.max(7,Math.min(56,dbt(first,t)+1)):0,half=Math.min(28,span);let r=0,o=0;
+    for(const v of L){if(v.date>t||dbt(v.date,t)>=span)continue;const q=Number(v.qty)||0;if(dbt(v.date,t)<half)r+=q;else o+=q}
+    const rec=half?r/half:0,old=span>half?o/(span-half):null,d=old==null?rec:rec*.6+old*.4;
+    const s=sm[p.ean]||0,pe=pend[p.ean]||0,pack=p.pack>1?p.pack:1,ss=Math.max(p.min||0,d*a.safety),rop=d*a.lead+ss,target=d*(a.lead+a.review)+ss,cover=d>0?s/d:Infinity,idle=last?dbt(last,t):null;
+    let st,why,qty=0;const U=' '+unitOf(p);
+    if(d>0){const cov=`Vende ${f1(d)}${U}/día y quedan ${num(rq(s))}${U}${isFinite(cover)?` (${f1(Math.max(0,cover))} días)`:''}`+(pe?`, más ${num(pe)} ya pedidas`:'')+'.';
+      if(s<=0&&pe<=0){st='rotura';why='Sin stock y se sigue vendiendo: pídelo ya.'}
+      else if(s+pe<=rop){st='pedir';why=`${cov} Con ${a.lead} días de entrega hay que pedir al bajar de ${num(Math.ceil(rop))}.`}
+      else if(s+pe<=rop+d*a.review){st='pronto';why=`${cov} Llegará al punto de pedido (${num(Math.ceil(rop))}) antes del próximo pedido: inclúyelo.`}
+      else if(cover>a.excess){st='exceso';why=`${cov} Hay para más de ${a.excess} días: no pedir.`}
+      else{st='bien';why=`${cov} No hace falta pedir.`}
+      if(st==='rotura'||st==='pedir'||st==='pronto')qty=Math.max(0,target-s-pe)}
+    else if(s>0&&(idle==null||idle>=60)){st='parado';why=idle==null?`Hay ${num(s)}${U} y no tiene ventas registradas: no pedir.`:`Hay ${num(s)}${U} y no se vende desde hace ${idle} días: no pedir y plantéate liquidarlo.`}
+    else if(s+pe<=(p.min||0)&&(p.min||0)>0){st='pedir';why=`Sin ventas recientes para calcular: está en ${num(s)}${U}, por debajo del mínimo (${num(p.min)}).`;qty=Math.max((p.min||0)*2-s-pe,pack)}
+    else{st='bien';why=s>0?`Hay ${num(s)}${U}. Sin ventas recientes: no pedir.`:'Sin stock ni ventas: no hace falta pedir.'}
+    if(qty>0)qty=Math.ceil(qty/pack)*pack;
+    rows.push({p,s,pe,d,rec,old,ss,rop,target,cover,idle,st,why,qty,pack,months:M[p.ean]||{}})}
+  return{t,rows,a}}
+const STA={rotura:['low','Sin stock'],pedir:['low','Pedir ya'],pronto:['over','Pedir pronto'],bien:['ok','Bien'],exceso:['over','Exceso'],parado:['','Parado']};
+const stag=s=>`<span class="tag ${STA[s][0]}">${STA[s][1]}</span>`;
+/* previsión mensual de un producto */
+function fcast(months,t,d){const cm=ym(t),keys=Object.keys(months).filter(k=>k<cm).sort();
+  if(!keys.length)return{m:d>0?'Ritmo de ventas actual':'Sin datos',f:[1,2,3].map(()=>d*30)};
+  const y=[];for(let k=keys[0];k<cm;k=ymAdd(k,1))y.push(months[k]||0);const n=y.length;
+  if(n>=13){const g0=y.slice(-3).reduce((a,b)=>a+b,0),g1=y.slice(-15,-12).reduce((a,b)=>a+b,0);const g=g1>0?Math.min(2,Math.max(.5,g0/g1)):1;
+    return{m:'Mismo mes del año pasado × tendencia ('+pct(g-1)+')',f:[0,1,2].map(h=>Math.max(0,(y[n-12+h]??y[n-1])*g))}}
+  if(n>=3){let L=y[0],T=0;const al=.5,be=.3,ph=.8;for(let i=1;i<n;i++){const L0=L;L=al*y[i]+(1-al)*(L+ph*T);T=be*(L-L0)+(1-be)*ph*T}
+    return{m:'Media ponderada con tendencia',f:[1,2,3].map(h=>{let s=0;for(let i=1;i<=h;i++)s+=ph**i;return Math.max(0,L+s*T)})}}
+  const av=y.reduce((a,b)=>a+b,0)/n,base=d>0?(av+d*30)/2:av;return{m:'Media de los meses con ventas',f:[1,2,3].map(()=>base)}}
+let agTab='res';
+function agGo(t){agTab=t;renderAgt();scrollTo(0,0)}
+$('#agTabs').onclick=e=>{const b=e.target.closest('[data-t]');if(b)agGo(b.dataset.t)};
+function renderAgt(){document.querySelectorAll('#agTabs button').forEach(b=>{const on=b.dataset.t===agTab;b.classList.toggle('on',on);b.setAttribute('aria-selected',on);if(on)b.scrollIntoView({block:'nearest',inline:'nearest'})});const D=agData();
+  const B=$('#agBody');B.onclick=null;B.innerHTML=({res:agRes,stk:agStk,ped:agPed,dem:agDem,prev:agPrev,ven:agVen,desc:agDesc})[agTab](D);
+  ({stk:agStkUi,ped:agPedUi,ven:agVenUi,res:agResUi,desc:()=>{const b=$('#agCmp');if(b)b.onclick=()=>show('cmp')}})[agTab]?.(D)}
+const KP=(v,l,c='')=>`<div class="kpi ${c}"><b>${v}</b><span>${l}</span></div>`;
+const NOV='<p class="hint" style="padding:8px 4px">Aún no hay ventas registradas. Cárgalas en <b>Ventas y compras</b> o en <b>Importar</b> y los agentes empezarán a calcular.</p>';
+/* --- Ventas mensuales (datos comunes) --- */
+function monthly(){const M={};for(const v of db.movements){if(v.type!=='venta')continue;const p=byCode(v.ean)||{};const k=ym(v.date),q=Number(v.qty)||0;const o=M[k]||(M[k]={u:0,e:0,c:0,cat:{},pr:{}});o.u+=q;o.e+=q*pv(p);o.c+=q*(p.cost||0);const c=p.cat||'Sin categoría';o.cat[c]=(o.cat[c]||0)+q*pv(p);o.pr[v.ean]=(o.pr[v.ean]||0)+q}return M}
+/* --- Resumen --- */
+function agRes(D){const R=D.rows,n=s=>R.filter(r=>r.st===s).length,buy=R.filter(r=>r.qty>0),cost=buy.reduce((a,r)=>a+r.qty*(r.p.cost||0),0);
+  const M=monthly(),cm=ym(D.t),pm=ymAdd(cm,-1),day=+D.t.slice(8,10),dim=new Date(+cm.slice(0,4),+cm.slice(5,7),0).getDate();
+  const cur=M[cm]||{e:0,u:0},prev=M[pm]||{e:0,u:0},proj=cur.e/day*dim;
+  let fu=0,fe=0;for(const r of R){const f=fcast(r.months,D.t,r.d).f[0];fu+=f;fe+=f*pv(r.p)}
+  const up=R.filter(r=>r.old&&r.rec>r.old*1.15&&r.rec*28>=3).length,dn=R.filter(r=>r.old&&r.rec<r.old*.85).length;
+  const ds=descData(),last=ds.last;
+  const C=(t,tag,ttl,txt)=>`<button type="button" class="agc" data-go="${t}"><h3>${ttl}${tag}</h3><p>${txt}</p></button>`;
+  return `<div class="kpis">${KP(n('rotura')+n('pedir'),'para pedir ya',n('rotura')+n('pedir')?'bad':'good')}${KP(eur(cur.e),'ventas de '+MESL[+cm.slice(5,7)-1])}${KP(eur(fe),'previsión '+MESL[+ymAdd(cm,1).slice(5,7)-1])}${KP(last?eur(-last.loss):'—','descuadre último control',last&&last.loss>0?'bad':'')}</div>
+  ${C('stk',n('rotura')?'<span class="tag low">'+n('rotura')+' sin stock</span>':'','Agente de stock',`${n('rotura')} sin stock, ${n('pedir')} para pedir ya, ${n('pronto')} para pedir pronto, ${n('exceso')} con exceso y ${n('parado')} parados. ${n('bien')} están bien.`)}
+  ${C('ped',buy.length?'<span class="tag low">'+buy.length+'</span>':'','Agente de pedidos',buy.length?`Pedido sugerido: ${buy.length} productos, ${eur(cost)} a coste.`+(orders().length?` Hay ${orders().length} pedido(s) pendientes de recibir.`:''):'No hace falta pedir nada ahora.'+(orders().length?` Hay ${orders().length} pedido(s) pendientes de recibir.`:''))}
+  ${C('dem','','Agente de demanda',`Últimas 4 semanas: ${up} productos venden más y ${dn} venden menos que las 4 anteriores.`)}
+  ${C('prev','','Agente de previsiones',`Para ${MESL[+ymAdd(cm,1).slice(5,7)-1]} se esperan unas ${num(Math.round(fu))} unidades (${eur(fe)}).`)}
+  ${C('ven','','Agente de ventas',`${MESL[+cm.slice(5,7)-1][0].toUpperCase()+MESL[+cm.slice(5,7)-1].slice(1)} va en ${eur(cur.e)}; a este ritmo cerrará en ${eur(proj)}`+(prev.e?` (${pct(proj/prev.e-1)} frente a ${MESL[+pm.slice(5,7)-1]}).`:'.'))}
+  ${C('desc',last&&last.n?'<span class="tag low">'+last.n+'</span>':'','Agente de descuadres',last?`En el último cuadre (${esc(last.name)}) faltan ${last.n} productos por ${eur(last.loss)}.`+(ds.rep.length?` ${ds.rep.length} productos fallan de forma repetida.`:''):'Hace falta un control terminado y otro posterior para comparar.')}
+  <div class="row" style="margin-top:4px"><button class="b" id="agShare">Enviar resumen</button></div>`}
+function agResUi(D){document.querySelectorAll('#agBody [data-go]').forEach(b=>b.onclick=()=>agGo(b.dataset.go));
+  $('#agShare').onclick=()=>{const R=D.rows,L=R.filter(r=>r.st==='rotura'||r.st==='pedir'),c=db.contacts;sendText(`Resumen de stock ${fdate(D.t)}${c.cName?' · '+c.cName:''}\n\n`+$('#agBody').innerText.split('\n').filter(x=>x.trim()&&x!=='Enviar resumen').slice(0,40).join('\n')+(L.length?'\n\nPedir ya:\n'+L.map(r=>`• ${label(r.p)}: quedan ${num(r.s)}`).join('\n'):''),'Resumen de los agentes',c.cEmail,c.cPhone)}}
+/* --- Stock --- */
+let agF='act';
+function agStk(D){const ord={rotura:0,pedir:1,pronto:2,exceso:3,parado:4,bien:5};const R=[...D.rows].sort((a,b)=>ord[a.st]-ord[b.st]||(a.cover-b.cover)||label(a.p).localeCompare(label(b.p)));
+  const F={act:r=>r.st!=='bien',pedir:r=>r.qty>0,no:r=>r.st==='exceso'||r.st==='parado',all:()=>true}[agF],a=D.a,L=R.filter(F);
+  const sel=`<select id="agF" style="width:auto"><option value="act">Lo que requiere atención</option><option value="pedir">Hay que pedir</option><option value="no">No pedir (exceso o parado)</option><option value="all">Todos</option></select>`;
+  const n=s=>D.rows.filter(r=>r.st===s).length;
+  return `<div class="kpis">${KP(n('rotura'),'sin stock',n('rotura')?'bad':'')}${KP(n('pedir')+n('pronto'),'pedir ya o pronto',n('pedir')?'bad':'')}${KP(n('exceso'),'con exceso')}${KP(n('parado'),'parados')}</div>
+  <div class="agc"><div class="row">${sel}</div><ul class="agl">${L.map(r=>`<li>${thumb(r.p)}<div class="agm"><b>${esc(label(r.p))}</b><small>${esc(r.why)}</small></div><div class="agq">${stag(r.st)}${r.qty?`<br><small>pedir ${num(r.qty)}</small>`:''}</div></li>`).join('')||'<li class="hint">Nada en esta lista.</li>'}</ul></div>
+  <div class="agc"><h3>Cómo decide</h3><p><b>Demanda diaria</b>: ventas de las últimas 4 semanas (60 %) y de las 4 anteriores (40 %).<br><b>Stock de seguridad</b>: el mayor entre el mínimo del producto y ${a.safety} días de ventas.<br><b>Punto de pedido</b>: ventas durante los ${a.lead} días de entrega + seguridad. Si el stock (más lo ya pedido) baja de ahí, hay que pedir.<br><b>Cuánto pedir</b>: hasta cubrir ${a.lead+a.review} días (entrega + días entre pedidos) + seguridad, en cajas completas.<br><b>Exceso</b>: más de ${a.excess} días de venta. <b>Parado</b>: con stock y sin ventas en 60 días.</p>
+  <div class="agpar" data-r="responsable"><label>Días de entrega del proveedor<input type="number" min="0" id="agLead" value="${a.lead}"></label><label>Días entre pedidos<input type="number" min="1" id="agRev" value="${a.review}"></label><label>Días de seguridad<input type="number" min="0" id="agSaf" value="${a.safety}"></label><label>Exceso a partir de (días)<input type="number" min="7" id="agExc" value="${a.excess}"></label></div></div>`}
+function agStkUi(){$('#agF').value=agF;$('#agF').onchange=e=>{agF=e.target.value;renderAgt()};
+  for(const [id,k] of [['agLead','lead'],['agRev','review'],['agSaf','safety'],['agExc','excess']])$('#'+id).onchange=e=>{const v=Math.max(0,Math.round(Number(e.target.value)||0));setCfg({agt:Object.assign({},agc(),{[k]:v})});renderAgt();toast('Guardado')};applyRole()}
+/* --- Pedidos --- */
+let agQ={};
+function agPed(D){const L=D.rows.filter(r=>r.qty>0).sort((a,b)=>(a.st==='rotura'?0:a.st==='pedir'?1:2)-(b.st==='rotura'?0:b.st==='pedir'?1:2)||label(a.p).localeCompare(label(b.p)));agQ={};for(const r of L)agQ[r.p.ean]=r.qty;
+  const O=orders();
+  return `<div class="agc"><h3>Pedido sugerido</h3><p>Calculado por el agente de stock. Cambia las cantidades si quieres; se redondean a cajas completas.</p>
+  <ul class="agl" id="agPL">${L.map(r=>`<li><div class="agm"><b>${esc(label(r.p))}</b><small>${stag(r.st)} Stock ${num(r.s)} · vende ${f1(r.d)}/día${r.pack>1?` · caja de ${r.pack}`:''}${r.p.cost?' · '+eur(r.p.cost)+'/ud':''}</small></div><input class="agin" type="number" min="0" step="${r.pack}" inputmode="numeric" data-e="${esc(r.p.ean)}" value="${r.qty}" aria-label="Cantidad de ${esc(label(r.p))}"></li>`).join('')||'<li class="hint">No hace falta pedir nada ahora.</li>'}</ul>
+  ${L.length?`<p id="agPT" style="font-weight:700;color:var(--ink)"></p><div class="row"><button class="b" id="agSend">Enviar al proveedor y guardar</button><button class="b alt" id="agSave">Solo guardar como pedido</button><button class="b alt" id="agXls">Excel</button></div><p class="hint">Proveedor: ${esc(db.contacts.sEmail||db.contacts.sPhone||'sin datos — ponlos en Usuarios y sincronización')}</p>`:''}</div>
+  <div class="agc"><h3>Pedidos pendientes de recibir</h3>${O.length?`<ul class="agl">${O.map(o=>`<li><div class="agm"><b>Pedido del ${fdate(o.date)}</b><small>${o.lines.map(l=>esc(label(byCode(l.ean)||{name:l.ean}))+' × '+num(l.qty)).join(' · ')}</small></div><div class="agq"><button class="b sm" data-rec="${o.id}">Recibido</button><br><button class="b alt sm" data-del="${o.id}" style="margin-top:6px">Anular</button></div></li>`).join('')}</ul><p>Al marcarlo como recibido se apuntan las compras con fecha de hoy. Mientras está pendiente, el agente de stock lo tiene en cuenta y no lo vuelve a pedir.</p>`:'<p>No hay pedidos pendientes.</p>'}</div>`}
+function agLines(){const out=[];document.querySelectorAll('#agPL [data-e]').forEach(i=>{const p=byCode(i.dataset.e),pk=p&&p.pack>1?p.pack:1;let q=Math.max(0,Number(i.value)||0);q=Math.ceil(q/pk)*pk;if(q>0)out.push({ean:i.dataset.e,qty:q})});return out}
+function agPedUi(D){const tot=()=>{const L=agLines();$('#agPT')&&($('#agPT').textContent=`${L.length} productos · ${num(L.reduce((a,l)=>a+l.qty,0))} uds · ${eur(L.reduce((a,l)=>a+l.qty*((byCode(l.ean)||{}).cost||0),0))} a coste`)};tot();
+  $('#agPL').oninput=tot;$('#agPL').onchange=e=>{const i=e.target.closest('[data-e]');if(!i)return;const p=byCode(i.dataset.e),pk=p&&p.pack>1?p.pack:1;i.value=Math.ceil(Math.max(0,Number(i.value)||0)/pk)*pk;tot()};
+  const keep=()=>{const L=agLines();if(!L.length){toast('Todas las cantidades están a 0');return null}const o={id:uid(),date:today(),lines:L};setCfg({orders:[...orders(),o]});return o};
+  const txt=o=>{const c=db.contacts;return `Pedido ${c.cName?'de '+c.cName+' ':''}${fdate(o.date)}\n\n`+o.lines.map(l=>{const p=byCode(l.ean)||{name:l.ean},pk=p.pack>1?p.pack:1;return `• ${label(p)} (${p.ref||l.ean}): ${num(l.qty)} uds${pk>1?' = '+num(l.qty/pk)+' cajas':''}`}).join('\n')};
+  const s=$('#agSend');if(s){s.onclick=()=>{const o=keep();if(!o)return;renderAgt();sendText(txt(o),'Pedido al proveedor',db.contacts.sEmail,db.contacts.sPhone)};
+    $('#agSave').onclick=()=>{if(keep()){renderAgt();toast('Pedido guardado')}};
+    $('#agXls').onclick=()=>{const L=agLines(),wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(L.map(l=>{const p=byCode(l.ean)||{},pk=p.pack>1?p.pack:1;return{Codigo:l.ean,Referencia:p.ref||'',Producto:p.name||'',Formato:p.format||'',Unidades:l.qty,Cajas:l.qty/pk,'Coste ud':p.cost||0,'Total coste':Math.round(l.qty*(p.cost||0)*100)/100}})),'Pedido');xlsOut(wb,`pedido-${today()}.xlsx`,'Pedido')}}
+  $('#agBody').onclick=e=>{const r=e.target.closest('[data-rec]'),d=e.target.closest('#agBody [data-del]');
+    if(r){const o=orders().find(x=>x.id===r.dataset.rec);if(!o)return;const dt=today();for(const l of o.lines)db.movements.push({id:uid(),ts:nowIso(),date:dt,type:'entrada',ean:l.ean,qty:l.qty,note:'Pedido del '+fdate(o.date)});setCfg({orders:orders().filter(x=>x.id!==o.id)});renderAgt();toast('Compras apuntadas')}
+    else if(d){const old=orders();setCfg({orders:old.filter(x=>x.id!==d.dataset.del)});renderAgt();undoToast('Pedido anulado',()=>{setCfg({orders:old});renderAgt()})}}}
+/* --- Demanda --- */
+function agDem(D){const R=D.rows.filter(r=>(r.months&&Object.keys(r.months).length)||r.d>0);if(!R.length)return NOV;
+  const t=D.t,w=(a,b)=>{let s=0;for(const v of db.movements)if(v.type==='venta'){const k=dbt(v.date,t);if(k>=a&&k<b)s+=(Number(v.qty)||0)*pv(byCode(v.ean)||{})}return s};const e1=w(0,28),e0=w(28,56);
+  const r90={};for(const v of db.movements)if(v.type==='venta'&&dbt(v.date,t)<90&&dbt(v.date,t)>=0){const p=byCode(v.ean)||{};r90[v.ean]=(r90[v.ean]||0)+(Number(v.qty)||0)*pv(p)}
+  const tot=Object.values(r90).reduce((a,b)=>a+b,0),abc={};let acc=0;for(const [e,x] of Object.entries(r90).sort((a,b)=>b[1]-a[1])){acc+=x;abc[e]=acc<=tot*.8||acc-x===0?'A':acc<=tot*.95?'B':'C'}
+  const ch=r=>r.old?r.rec/r.old-1:null,U=R.filter(r=>r.old&&ch(r)>.15&&r.rec*28>=3).sort((a,b)=>ch(b)-ch(a)),Dn=R.filter(r=>r.old&&ch(r)<-.15).sort((a,b)=>ch(a)-ch(b));
+  const top=R.filter(r=>r90[r.p.ean]).sort((a,b)=>r90[b.p.ean]-r90[a.p.ean]).slice(0,8),mx=top.length?r90[top[0].p.ean]:1;
+  const wd=[0,0,0,0,0,0,0],wn=new Set();for(const v of db.movements)if(v.type==='venta'&&dbt(v.date,t)<91&&dbt(v.date,t)>=0){wd[new Date(v.date+'T12:00:00').getDay()]+=Number(v.qty)||0;wn.add(v.date)}
+  const DN=['dom','lun','mar','mié','jue','vie','sáb'],wm=Math.max(...wd,1),cnt=k=>Object.values(abc).filter(x=>x===k).length;
+  const li=(r,x)=>`<li><div class="agm"><b>${esc(label(r.p))}</b><small>${f1(r.old*7)} → ${f1(r.rec*7)} ${esc(unitOf(r.p))}/semana</small></div><div class="agq ${x<0?'neg':'pos'}">${pct(x)}</div></li>`;
+  return `<div class="kpis">${KP(eur(e1),'ventas 4 últimas semanas')}${KP(pct(e0?e1/e0-1:null),'frente a las 4 anteriores',e0&&e1<e0?'bad':'good')}${KP(cnt('A'),'productos A (80 % de las ventas)')}${KP(R.filter(r=>r.st==='parado').length,'sin ventas en 60 días')}</div>
+  <div class="agc"><h3>Lo que más se vende (90 días)</h3><div class="bars">${top.map(r=>`<div><span>${esc(label(r.p))}</span><i style="width:${Math.max(2,r90[r.p.ean]/mx*100)}%"></i><span>${eur(r90[r.p.ean])}</span></div>`).join('')}</div></div>
+  <div class="agc"><h3>Sube la demanda</h3><ul class="agl">${U.slice(0,8).map(r=>li(r,ch(r))).join('')||'<li class="hint">Ningún producto sube más de un 15 %.</li>'}</ul></div>
+  <div class="agc"><h3>Baja la demanda</h3><ul class="agl">${Dn.slice(0,8).map(r=>li(r,ch(r))).join('')||'<li class="hint">Ningún producto baja más de un 15 %.</li>'}</ul></div>
+  ${wn.size>=14?`<div class="agc"><h3>Qué días se vende más</h3><div class="bars">${[1,2,3,4,5,6,0].map(i=>`<div><span>${DN[i]}</span><i style="width:${Math.max(2,wd[i]/wm*100)}%"></i><span>${num(wd[i])}</span></div>`).join('')}</div><p>Unidades vendidas por día de la semana en los últimos 3 meses.</p></div>`:''}
+  <div class="agc"><h3>Clasificación ABC</h3><p><b>A</b>: los productos que suman el 80 % de las ventas en euros; que nunca falten. <b>B</b>: el siguiente 15 %. <b>C</b>: el 5 % restante; no conviene tener mucho stock.</p><ul class="agl">${['A','B','C'].map(k=>`<li><div class="agm"><b>${k} · ${cnt(k)} productos</b><small>${Object.entries(abc).filter(x=>x[1]===k).map(x=>esc(label(byCode(x[0])||{name:x[0]}))).slice(0,12).join(', ')||'—'}</small></div></li>`).join('')}</ul></div>`}
+/* --- Previsión --- */
+function chart(bars){const mx=Math.max(...bars.map(b=>b.v),1);return `<div class="chart">${bars.map(b=>`<div><em>${b.l2||''}</em><i class="${b.c||''}" style="height:${Math.max(.5,b.v/mx*100)}%" title="${esc(b.t||'')}"></i></div>`).join('')}</div><div class="chartx">${bars.map(b=>`<span>${b.l}</span>`).join('')}</div>`}
+function agPrev(D){const M=monthly(),cm=ym(D.t);if(!Object.keys(M).length)return NOV;
+  const F=D.rows.map(r=>{const f=fcast(r.months,D.t,r.d);return{r,f}});const tot=[0,1,2].map(h=>F.reduce((a,x)=>a+x.f.f[h]*pv(x.r.p),0)),totu=[0,1,2].map(h=>F.reduce((a,x)=>a+x.f.f[h],0));
+  const k0=ymAdd(cm,-11),bars=[];for(let k=k0;k<cm;k=ymAdd(k,1))bars.push({l:ymL(k),v:(M[k]||{}).e||0,t:eur((M[k]||{}).e||0)});
+  bars.push({l:ymL(cm),v:(M[cm]||{}).e||0,c:'pt',t:'En curso: '+eur((M[cm]||{}).e||0)});
+  for(let h=0;h<3;h++)bars.push({l:ymL(ymAdd(cm,h+1)),v:tot[h],c:'fc',t:'Previsión '+eur(tot[h])});
+  const rows=F.filter(x=>x.f.f[0]>0||x.r.s>0).sort((a,b)=>b.f.f[0]*pv(b.r.p)-a.f.f[0]*pv(a.r.p));
+  const out=x=>{const d=x.f.f[0]/30;if(d<=0)return'—';const k=Math.floor(x.r.s/d);return k<=0?'<b class="neg">ya</b>':k>120?'+4 meses':fdate(addDay(D.t,k))};
+  return `<div class="kpis">${[0,1,2].map(h=>KP(eur(tot[h]),MESL[+ymAdd(cm,h+1).slice(5,7)-1]+' · '+num(Math.round(totu[h]))+' uds')).join('')}</div>
+  <div class="agc"><h3>Ventas por mes y previsión (€)</h3>${chart(bars)}<div class="legend"><span><i></i>Real</span><span><i class="fc"></i>Previsión</span><span><i style="opacity:.45"></i>Mes en curso</span></div></div>
+  <div class="agc"><h3>Previsión por producto (unidades)</h3><ul class="agl">${rows.map(x=>`<li>${thumb(x.r.p)}<div class="agm"><b>${esc(label(x.r.p))}</b><small>${x.f.f.map((v,h)=>MES[+ymAdd(cm,h+1).slice(5,7)-1]+' <b style="display:inline;color:var(--ink)">'+num(Math.round(v))+'</b>').join(' · ')}</small><small>Stock ${num(x.r.s)} · se acaba: ${out(x)}</small><small>${esc(x.f.m)}</small></div></li>`).join('')}</ul>
+  <p>Con más de un año de ventas usa el mismo mes del año anterior, corregido por cómo van los últimos 3 meses frente a los mismos del año pasado (estacionalidad: verano, Navidad…). Con menos historia, una media que da más peso a los meses recientes y sigue la tendencia.</p></div>`}
+/* --- Ventas --- */
+let agM='';
+function agVen(D){const M=monthly(),ks=Object.keys(M).sort();if(!ks.length)return NOV;if(!agM||!M[agM])agM=ks[ks.length-1];
+  const o=M[agM],pm=M[ymAdd(agM,-1)],py=M[ymAdd(agM,-12)],mg=o.e-o.c;
+  const last=ks.slice(-12),cats=Object.entries(o.cat).sort((a,b)=>b[1]-a[1]),cmx=cats.length?cats[0][1]:1,tops=Object.entries(o.pr).sort((a,b)=>b[1]-a[1]).slice(0,10);
+  return `<div class="agc"><div class="row"><select id="agM" style="width:auto">${[...ks].reverse().map(k=>`<option value="${k}">${ymLL(k)}</option>`).join('')}</select></div></div>
+  <div class="kpis">${KP(eur(o.e),'ventas')}${KP(num(o.u),'unidades')}${KP(eur(mg),'margen ('+(o.e?Math.round(mg/o.e*100):0)+' %)','good')}${KP(pct(pm&&pm.e?o.e/pm.e-1:null),'frente al mes anterior',pm&&o.e<pm.e?'bad':'')}${KP(pct(py&&py.e?o.e/py.e-1:null),'frente al año pasado',py&&o.e<py.e?'bad':'')}</div>
+  <div class="agc"><h3>Últimos meses</h3>${chart(last.map(k=>({l:ymL(k),v:M[k].e,c:k===agM?'':'pt',t:eur(M[k].e)})))}
+  <div class="scroll"><table class="stack" style="margin-top:10px"><thead><tr><th>Mes</th><th class="r">Unidades</th><th class="r">Ventas</th><th class="r">Margen</th><th class="r">Vs. mes anterior</th></tr></thead><tbody>${[...last].reverse().map(k=>{const x=M[k],p=M[ymAdd(k,-1)];return `<tr><td>${ymLL(k)}</td><td class="r">${num(x.u)}</td><td class="r">${eur(x.e)}</td><td class="r">${eur(x.e-x.c)}</td><td class="r">${pct(p&&p.e?x.e/p.e-1:null)}</td></tr>`}).join('')}</tbody></table></div></div>
+  <div class="agc"><h3>Por categoría · ${ymLL(agM)}</h3><div class="bars">${cats.map(([c,v])=>`<div><span>${esc(c)}</span><i style="width:${Math.max(2,v/cmx*100)}%"></i><span>${eur(v)}</span></div>`).join('')}</div></div>
+  <div class="agc"><h3>Los 10 más vendidos · ${ymLL(agM)}</h3><ul class="agl">${tops.map(([e,q])=>{const p=byCode(e)||{name:e};return `<li><div class="agm"><b>${esc(label(p))}</b></div><div class="agq">${num(q)} ${esc(unitOf(p))}</div></li>`}).join('')}</ul></div>
+  <div class="row"><button class="b alt" id="agVx">Excel de ventas por mes</button></div>
+  <p class="hint">Ventas valoradas al PVP de la ficha (al coste si no tiene PVP); margen = PVP − coste.</p>`}
+function agVenUi(){$('#agM').value=agM;$('#agM').onchange=e=>{agM=e.target.value;renderAgt()};
+  $('#agVx').onclick=()=>{const M=monthly(),ks=Object.keys(M).sort(),wb=XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(ks.map(k=>({Mes:k,Unidades:M[k].u,Ventas:Math.round(M[k].e*100)/100,Coste:Math.round(M[k].c*100)/100,Margen:Math.round((M[k].e-M[k].c)*100)/100}))),'Por mes');
+    XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(db.products.map(p=>{const o={Codigo:p.ean,Producto:label(p),Categoria:p.cat||''};for(const k of ks)o[k]=(M[k].pr[p.ean]||0);return o})),'Unidades por producto');
+    xlsOut(wb,`ventas-mensuales-${today()}.xlsx`,'Ventas mensuales')}}
+/* --- Descuadres --- */
+function descData(){const C=controls().filter(i=>i.closed&&prevControl(i)).slice(-6),per={};let last=null;
+  for(const inv of C){const r=cuadre(inv,false).rows,f=r.filter(x=>x.st==='falta');const loss=-f.reduce((a,x)=>a+x.val,0);last={name:inv.name,date:cdate(inv),n:f.length,loss,rows:f};for(const x of f){const o=per[x.e]||(per[x.e]={p:x.p,n:0,q:0,v:0});o.n++;o.q+=-x.d;o.v+=-x.val}}
+  const rep=Object.values(per).filter(o=>o.n>=2).sort((a,b)=>b.n-a.n||b.v-a.v);return{C,last,rep,per}}
+function agDesc(){const ds=descData(),t=today();if(!ds.C.length)return '<p class="hint" style="padding:8px 4px">Hace falta al menos un control terminado con otro control terminado antes para poder comparar. Cuando termines el próximo control, aquí verás los descuadres.</p>';
+  let mv=0;for(const v of db.movements)if(v.type==='merma'&&dbt(v.date,t)<90&&dbt(v.date,t)>=0)mv+=(Number(v.qty)||0)*((byCode(v.ean)||{}).cost||0);
+  const tl=Object.values(ds.per).reduce((a,o)=>a+o.v,0),top=Object.values(ds.per).sort((a,b)=>b.v-a.v).slice(0,8),mx=top.length?top[0].v:1;
+  return `<div class="kpis">${KP(eur(ds.last.loss),'falta en '+esc(ds.last.name),ds.last.loss>0?'bad':'good')}${KP(eur(tl),'faltas en los últimos '+ds.C.length+' cuadres',tl>0?'bad':'')}${KP(ds.rep.length,'productos que fallan varias veces',ds.rep.length?'bad':'')}${KP(eur(mv),'mermas apuntadas (90 días)')}</div>
+  <div class="agc"><h3>Fallan de forma repetida</h3><ul class="agl">${ds.rep.slice(0,10).map(o=>`<li><div class="agm"><b>${esc(label(o.p))}</b><small>Falta en ${o.n} de los últimos ${ds.C.length} cuadres: ${num(o.q)} ${esc(unitOf(o.p))} en total. Revisa cómo se registran las ventas, las roturas y dónde se guarda.</small></div><div class="agq neg">${eur(o.v)}</div></li>`).join('')||'<li class="hint">Ningún producto falta en más de un cuadre.</li>'}</ul></div>
+  <div class="agc"><h3>Dónde más se pierde (€)</h3><div class="bars">${top.map(o=>`<div><span>${esc(o.p.name)}</span><i style="width:${Math.max(2,o.v/mx*100)}%"></i><span>${eur(o.v)}</span></div>`).join('')||'<p>Sin faltas.</p>'}</div></div>
+  <div class="agc"><h3>Último cuadre · ${esc(ds.last.name)} (${fdate(ds.last.date)})</h3><ul class="agl">${ds.last.rows.slice(0,10).map(x=>`<li><div class="agm"><b>${esc(label(x.p))}</b><small>Debería haber ${num(x.exp)}, hay ${num(x.cur)}</small></div><div class="agq neg">${num(x.d)}</div></li>`).join('')||'<li class="hint">Todo cuadra.</li>'}</ul><div class="row"><button class="b alt" type="button" id="agCmp">Abrir el cuadre</button></div></div>`}
+
+const render={agt:renderAgt,conf:()=>{},imp:()=>{syncCsvUi();srvUi()},exp:renderExp,cfg:renderCfg,prods:renderProds,opts:()=>{if(!activeInv())return show('scan');renderLast();locUi()},scan:renderScan,stock:renderStock,cmp:renderCmp,mov:renderMov,more:renderMore};
 function renderAll(){renderScan();renderStock();renderCmp();renderMov();renderMore()}
 if(sync){role=(sync.me&&sync.me.rol)||'contador';if(fbInit())bootAuth()}
 applyRole();
