@@ -762,10 +762,11 @@ function chooseLoc(){const L=locsFor(activeInv());if(!L.length)return toast('Cre
   dialog(`<h3 style="margin-top:0">¿Dónde estás contando?</h3><ul class="plist">${['',...L].map(l=>`<li><button type="button" data-l="${esc(l)}">${l?esc(l):'Sin ubicación'}${l===v?' ✓':''}</button></li>`).join('')}</ul>`,'Cerrar',()=>{});
   $('#dlgForm .plist').onclick=e=>{const b=e.target.closest('[data-l]');if(b){setLoc(b.dataset.l);$('#dlg').close()}}}
 /* elegir un producto de la lista (productos sin código o etiqueta dañada) */
-function pickProduct(title,onPick){dialog(`<div class="redbar pkbar"><input id="pkQ" type="search" placeholder="Buscar" aria-label="Buscar por nombre, código o referencia" autocomplete="off"></div><ul class="pkl" id="pkL"></ul>`,'Cerrar',()=>{},title);
+const isEan=c=>/^\d{8,14}$/.test(String(c||''));const hasEan=p=>isEan(p.ean)||(p.codes||[]).some(isEan);
+function pickProduct(title,onPick,noEanFirst){dialog(`<div class="redbar pkbar"><input id="pkQ" type="search" placeholder="Buscar" aria-label="Buscar por nombre, código o referencia" autocomplete="off"></div><ul class="pkl" id="pkL"></ul>`,'Cerrar',()=>{},title);
   $('#dlg .sbar [value=ok]').style.visibility='hidden';
-  const draw=()=>{const q=$('#pkQ').value.toLowerCase().trim();const l=db.products.filter(p=>!q||[p.name,p.format,p.ean,p.ref,p.boxCode,p.cat,p.sub,...(p.codes||[])].join(' ').toLowerCase().includes(q)).sort((a,b)=>a.name.localeCompare(b.name)).slice(0,200);
-    $('#pkL').innerHTML=l.map(p=>`<li><button type="button" data-e="${esc(p.ean)}">${thumb(p)}<span><b>${esc(label(p))}</b><small>${esc(p.ref||p.ean)}</small></span></button></li>`).join('')||'<li class="hint" style="padding:16px">Nada encontrado.</li>'};
+  const draw=()=>{const q=$('#pkQ').value.toLowerCase().trim();const l=db.products.filter(p=>!q||[p.name,p.format,p.ean,p.ref,p.boxCode,p.cat,p.sub,...(p.codes||[])].join(' ').toLowerCase().includes(q)).sort((a,b)=>(noEanFirst?hasEan(a)-hasEan(b):0)||a.name.localeCompare(b.name)).slice(0,200);
+    $('#pkL').innerHTML=l.map(p=>`<li><button type="button" data-e="${esc(p.ean)}">${thumb(p)}<span><b>${esc(label(p))}</b><small>${esc(p.ref||p.ean)}${noEanFirst&&!hasEan(p)?' · sin código de barras':''}</small></span></button></li>`).join('')||'<li class="hint" style="padding:16px">Nada encontrado.</li>'};
   $('#pkQ').oninput=draw;draw();$('#pkL').onclick=e=>{const b=e.target.closest('[data-e]');if(!b)return;const p=byCode(b.dataset.e);$('#dlg').close();onPick(p)}}
 function pickToCount(){if(!activeInv())return;pickProduct('Elegir producto',p=>{beep(true);handleRead(p)})}
 $('#pickBtn').onclick=pickToCount;
@@ -799,9 +800,14 @@ function onCode(code,manual){if(!manual&&($('#dlg').open||!$('#pad').hidden))ret
   if(!manual){const same=code===lastCode,gap=t-lastAt;lastAt=t;lastCode=code;if(same){if(prefs.mode==='qty'){if(gap<1500)return}else if(t-lastCountAt<prefs.pause)return}}else{lastCode=code;lastAt=t}
   const inv=activeInv();if(!inv)return;
   let p=byCode(code)||(manual?findProd(code):null);
-  if(!p){beep(false);editProduct({ean:code},np=>handleRead(np));return}
+  if(!p){beep(false);unknownCode(code);return}
   hit();beep(true);handleRead(p,!!(p.boxCode&&p.boxCode===code&&p.ean!==code))}
 
+function unknownCode(code){if(!db.products.length||!can('responsable'))return editProduct({ean:code},np=>handleRead(np));
+  dialog(`<div class="ssec">Código ${esc(code)}</div><p class="hint" style="padding:10px 16px">Este código no está en el catálogo. Si es un producto que ya tienes (por ejemplo, importado sin código de barras), grábaselo y desde ahora la cámara lo reconocerá.</p><div class="sgrp"><button type="button" class="srow" id="ukA"><span class="sl"><b>Grabar en un producto que ya tengo</b></span><span class="chev" aria-hidden="true">›</span></button><button type="button" class="srow" id="ukN"><span class="sl">Es un producto nuevo</span><span class="chev" aria-hidden="true">›</span></button></div>`,'',()=>{},'Código nuevo');
+  $('#dlg .sbar [value=ok]').style.visibility='hidden';
+  $('#ukA').onclick=()=>{$('#dlg').close();pickProduct('Grabar código en…',p=>{if(!p)return;if(!byCode(code)){p.codes=[...new Set([...(p.codes||[]),code])];save()}hit();beep(true);toast('Código grabado en '+p.name);handleRead(p)},true)};
+  $('#ukN').onclick=()=>{$('#dlg').close();editProduct({ean:code},np=>handleRead(np))}}
 const logE=(inv,o)=>{const l=curLoc();if(l)o.loc=l;inv.log=inv.log||[];inv.log.push(o)};
 function addCount(ean,d){const inv=activeInv();inv.counts[ean]=rq(Math.max(0,(inv.counts[ean]||0)+d));lastEan=ean;logE(inv,{ean,d,ts:nowIso(),who:who(inv)});save();renderLast(true);renderCounts();fsUi()}
 function setCount(ean,v){const inv=activeInv();const old=inv.counts[ean]||0;inv.counts[ean]=rq(Math.max(0,Number(String(v).replace(',','.'))||0));logE(inv,{ean,set:inv.counts[ean],d:rq(inv.counts[ean]-old),ts:nowIso(),who:who(inv)});save();renderLast();renderCounts();fsUi()}
@@ -1209,7 +1215,7 @@ function sendText(text,subject,email,phone){const ph=String(phone||'').replace(/
   const s=$('#shTxt');if(s)s.onclick=async()=>{try{await navigator.share({title:subject,text:$('#dlgForm').t.value})}catch(e){}}}
 
 /* ---------- diálogo propio ---------- */
-const APPV='2.23';
+const APPV='2.24';
 const SAVE_ICON='<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/></svg>';
 function dialog(html,okText,onOk,sheet){const d=$('#dlg'),f=$('#dlgForm');d.classList.toggle('sheet',!!sheet);
   f.innerHTML=sheet?`<div class="sbar"><button value="cancel" formnovalidate>Cancelar</button><h3>${esc(sheet)}</h3><button value="ok" aria-label="${esc(okText)}" title="${esc(okText)}">${SAVE_ICON}</button></div><div class="sbody">${html}</div>`:html+`<div class="row" style="margin-top:16px;justify-content:flex-end"><button class="b alt" value="cancel" formnovalidate>Cancelar</button><button class="b" value="ok">${esc(okText)}</button></div>`;
