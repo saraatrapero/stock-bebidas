@@ -1218,7 +1218,7 @@ function sendText(text,subject,email,phone){const ph=String(phone||'').replace(/
   const s=$('#shTxt');if(s)s.onclick=async()=>{try{await navigator.share({title:subject,text:$('#dlgForm').t.value})}catch(e){}}}
 
 /* ---------- diálogo propio ---------- */
-const APPV='2.27';
+const APPV='2.28';
 const SAVE_ICON='<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/></svg>';
 function dialog(html,okText,onOk,sheet){const d=$('#dlg'),f=$('#dlgForm');d.classList.toggle('sheet',!!sheet);
   f.innerHTML=sheet?`<div class="sbar"><button value="cancel" formnovalidate>Cancelar</button><h3>${esc(sheet)}</h3><button value="ok" aria-label="${esc(okText)}" title="${esc(okText)}">${SAVE_ICON}</button></div><div class="sbody">${html}</div>`:html+`<div class="row" style="margin-top:16px;justify-content:flex-end"><button class="b alt" value="cancel" formnovalidate>Cancelar</button><button class="b" value="ok">${esc(okText)}</button></div>`;
@@ -1230,8 +1230,8 @@ function undoToast(m,undo){const t=$('#toast');t.innerHTML=esc(m)+' · <u>Deshac
 /* ---------- sincronización en tiempo real (Firebase Firestore) ---------- */
 const SKEY='stockbeb_sync';
 /* Nube de la empresa: con cfg rellenado, cualquier dispositivo que abra la app entra con usuario y contraseña, sin unirse con QR. */
-const CLOUD={cfg:null,code:'stkbebidas7q3xv9mw2k'};
-if(!CLOUD.cfg&&/[?&]emu=1/.test(location.search)&&/[?&]cloud=1/.test(location.search))CLOUD.cfg={apiKey:'k',projectId:'demo-stock'};
+const CLOUD={cfg:{apiKey:'AIzaSyCN-JVc-uc22fll_KWlcuBhQDddfx7gF3E',authDomain:'stock-bebidas-1b064.firebaseapp.com',projectId:'stock-bebidas-1b064',storageBucket:'stock-bebidas-1b064.firebasestorage.app',messagingSenderId:'581402541254',appId:'1:581402541254:web:54c3576016814ff1d26bc7'},code:'stkbebidas7q3xv9mw2k'};
+if(/[?&]emu=1/.test(location.search))CLOUD.cfg=/[?&]cloud=1/.test(location.search)?{apiKey:'k',projectId:'demo-stock'}:null;
 let sync=null;try{sync=JSON.parse(localStorage.getItem(SKEY)||'null')}catch(e){}
 let fs=null,root=null,base=null,unsubs=[],meta={},rtimer=null;
 const FV=()=>firebase.firestore.FieldValue;
