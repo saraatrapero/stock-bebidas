@@ -1242,7 +1242,7 @@ function sendText(text,subject,email,phone){const ph=String(phone||'').replace(/
   const s=$('#shTxt');if(s)s.onclick=async()=>{try{await navigator.share({title:subject,text:$('#dlgForm').t.value})}catch(e){}}}
 
 /* ---------- diálogo propio ---------- */
-const APPV='2.30';
+const APPV='2.31';
 const SAVE_ICON='<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/></svg>';
 function dialog(html,okText,onOk,sheet){const d=$('#dlg'),f=$('#dlgForm');d.classList.toggle('sheet',!!sheet);
   f.innerHTML=sheet?`<div class="sbar"><button value="cancel" formnovalidate>Cancelar</button><h3>${esc(sheet)}</h3><button value="ok" aria-label="${esc(okText)}" title="${esc(okText)}">${SAVE_ICON}</button></div><div class="sbody">${html}</div>`:html+`<div class="row" style="margin-top:16px;justify-content:flex-end"><button class="b alt" value="cancel" formnovalidate>Cancelar</button><button class="b" value="ok">${esc(okText)}</button></div>`;
@@ -1381,9 +1381,11 @@ function fbInit(){if(fs)return true;try{if(!firebase.apps.some(a=>a.name==='[DEF
   if(emu){fs.useEmulator(location.hostname,8080);auth.useEmulator('http://'+location.hostname+':9099',{disableWarnings:true})}fs.enablePersistence({synchronizeTabs:true}).catch(()=>{});return true}
   catch(e){toast('No se pudo conectar: '+e.message);return false}}
 function bootAuth(){if(authBooted)return;authBooted=true;auth.onAuthStateChanged(u=>{if(creating)return;if(u)enterAs(u);else showLogin()})}
-async function enterAs(u){let d=null;try{d=await eRef().collection('usuarios').doc(u.uid).get()}catch(e){}
+async function enterAs(u){let d=null,err=null;$('#loginMsg').textContent='Entrando…';
+  for(let k=0;k<4&&!d;k++){try{d=await eRef().collection('usuarios').doc(u.uid).get(k?{source:'server'}:undefined)}catch(e){err=e;await new Promise(r=>setTimeout(r,1200*(k+1)))}}
   let data=d&&d.exists?d.data():null;if(!d&&sync.me&&sync.me.uid===u.uid)data=sync.me;
-  if(!data){toast('Este usuario no tiene acceso a esta empresa');await auth.signOut();return}
+  if(!data){const m=d?'Este usuario no tiene acceso a esta empresa. Pide al administrador que te dé de alta.':'No se ha podido conectar con la base de datos'+(err&&err.code?' ('+err.code+')':'')+'. Comprueba la conexión a internet y vuelve a pulsar Entrar.';
+    await auth.signOut();showLogin();$('#loginMsg').textContent=m;return}
   me=Object.assign({uid:u.uid},data,{uid:u.uid});role=me.rol;sync.me=me;persistSync();hideLogin();
   if(unsubMe)unsubMe();unsubMe=eRef().collection('usuarios').doc(u.uid).onSnapshot(s=>{if(!s.exists){if(!s.metadata.fromCache){toast('Se ha retirado tu acceso a esta empresa');logout()}return}
     const r=s.data().rol;if(r!==role){role=r;me.rol=r;sync.me=me;persistSync();restartSync();toast('Tu rol ahora es '+rn(r))}},err=>{if(err&&err.code==='permission-denied'&&me){toast('Se ha retirado tu acceso a esta empresa');logout()}});
@@ -1403,7 +1405,9 @@ $('#loginForm').onsubmit=async e=>{e.preventDefault();const f=e.target;$('#login
 async function createAdmin(nombre,login,pw){creating=true;try{let cred;const email=toEmail(login);
     try{cred=await auth.createUserWithEmailAndPassword(email,pw)}catch(e){if(e.code==='auth/email-already-in-use')cred=await auth.signInWithEmailAndPassword(email,pw);else throw e}
     const uid=cred.user.uid,b=fs.batch();b.set(eRef(),{owner:uid,nombre:(db.contacts&&db.contacts.name)||'',creado:nowIso()});b.set(eRef().collection('usuarios').doc(uid),{nombre,login:String(login).trim(),rol:'admin',alta:nowIso()});
-    try{await b.commit()}catch(e){await auth.signOut();throw new Error('Esta empresa ya tiene administrador: entra con tu usuario o pídele uno.')}
+    try{await b.commit()}catch(e){let ex=null;try{ex=await eRef().collection('usuarios').doc(uid).get()}catch(e2){}
+      if(ex&&ex.exists){creating=false;pendingMode=null;await enterAs(cred.user);toast('Esta empresa ya tenía administrador: has entrado con tu usuario');return}
+      await auth.signOut();throw new Error('Esta empresa ya tiene administrador: entra arriba con tu usuario y contraseña.')}
     creating=false;await enterAs(cred.user);toast('Cuenta de administrador creada')}
   catch(e){creating=false;throw e}}
 $('#adminForm').onsubmit=async e=>{e.preventDefault();const f=e.target;$('#loginMsg').textContent='Creando…';pendingMode='create';try{await createAdmin(f.n.value.trim(),f.u.value,f.p.value)}catch(err){$('#loginMsg').textContent=authMsg(err)}};
@@ -1429,7 +1433,7 @@ function applyRole(){document.querySelectorAll('[data-r]').forEach(el=>el.hidden
   $('#noInvWait').hidden=can('controles');document.querySelectorAll('table.cnt').forEach(t=>t.classList.toggle('blind',!can('cuadre')));
   if(SP[cur]&&!can(SP[cur]))show('scan');pwNag()}
 
-async function addUser(nombre,login,pw,rol){const email=toEmail(login);const sec=firebase.apps.find(a=>a.name==='alta')||firebase.initializeApp(sync.cfg,'alta');const sa=sec.auth();
+async function addUser(nombre,login,pw,rol){if(String(login).trim()===pw)throw new Error('El usuario no puede ser igual que la contraseña: pon como usuario un nombre, por ejemplo «'+String(nombre||'pedro').trim().split(' ')[0].toLowerCase()+'».');const email=toEmail(login);const sec=firebase.apps.find(a=>a.name==='alta')||firebase.initializeApp(sync.cfg,'alta');const sa=sec.auth();
   if(emu&&!sa.__emu){sa.useEmulator('http://'+location.hostname+':9099',{disableWarnings:true});sa.__emu=1}try{await sa.setPersistence(firebase.auth.Auth.Persistence.NONE)}catch(e){}
   let cred;try{cred=await sa.createUserWithEmailAndPassword(email,pw)}catch(e){if(e.code!=='auth/email-already-in-use')throw e;try{cred=await sa.signInWithEmailAndPassword(email,pw)}catch(e2){throw new Error('Ese usuario ya existe con otra contraseña. Usa otro nombre de usuario.')}}
   const uid=cred.user.uid;await sa.signOut();await eRef().collection('usuarios').doc(uid).set({nombre,login:String(login).trim(),rol,p:roles()[rol].p,alta:nowIso()})}
@@ -1458,6 +1462,7 @@ function renderUsers(){const c=$('#usersCard'),b=$('#usersBody'),loc=!sync;
   b.querySelectorAll('[data-pw]').forEach(x=>x.onclick=()=>{const u=LU.users.find(y=>y.id===x.dataset.pw);dialog(`<h3 style="margin-top:0">Nueva contraseña para ${esc(u.nombre)}</h3><label class="f">Contraseña (mínimo 6)<input name="p" minlength="6" required autocomplete="new-password"></label>`,'Guardar',f=>{(async()=>{u.salt=uid()+uid();u.h=await hpw(u.salt,f.p.value);delete u.def;saveLU();toast('Contraseña cambiada')})()})});
   $('#addUser').onclick=()=>dialog(`<h3 style="margin-top:0">Añadir usuario</h3><label class="f">Nombre<input name="n" required placeholder="Ana López"></label><label class="f">Usuario para entrar${loc?'':' (o email)'}<input name="u" required autocapitalize="none" placeholder="ana"></label><label class="f">Contraseña inicial (mínimo 6)<input name="p" required minlength="6" autocomplete="new-password"></label><label class="f">Rol<select name="r">${opts('contador')}</select></label><p class="hint">Dale el usuario y la contraseña a la persona; podrá cambiarla en Usuarios y sincronización → Cambiar mi contraseña.</p>`,'Crear usuario',f=>{
     const n=f.n.value.trim(),u=f.u.value.trim(),pw=f.p.value,r=f.r.value;
+    if(u===pw){toast('El usuario no puede ser igual que la contraseña: pon un nombre, por ejemplo «'+(n.split(' ')[0]||'ana').toLowerCase()+'»');return false}
     if(loc){if(LU.users.some(x=>x.login.toLowerCase()===u.toLowerCase())){toast('Ese usuario ya existe');return false}newLocalUser(n,u,pw,r).then(x=>{LU.users.push(x);saveLU();renderUsers();toast('Usuario '+u+' creado')});return}
     toast('Creando usuario…');addUser(n,u,pw,r).then(()=>toast('Usuario '+u+' creado'),e=>toast(authMsg(e)))});
   b.querySelectorAll('[data-er]').forEach(x=>x.onclick=()=>roleEdit(x.dataset.er));$('#addRole').onclick=()=>roleEdit(null)}
