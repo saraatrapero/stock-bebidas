@@ -1,0 +1,92 @@
+rules_version = '2';
+// Reglas de seguridad de Stock de bebidas.
+// Cada empresa vive en /empresas/{codigo}. Solo entran los usuarios dados de alta
+// en /empresas/{codigo}/usuarios/{uid}. Cada usuario tiene un rol y la lista de
+// permisos de ese rol (campo p), que copia la app al asignar o editar el rol:
+//   admin   -> todo
+//   resto   -> lo que diga su lista p: controles, cuadre, stock, ventas, agentes,
+//              productos, importar, exportar, config, usuarios, datos.
+//   Todos pueden contar en el control abierto y dar de alta códigos nuevos.
+//   Los usuarios antiguos con rol 'responsable' y sin lista p conservan su acceso.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Servidor para el ordenador: un responsable lo activa en su móvil y el ordenador
+    // se conecta con un código. El ordenador no inicia sesión: solo ve lo que hay bajo
+    // /servidor/{id}, un identificador aleatorio de 28 letras que solo conoce quien tiene
+    // el código, y el móvil tiene que aprobar la conexión antes de enviarle nada.
+    match /servidorCodigos/{code} {
+      allow get: if true;
+      allow create, update, delete: if request.auth != null;
+    }
+    match /servidor/{sid} {
+      allow get: if sid.size() == 28;
+      allow create, update, delete: if request.auth != null && sid.size() == 28;
+      match /peticiones/{p} {
+        allow read, create: if sid.size() == 28;
+        allow update, delete: if request.auth != null;
+      }
+      match /{sub}/{p}/trozos/{t} {
+        allow read: if sid.size() == 28;
+        allow create: if sid.size() == 28 && sub == 'subidas';
+        allow write: if request.auth != null;
+      }
+    }
+    match /empresas/{codigo} {
+      function uref() { return /databases/$(database)/documents/empresas/$(codigo)/usuarios/$(request.auth.uid); }
+      function member() { return request.auth != null && exists(uref()); }
+      function udata() { return get(uref()).data; }
+      function rol() { return udata().rol; }
+      function admin() { return member() && rol() == 'admin'; }
+      function has(x) {
+        return member() && (rol() == 'admin' || x in udata().get('p', [])
+          || (rol() == 'responsable' && udata().get('p', null) == null && !(x in ['usuarios', 'datos'])));
+      }
+      function hasAny(l) {
+        return has(l[0]) || (l.size() > 1 && has(l[1])) || (l.size() > 2 && has(l[2])) || (l.size() > 3 && has(l[3]));
+      }
+
+      allow read: if member();
+      // Alta de la empresa: quien la crea queda como propietario.
+      allow create: if request.auth != null && request.resource.data.owner == request.auth.uid;
+      allow update: if admin();
+
+      match /usuarios/{uid} {
+        allow read: if member();
+        // El administrador da de alta usuarios; el primer administrador se da de alta
+        // a sí mismo en el mismo momento en que crea la empresa.
+        allow create: if (has('usuarios') && (request.resource.data.rol != 'admin' || admin()))
+          || (request.auth != null && request.auth.uid == uid
+          && request.resource.data.rol == 'admin'
+          && getAfter(/databases/$(database)/documents/empresas/$(codigo)).data.owner == request.auth.uid);
+        // Nadie puede cambiar su propio rol ni quitarse el acceso.
+        allow update: if has('usuarios') && uid != request.auth.uid
+          && (resource.data.rol != 'admin' || admin()) && (request.resource.data.rol != 'admin' || admin());
+        allow delete: if has('usuarios') && uid != request.auth.uid && (resource.data.rol != 'admin' || admin());
+      }
+      match /productos/{id} {
+        allow read, create: if member();
+        allow update, delete: if hasAny(['productos', 'importar', 'datos']);
+      }
+      match /movimientos/{id} {
+        allow read: if hasAny(['ventas', 'cuadre', 'stock', 'agentes']) || has('datos');
+        allow write: if hasAny(['ventas', 'importar', 'agentes', 'datos']);
+      }
+      match /ajustes/{id} {
+        allow read: if member();
+        allow write: if id == 'roles' ? has('usuarios')
+          : (hasAny(['config', 'agentes', 'importar', 'exportar']) || hasAny(['controles', 'productos', 'datos']));
+      }
+      match /inventarios/{id} {
+        allow read: if member();
+        allow create, delete: if hasAny(['controles', 'importar', 'datos']);
+        // El contador solo puede cambiar las cantidades contadas y las notas de un control abierto.
+        allow update: if hasAny(['controles', 'importar', 'datos']) || (member() && resource.data.closed == null
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['counts', 'notes']));
+        match /lecturas/{l} {
+          allow read: if hasAny(['cuadre', 'controles']);
+          allow create: if member();
+        }
+      }
+    }
+  }
+}
