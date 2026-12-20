@@ -84,7 +84,8 @@ tr.bad td{background:var(--ld8)}
 #pad{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:30;display:flex;align-items:flex-end;justify-content:center}#pad[hidden]{display:none}
 #pad .sheet{background:var(--card);width:min(520px,100%);border-radius:18px 18px 0 0;padding:14px 14px calc(14px + env(safe-area-inset-bottom))}
 #pad .ph{display:flex;gap:10px;align-items:center}#pad .ph img{width:48px;height:48px;object-fit:contain;background:#fff;border-radius:8px}#pad .ph b{display:block;font-size:18px;line-height:1.2}
-#padVal{font-weight:800;font-size:48px;text-align:center;line-height:1.1;margin:6px 0;color:var(--teal)}
+.padsum{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:6px;align-items:end;text-align:center;margin:8px 0}.padsum small{display:block;font-size:13px;font-weight:600;color:var(--mut,#777)}.padsum b{display:block;font-size:30px;font-weight:800;line-height:1.1}.padsum .pm b{font-size:48px;color:var(--teal)}.padsum .pm b.def{opacity:.45}#padTot{color:var(--ink)}
+#ukBar{display:flex;gap:8px;align-items:center;background:#fff4d6;border:1px solid #f0c24b;border-radius:10px;padding:8px 10px;margin:8px 0;font-size:14px}#ukBar[hidden]{display:none}#ukBar span{flex:1}
 #pad .presets{display:flex;gap:6px;margin-bottom:8px}#pad .presets button{flex:1;font:700 16px -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;min-height:44px;border-radius:10px;border:2px solid var(--teal);background:transparent;color:var(--teal);cursor:pointer}
 #pad .keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}#pad .keys button{font:700 24px -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;min-height:56px;border-radius:10px;border:1px solid var(--line);background:var(--ld7);color:var(--ink);cursor:pointer}
 #pad .keys button.go{background:var(--teal);color:#fff;border:0;font-size:20px}
@@ -304,7 +305,7 @@ button.agc{display:block;width:100%;text-align:left;font:inherit;color:var(--ink
     <div class="redbar"><input id="countSearch" type="search" placeholder="Buscar" aria-label="Buscar en el recuento"></div>
     <div class="cntwrap">
       <div class="sh"><span class="grow">Productos <span id="progress" style="font-weight:400;opacity:.85"></span></span><select id="countSort" aria-label="Ordenar"><option value="name">Nombre ⌃</option><option value="code">Código</option><option value="qty">Cantidad</option><option value="recent">Últimos leídos</option></select></div>
-      <table class="stack cnt"><thead><tr><th>Producto</th><th class="r">Contado</th><th class="r">Debería</th><th class="r">Dif.</th></tr></thead><tbody id="countBody"></tbody></table>
+      <div id="ukBar" hidden><span id="ukTxt"></span><button type="button" class="b sm" id="ukGo">Asignar</button></div><table class="stack cnt"><thead><tr><th>Producto</th><th class="r">Contado</th><th class="r">Debería</th><th class="r">Dif.</th></tr></thead><tbody id="countBody"></tbody></table>
     </div>
     <div id="scanBox"><div id="reader" hidden><video id="vid" playsinline muted autoplay></video><div class="band"></div><div id="ov" hidden></div><div id="fsInfo" aria-live="polite"></div></div>
         <div id="fsBar">
@@ -616,7 +617,7 @@ button.agc{display:block;width:100%;text-align:left;font:inherit;color:var(--ink
 <datalist id="locList"></datalist>
 <div id="pad" hidden role="dialog" aria-modal="true" aria-labelledby="padName"><div class="sheet">
   <div class="ph"><img id="padImg" alt="" hidden><div><b id="padName"></b><span id="padInfo" class="hint"></span></div></div>
-  <div id="padVal" aria-live="polite">0</div>
+  <div class="padsum"><div><small>Llevas</small><b id="padHave">0</b></div><div class="pm"><small>¿Cuántas sumas?</small><b id="padVal" aria-live="polite">+1</b></div><div><small>Total</small><b id="padTot">1</b></div></div>
   <div class="presets" id="padPre"></div>
   <div class="keys" id="padKeys"><button type="button">1</button><button type="button">2</button><button type="button">3</button><button type="button">4</button><button type="button">5</button><button type="button">6</button><button type="button">7</button><button type="button">8</button><button type="button">9</button><button type="button" data-k="del" aria-label="Borrar">⌫</button><button type="button">0</button><button type="button" data-k="ok" class="go">Sumar</button></div>
   <button type="button" class="b alt" id="padCancel" style="width:100%;margin-top:8px">Cancelar</button>
@@ -709,25 +710,26 @@ let actx;function beep(ok=true){try{actx=actx||new (window.AudioContext||window.
 /* ---------- escáner ---------- */
 let stream=null,camOn=false,camBusy=false,camWanted=true,camDenied=false,resumeCam=false,torchOn=false,lastCode='',lastAt=0,loopT=null,detector=null,zr=null;
 const BT=[['ean13','EAN-13 / ISBN','ean_13','EAN_13'],['ean8','EAN-8','ean_8','EAN_8'],['upca','UPC-A','upc_a','UPC_A'],['upce','UPC-E','upc_e','UPC_E'],['c128','Code 128 / GS1-128','code_128','CODE_128'],['c39','Code 39','code_39','CODE_39'],['c93','Code 93','code_93','CODE_93'],['itf','ITF / Interleaved 2 of 5','itf','ITF'],['rss','GS1 DataBar','','RSS_14'],['rssx','GS1 DataBar Expanded','','RSS_EXPANDED'],['qr','QR','qr_code','QR_CODE'],['dm','Data Matrix','data_matrix','DATA_MATRIX']];
-const FMT0=['ean13','ean8','upca','upce','c128','c39','itf','qr'];
+const FMT0=['ean13','ean8','upca','upce','c128','itf'];
 const fmtOn=()=>{const f=prefs.fmt&&prefs.fmt.length?prefs.fmt:FMT0;return BT.filter(b=>f.includes(b[0]))};
 const FMT=()=>{const F=Html5QrcodeSupportedFormats;return fmtOn().map(b=>F[b[3]]).filter(x=>x!=null)};
 const cv=document.createElement('canvas'),cx=cv.getContext('2d',{willReadFrequently:true}),vid=$('#vid');
 async function initDecoders(){const on=fmtOn();
   if(!detector&&'BarcodeDetector' in window){try{const sup=await BarcodeDetector.getSupportedFormats();if(on.every(b=>b[2]&&sup.includes(b[2])))detector=new BarcodeDetector({formats:on.map(b=>b[2])})}catch(e){}}
-  if(!zr&&window.ZXing){const Z=ZXing,B=Z.BarcodeFormat,h=new Map();h.set(Z.DecodeHintType.POSSIBLE_FORMATS,on.map(b=>B[b[3]]).filter(x=>x!=null));h.set(Z.DecodeHintType.TRY_HARDER,true);zr=new Z.MultiFormatReader();zr.setHints(h)}}
-function zDecode(w,h){const d=cx.getImageData(0,0,w,h).data,l=new Uint8ClampedArray(w*h);for(let i=0,j=0;j<l.length;i+=4,j++)l[j]=(d[i]+2*d[i+1]+d[i+2])>>2;
-  try{return zr.decodeWithState(new ZXing.BinaryBitmap(new ZXing.HybridBinarizer(new ZXing.RGBLuminanceSource(l,w,h)))).getText()}catch(e){return null}finally{try{zr.reset()}catch(e){}}}
+  if(!zr&&window.ZXing){const Z=ZXing,B=Z.BarcodeFormat,h=new Map();h.set(Z.DecodeHintType.POSSIBLE_FORMATS,on.map(b=>B[b[3]]).filter(x=>x!=null));zr=new Z.MultiFormatReader();zr.setHints(h);const h2=new Map(h);h2.set(Z.DecodeHintType.TRY_HARDER,true);zr2=new Z.MultiFormatReader();zr2.setHints(h2)}}
+let zr2=null,fr=0;
+function zDecode(w,h,hard){const Z=hard&&zr2?zr2:zr;const d=cx.getImageData(0,0,w,h).data,l=new Uint8ClampedArray(w*h);for(let i=0,j=0;j<l.length;i+=4,j++)l[j]=(d[i]+2*d[i+1]+d[i+2])>>2;
+  try{return Z.decodeWithState(new ZXing.BinaryBitmap(new ZXing.HybridBinarizer(new ZXing.RGBLuminanceSource(l,w,h)))).getText()}catch(e){return null}finally{try{Z.reset()}catch(e){}}}
 async function tick(){if(!camOn)return;const t0=performance.now();
   try{if(vid.readyState>=2&&vid.videoWidth){let text=null;
     if(detector){const r=await detector.detect(vid);if(r.length)text=r[0].rawValue}
     else if(zr){const vw=vid.videoWidth,vh=vid.videoHeight,R=$('#reader'),bd=R.querySelector('.band'),sc=Math.max(R.clientWidth/vw,R.clientHeight/vh);
-      const bw=Math.min(vw,R.clientWidth/sc),bh=Math.min(vh,bd.offsetHeight*1.4/sc),k=Math.min(1,1100/bw),w=Math.round(bw*k),h=Math.round(bh*k);
-      cv.width=w;cv.height=h;cx.drawImage(vid,(vw-bw)/2,(vh-bh)/2,bw,bh,0,0,w,h);text=zDecode(w,h)}
+      const hard=(++fr%3)===0,bw=vw,bh=Math.min(vh,Math.max(bd.offsetHeight*(hard?3:1.8)/sc,vh*(hard?.6:.3))),k=Math.min(1,(hard?1280:900)/bw),w=Math.round(bw*k),h=Math.round(bh*k);
+      cv.width=w;cv.height=h;cx.drawImage(vid,(vw-bw)/2,(vh-bh)/2,bw,bh,0,0,w,h);text=zDecode(w,h,hard)}
     if(text)onCode(text)}}catch(e){}
-  if(camOn)loopT=setTimeout(tick,Math.max(40,130-(performance.now()-t0)))}
+  if(camOn)loopT=setTimeout(tick,Math.max(16,60-(performance.now()-t0)))}
 function camUi(){$('#reader').hidden=!camOn&&!scanFs;
-  $('#camHint').textContent=camOn?(prefs.mode==='qty'?'Apunta al código: al leerlo escribes la cantidad y sigues.':'Apunta al código: cada lectura suma 1. Pasa de una botella a la siguiente y sigue sumando.'):(camDenied?'Sin acceso a la cámara. Revisa el permiso de cámara del navegador o usa «Usar foto».':'Pulsa la cámara de la barra de abajo para leer códigos en directo, sin hacer foto.');
+  $('#camHint').textContent=camOn?(prefs.mode==='qty'?'Apunta al código: ves cuántas llevas y escribes cuántas sumas (Sumar sin escribir = +1). Al leer otro código se guarda solo.':'Apunta al código: cada lectura suma 1. Pasa de una botella a la siguiente y sigue sumando.'):(camDenied?'Sin acceso a la cámara. Revisa el permiso de cámara del navegador o usa «Usar foto».':'Pulsa la cámara de la barra de abajo para leer códigos en directo, sin hacer foto.');
   let torch=false;try{torch=!!(camOn&&stream.getVideoTracks()[0].getCapabilities().torch)}catch(e){}$('#torchBtn').hidden=!torch;$('#torchBtn').textContent=torchOn?'Apagar linterna':'Linterna';fsUi()}
 async function startCam(){if(camOn||camBusy||!activeInv())return;camBusy=true;
   try{await initDecoders();
@@ -745,7 +747,7 @@ $('#torchBtn').onclick=async()=>{try{await stream.getVideoTracks()[0].applyConst
 let scanFs=false;
 function fsSet(on){if(on&&!activeInv())return;scanFs=on;$('#scanBox').classList.toggle('fs',on);document.body.style.overflow=on?'hidden':'';if(on){camWanted=true;camDenied=false;startCam()}else stopCam();camUi();fsUi();chrome()}
 function fsUi(){if(!scanFs)return;const inv=activeInv();$('#fsMode span').textContent=prefs.mode==='qty'?'Con cantidad':'Uno a uno';$('#fsLight').setAttribute('aria-pressed',String(torchOn));const p=lastEan&&byCode(lastEan),L=curLoc();
-  $('#fsInfo').innerHTML=`<b>${esc(inv?inv.name:'')}</b>${prefs.mode==='qty'?'Con cantidad: al leer, escribes cuántas hay':'Uno a uno: cada lectura suma 1'}${L?' · '+esc(L):''}${p&&inv?`<br>Último: ${esc(label(p))} · ${num(inv.counts[p.ean]||0)} ${esc(unitOf(p))}`:''}${camDenied?'<br>Sin acceso a la cámara':''}`}
+  $('#fsInfo').innerHTML=`<b>${esc(inv?inv.name:'')}</b>${prefs.mode==='qty'?'Con cantidad: al leer, ves cuántas llevas y escribes cuántas sumas':'Uno a uno: cada lectura suma 1'}${L?' · '+esc(L):''}${p&&inv?`<br>Último: ${esc(label(p))} · ${num(inv.counts[p.ean]||0)} ${esc(unitOf(p))}`:''}${camDenied?'<br>Sin acceso a la cámara':''}`}
 $('#fsClose').onclick=()=>fsSet(false);
 $('#fsLight').onclick=()=>{if(!camOn)return toast('Abre la cámara primero');$('#torchBtn').onclick()};
 $('#fsMode').onclick=()=>{prefs.mode=prefs.mode==='qty'?'one':'qty';lastCode='';savePrefs();modeUi();camUi()};
@@ -786,31 +788,35 @@ $('#pauseSel').onchange=e=>{prefs.pause=Number(e.target.value)||800;savePrefs()}
 let lastCountAt=0,padEan=null,padStr='',padMult=1,ovT=null;
 function overlay(txt){const o=$('#ov');o.textContent=txt;o.hidden=false;clearTimeout(ovT);ovT=setTimeout(()=>o.hidden=true,1300)}
 function hit(){const rd=$('#reader');rd.classList.add('hit');setTimeout(()=>rd.classList.remove('hit'),300)}
-function handleRead(p,box){const k=box?(p.pack||1):1;if(prefs.mode==='qty'){openPad(p,box);return}lastCountAt=Date.now();addCount(p.ean,k);overlay(`+${num(k)}${box?' (caja)':''} ${p.name} · ${num(activeInv().counts[p.ean])}`)}
-function openPad(p,box){padEan=p.ean;padStr='';padMult=box?(p.pack||1):1;$('#padName').textContent=label(p)+(padMult>1?` · cajas de ${padMult}`:'');const inv=activeInv();$('#padInfo').textContent=`Llevas ${num(inv.counts[p.ean]||0)} ${unitOf(p)}`+(padMult>1?'. Escribe cuántas cajas.':'');
+function handleRead(p,box){const k=box?(p.pack||1):1;if(prefs.mode==='qty'){openPad(p,box);return}lastCountAt=Date.now();addCount(p.ean,k);overlay(`+${num(k)}${box?' (caja)':''} ${p.name} · lleva ${num(activeInv().counts[p.ean])}${p.nu?' · asígnalo luego':''}`)}
+let padAt=0,padP=null;
+function openPad(p,box){padEan=p.ean;padP=p;padAt=Date.now();padStr='';padMult=box?(p.pack||1):1;$('#padName').textContent=label(p)+(padMult>1?` · cajas de ${padMult}`:'');const inv=activeInv();$('#padInfo').textContent=(p.nu?'Código que no está en el catálogo: se cuenta igual y lo asignas luego. ':'')+(padMult>1?`Escribe cuántas cajas (de ${padMult}). `:'')+'Unidad: '+unitOf(p);
   const im=$('#padImg');im.hidden=!p.img;if(p.img)im.src=p.img;
   const pre=[...new Set([p.pack>1?p.pack:null,6,12,24].filter(Boolean))].slice(0,4);$('#padPre').innerHTML=(padMult>1?'':pre.map(n=>`<button type="button" data-n="${n}">${n===p.pack&&p.pack>1?'Caja '+n:n}</button>`).join(''))+(cfg().decQty?'<button type="button" data-k="dec" aria-label="Coma decimal">,</button>':'');
   padShow();$('#pad').hidden=false}
-function padShow(){$('#padVal').textContent=padStr||'0'}
+function padShow(){const inv=activeInv(),have=inv&&padEan?inv.counts[padEan]||0:0,add=(padStr?Number(padStr.replace(',','.')):1)*padMult;$('#padHave').textContent=num(have);const v=$('#padVal');v.textContent='+'+(padStr||'1')+(padMult>1?' cj':'');v.classList.toggle('def',!padStr);$('#padTot').textContent=num(rq(have+add))}
 function padClose(){$('#pad').hidden=true;padEan=null;lastAt=Date.now()}
-function padOk(){const n=Number(padStr.replace(',','.'))*padMult;if(!n||!padEan)return;const p=byCode(padEan);addCount(padEan,n);padClose();overlay(`+${num(n)} ${p?p.name:''} · ${num(activeInv().counts[padEan])}`)}
+function padOk(auto){const n=(padStr?Number(padStr.replace(',','.')):1)*padMult;if(!padEan)return;if(!n){if(!auto)return;padClose();return}const e=padEan,p=byCode(e)||padP;addCount(e,n);padClose();overlay(`+${num(n)} ${p?p.name:''} · lleva ${num(activeInv().counts[e])}`)}
 function padAdd(ch){const dq=cfg().decQty||0;if(ch===','){if(!dq||padStr.includes(','))return;padStr=(padStr||'0')+','}else{const i=padStr.indexOf(',');if(i>=0&&padStr.length-i>dq)return;if(padStr.replace(',','').length>=6)return;padStr=(padStr+ch).replace(/^0+(?=\d)/,'')}padShow()}
 $('#padKeys').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;if(k==='ok')return padOk();if(k==='del'){padStr=padStr.slice(0,-1);padShow()}else padAdd(b.textContent)};
 $('#padPre').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.k==='dec')return padAdd(',');padStr=b.dataset.n;padShow()};
 $('#padCancel').onclick=padClose;
 document.addEventListener('keydown',e=>{if($('#pad').hidden)return;if(/^\d$/.test(e.key))padAdd(e.key);else if(e.key===','||e.key==='.')padAdd(',');else if(e.key==='Backspace'){padStr=padStr.slice(0,-1);padShow()}else if(e.key==='Enter')padOk();else if(e.key==='Escape')padClose();else return;e.preventDefault()});
-function onCode(code,manual){if(!manual&&($('#dlg').open||!$('#pad').hidden))return;code=String(code).trim();const t=Date.now();
+function onCode(code,manual){code=String(code).trim();if(!manual){if($('#dlg').open)return;if(!$('#pad').hidden){if(code===lastCode||Date.now()-padAt<900)return;padOk(true)}}const t=Date.now();
   if(!manual){const same=code===lastCode,gap=t-lastAt;lastAt=t;lastCode=code;if(same){if(prefs.mode==='qty'){if(gap<1500)return}else if(t-lastCountAt<prefs.pause)return}}else{lastCode=code;lastAt=t}
   const inv=activeInv();if(!inv)return;
   let p=byCode(code)||(manual?findProd(code):null);
-  if(!p){beep(false);unknownCode(code);return}
+  if(!p){hit();beep(true);handleRead({ean:code,name:'Código nuevo '+code,nu:1},false);return}
   hit();beep(true);handleRead(p,!!(p.boxCode&&p.boxCode===code&&p.ean!==code))}
 
-function unknownCode(code){if(!db.products.length||!can('productos'))return editProduct({ean:code},np=>handleRead(np));
-  dialog(`<div class="ssec">Código ${esc(code)}</div><p class="hint" style="padding:10px 16px">Este código no está en el catálogo. Si es un producto que ya tienes (por ejemplo, importado sin código de barras), grábaselo y desde ahora la cámara lo reconocerá.</p><div class="sgrp"><button type="button" class="srow" id="ukA"><span class="sl"><b>Grabar en un producto que ya tengo</b></span><span class="chev" aria-hidden="true">›</span></button><button type="button" class="srow" id="ukN"><span class="sl">Es un producto nuevo</span><span class="chev" aria-hidden="true">›</span></button></div>`,'',()=>{},'Código nuevo');
-  $('#dlg .sbar [value=ok]').style.visibility='hidden';
-  $('#ukA').onclick=()=>{$('#dlg').close();pickProduct('Grabar código en…',p=>{if(!p)return;if(!byCode(code)){p.codes=[...new Set([...(p.codes||[]),code])];save()}hit();beep(true);toast('Código grabado en '+p.name);handleRead(p)},true)};
-  $('#ukN').onclick=()=>{$('#dlg').close();editProduct({ean:code},np=>handleRead(np))}}
+function mergeCode(code,p){if(!p)return;if(!byCode(code)||byCode(code)===p){p.codes=[...new Set([...(p.codes||[]),code])].filter(c=>c!==p.ean)}
+  for(const inv of db.inventories){if(inv.counts&&inv.counts[code]!=null&&code!==p.ean){inv.counts[p.ean]=rq((inv.counts[p.ean]||0)+inv.counts[code]);delete inv.counts[code];(inv.log||[]).forEach(l=>{if(l.ean===code)l.ean=p.ean});if(inv.notes&&inv.notes[code]){inv.notes[p.ean]=inv.notes[p.ean]||inv.notes[code];delete inv.notes[code]}}}
+  if(lastEan===code)lastEan=p.ean;save();renderLast();renderCounts();fsUi();toast('Código '+code+' asignado a '+p.name)}
+function unknownCode(code,next){const inv=activeInv(),n=inv?inv.counts[code]||0:0;
+  const goNext=()=>{if(!next)return;const i=activeInv(),uk=i?Object.keys(i.counts).filter(e=>!byCode(e)):[];if(uk.length)setTimeout(()=>unknownCode(uk[0],true),60)};
+  dialog(`<div class="ssec">Código ${esc(code)}${n?' · contadas '+num(n):''}</div><p class="hint" style="padding:10px 16px">Este código no está en el catálogo. Lo contado se pasa al producto que elijas y desde ahora la cámara lo reconocerá.</p><div class="sgrp"><button type="button" class="srow" id="ukA"><span class="sl"><b>Asignar a un producto que ya tengo</b></span><span class="chev" aria-hidden="true">›</span></button><button type="button" class="srow" id="ukN"><span class="sl">Crear producto nuevo con este código</span><span class="chev" aria-hidden="true">›</span></button></div>`,'Más tarde',()=>{},'Código nuevo');
+  $('#ukA').onclick=()=>{$('#dlg').close();pickProduct('Asignar '+code+' a…',p=>{mergeCode(code,p);goNext()},true)};
+  $('#ukN').onclick=()=>{$('#dlg').close();editProduct({ean:code},()=>{renderCounts();renderLast();goNext()})}}
 const logE=(inv,o)=>{const l=curLoc();if(l)o.loc=l;inv.log=inv.log||[];inv.log.push(o)};
 function addCount(ean,d){const inv=activeInv();inv.counts[ean]=rq(Math.max(0,(inv.counts[ean]||0)+d));lastEan=ean;logE(inv,{ean,d,ts:nowIso(),who:who(inv)});save();renderLast(true);renderCounts();fsUi()}
 function setCount(ean,v){const inv=activeInv();const old=inv.counts[ean]||0;inv.counts[ean]=rq(Math.max(0,Number(String(v).replace(',','.'))||0));logE(inv,{ean,set:inv.counts[ean],d:rq(inv.counts[ean]-old),ts:nowIso(),who:who(inv)});save();renderLast();renderCounts();fsUi()}
@@ -818,7 +824,7 @@ function editNote(ean){const inv=activeInv();if(!inv)return;const n=(inv.notes||
   dialog(`<h3 style="margin-top:0">Nota · ${esc(label(byCode(ean)))}</h3>${S.length?`<div class="chips">${S.map(t=>`<button type="button" data-t="${esc(t)}">${esc(t)}</button>`).join('')}</div>`:'<p class="hint">Crea textos rápidos en Más → Configuración para escribir las notas con un toque.</p>'}<textarea name="t" rows="3" placeholder="Botella rota, caducado…">${esc(n)}</textarea>`,'Guardar',f=>{const v=f.t.value.trim();inv.notes=Object.assign({},inv.notes);if(v)inv.notes[ean]=v;else delete inv.notes[ean];save();renderLast();renderCounts()});
   const ch=$('#dlgForm .chips');if(ch)ch.onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;const t=$('#dlgForm').t;t.value=(t.value.trim()?t.value.trim()+'. ':'')+b.dataset.t}}
 
-function renderLast(flash){const inv=activeInv(),c=$('#lastCard');if(!inv||!lastEan){c.hidden=true;return}const p=byCode(lastEan);c.hidden=false;const n=inv.counts[lastEan]||0,em=can('cuadre')?expectedMap(inv):null,th=em?em[lastEan]:undefined;
+function renderLast(flash){const inv=activeInv(),c=$('#lastCard');if(!inv||!lastEan){c.hidden=true;return}const p=byCode(lastEan)||{ean:lastEan,name:'Código nuevo '+lastEan};c.hidden=false;const n=inv.counts[lastEan]||0,em=can('cuadre')?expectedMap(inv):null,th=em?em[lastEan]:undefined;
   c.innerHTML=`<div class="prod"><div>${p?.img?`<img src="${esc(p.img)}" alt="" style="float:left;width:56px;height:56px;object-fit:contain;background:#fff;border-radius:8px;margin-right:10px">`:''}<div class="n">${esc(label(p))}</div><div class="m">${esc([codesTxt(p),[p?.cat,p?.sub].filter(Boolean).join(' / ')].filter(Boolean).join(' · '))}${can('cuadre')?' · '+(th==null?(em?'no estaba en el control anterior':'primer control: será la base'):'debería haber '+num(th)):''}${p?.pack>1?' · caja de '+p.pack:''}</div></div><div class="big ${flash?'flash':''}">${num(n)}<div class="hint" style="font-size:14px;font-weight:600">${esc(unitOf(p))}</div></div></div>
   <div class="qty"><button type="button" class="neg" data-d="-1">−1</button><button type="button" data-d="1">+1</button><button type="button" data-d="6">+6</button><button type="button" data-d="12">+12</button>${p?.pack>1&&![6,12].includes(p.pack)?`<button type="button" data-d="${p.pack}">+${p.pack} caja</button>`:'<button type="button" data-d="24">+24</button>'}</div>
   <div class="row" style="margin-top:10px"><input class="grow" id="exactQty" type="number" step="any" inputmode="${cfg().decQty?'decimal':'numeric'}" placeholder="Total exacto contado"><button class="b sm" type="button" id="setExact">Fijar</button></div>
@@ -832,8 +838,9 @@ function renderCounts(){const inv=activeInv();if(!inv)return;const q=$('#countSe
   const rows=Object.keys(inv.counts).map(e=>({p:byCode(e),e,c:inv.counts[e],t:em?em[e]:undefined})).filter(r=>!q||[label(r.p),r.e,r.p?.ref,r.p?.cat,r.p?.sub,notes[r.e]].join(' ').toLowerCase().includes(q));
   const C={name:(a,b)=>label(a.p).localeCompare(label(b.p)),code:(a,b)=>String(a.p?.ref||a.e).localeCompare(String(b.p?.ref||b.e),'es',{numeric:true}),qty:(a,b)=>b.c-a.c,recent:(a,b)=>(last[b.e]??-1)-(last[a.e]??-1)};rows.sort(C[so]||C.name);
   $('#countBody').innerHTML=rows.map(r=>{const d=r.t==null?null:rq(r.c-r.t);return`<tr data-e="${esc(r.e)}" style="cursor:pointer"><td><div class="pcell">${thumb(r.p)}<div><b class="pn">${esc(r.p?label(r.p):'Código '+r.e)}</b><small class="pc">${BCI}<span class="pt">${esc(r.p?codesTxt(r.p):r.e)}</span>${d?`<span class="pd ${d<0?'neg':'pos'}">Dif. ${d>0?'+':''}${num(d)}</span>`:''}</small>${notes[r.e]?`<small>Nota: ${esc(notes[r.e])}</small>`:''}</div></div></td><td class="r"><span class="badge">${num(r.c)}</span><small>${esc(unitOf(r.p))}</small></td><td class="r">${r.t==null?'—':num(r.t)}</td><td class="r ${d<0?'neg':d>0?'pos':''}">${d==null?'':(d>0?'+':'')+num(d)}</td></tr>`}).join('')||'<tr><td colspan="4" class="hint">Aún no hay nada contado. Abre la cámara y apunta a un código de barras.</td></tr>';
-  $('#progress').textContent=`${Object.keys(inv.counts).length} de ${db.products.length} productos`}
-$('#countBody').onclick=e=>{const tr=e.target.closest('tr[data-e]');if(!tr)return;lastEan=tr.dataset.e;renderLast();const p=byCode(tr.dataset.e);editProduct(p||{ean:tr.dataset.e})};
+  $('#progress').textContent=`${Object.keys(inv.counts).length} de ${db.products.length} productos`;const uk=Object.keys(inv.counts).filter(e=>!byCode(e));$('#ukBar').hidden=!uk.length;$('#ukTxt').textContent=uk.length===1?'1 código nuevo contado sin producto asignado':uk.length+' códigos nuevos contados sin producto asignado';$('#ukGo').hidden=!can('productos')}
+$('#countBody').onclick=e=>{const tr=e.target.closest('tr[data-e]');if(!tr)return;lastEan=tr.dataset.e;renderLast();const p=byCode(tr.dataset.e);if(p)return editProduct(p);if(can('productos'))unknownCode(tr.dataset.e)};
+$('#ukGo').onclick=()=>{const inv=activeInv();const uk=inv?Object.keys(inv.counts).filter(e=>!byCode(e)):[];if(uk.length)unknownCode(uk[0],true)};
 $('#countSearch').oninput=renderCounts;$('#countSort').onchange=e=>{prefs.sort=e.target.value;savePrefs();renderCounts()};
 
 /* ---------- inventarios ---------- */
@@ -1218,7 +1225,7 @@ function sendText(text,subject,email,phone){const ph=String(phone||'').replace(/
   const s=$('#shTxt');if(s)s.onclick=async()=>{try{await navigator.share({title:subject,text:$('#dlgForm').t.value})}catch(e){}}}
 
 /* ---------- diálogo propio ---------- */
-const APPV='2.28';
+const APPV='2.29';
 const SAVE_ICON='<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/></svg>';
 function dialog(html,okText,onOk,sheet){const d=$('#dlg'),f=$('#dlgForm');d.classList.toggle('sheet',!!sheet);
   f.innerHTML=sheet?`<div class="sbar"><button value="cancel" formnovalidate>Cancelar</button><h3>${esc(sheet)}</h3><button value="ok" aria-label="${esc(okText)}" title="${esc(okText)}">${SAVE_ICON}</button></div><div class="sbody">${html}</div>`:html+`<div class="row" style="margin-top:16px;justify-content:flex-end"><button class="b alt" value="cancel" formnovalidate>Cancelar</button><button class="b" value="ok">${esc(okText)}</button></div>`;
