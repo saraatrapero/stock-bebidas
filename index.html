@@ -652,7 +652,7 @@ const save=()=>{saveLocal();pushSync()};
 const toast=(m)=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2200)};
 const z0=c=>c.replace(/^0+(?=\d)/,'');
 const byCode=c=>{c=String(c??'').trim();if(!c)return undefined;const p=db.products.find(p=>p.ean===c);if(p)return p;const zc=/^\d+$/.test(c)?z0(c):null;
-  return db.products.find(p=>p.ref===c||p.boxCode===c||(p.codes||[]).includes(c)||(zc&&/^\d+$/.test(p.ean)&&z0(p.ean)===zc))};
+  return db.products.find(p=>p.ref===c||p.boxCode===c||(p.codes||[]).includes(c)||(zc&&[p.ean,...(p.codes||[])].some(x=>/^\d+$/.test(x)&&z0(x)===zc)))};
 const unitOf=p=>(p&&p.unit)||'uds';
 const codesTxt=p=>p?[p.ref&&p.ref===p.ean?'':p.ean,p.ref?'Ref. '+p.ref:'',p.boxCode?'Caja '+p.boxCode:''].filter(Boolean).join(' · '):'';
 const thumb=p=>p&&p.img?`<img class="thumb" src="${esc(p.img)}" alt="" loading="lazy">`:'<span class="nothumb" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 17l5-5 4 4 3-3 6 6"/><circle cx="16" cy="9" r="1.5"/></svg></span>';
@@ -1215,7 +1215,7 @@ function sendText(text,subject,email,phone){const ph=String(phone||'').replace(/
   const s=$('#shTxt');if(s)s.onclick=async()=>{try{await navigator.share({title:subject,text:$('#dlgForm').t.value})}catch(e){}}}
 
 /* ---------- diálogo propio ---------- */
-const APPV='2.24';
+const APPV='2.25';
 const SAVE_ICON='<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/></svg>';
 function dialog(html,okText,onOk,sheet){const d=$('#dlg'),f=$('#dlgForm');d.classList.toggle('sheet',!!sheet);
   f.innerHTML=sheet?`<div class="sbar"><button value="cancel" formnovalidate>Cancelar</button><h3>${esc(sheet)}</h3><button value="ok" aria-label="${esc(okText)}" title="${esc(okText)}">${SAVE_ICON}</button></div><div class="sbody">${html}</div>`:html+`<div class="row" style="margin-top:16px;justify-content:flex-end"><button class="b alt" value="cancel" formnovalidate>Cancelar</button><button class="b" value="ok">${esc(okText)}</button></div>`;
