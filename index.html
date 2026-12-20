@@ -21,6 +21,7 @@
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 table.blind th:nth-child(n+3),table.blind td:nth-child(n+3){display:none}
+#pwNag,.pwnag{display:flex;gap:10px;align-items:center;justify-content:space-between;background:#fff4cc;color:#1a1817;padding:8px 16px;font-size:14px}
 #login{position:fixed;inset:0;z-index:50;background:var(--bg);overflow:auto;padding:24px 16px}#login .lbox{max-width:420px;margin:6vh auto 0;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}#login summary{cursor:pointer;color:var(--teal);font-weight:600;padding:10px 0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;overflow-x:clip;padding-bottom:84px}
 h1,h2,h3{font-weight:800;line-height:1.1;margin:0}
@@ -291,7 +292,7 @@ button.agc{display:block;width:100%;text-align:left;font:inherit;color:var(--ink
     <h2>Nuevo control de stock</h2>
     <p class="hint">Cuenta lo que hay en el almacén escaneando cada producto. Al terminar, la app lo cuadra con el control anterior: <b>control anterior + compras − ventas = lo que debería haber</b>. Lo que no coincida queda marcado como descuadre.</p>
     <p id="noInvWait" hidden><b>No hay ningún control abierto.</b> Cuando un responsable lo empiece, aparecerá aquí para contar.</p>
-    <div data-r="responsable">
+    <div data-r="controles">
     <div class="row"><label class="f grow">Nombre<input id="newInvName" placeholder="Control de diciembre"></label><label class="f grow">Fecha del control<input type="date" id="newInvDate"></label></div>
     <div class="row"><label class="f grow">Ubicación<input id="newInvZone" list="locList" placeholder="Almacén principal"></label><label class="f grow">Quién cuenta<input id="newInvWho" placeholder="Nombre o dispositivo"></label></div>
     <div class="row"><label class="f grow">Descripción<input id="newInvDesc" placeholder="Cierre de mes, inventario anual…"></label><label class="f grow">Comentario<input id="newInvNote"></label></div>
@@ -339,11 +340,11 @@ button.agc{display:block;width:100%;text-align:left;font:inherit;color:var(--ink
       </div>
     </div>
     <div class="glist">
-      <button class="b alt sm" id="xlsCount" data-r="responsable">Exportar recuento</button>
+      <button class="b alt sm" id="xlsCount" data-r="exportar">Exportar recuento</button>
       <button class="b alt sm" id="switchInv">Abrir otro control</button>
-      <button class="b alt sm" id="exportCount" data-r="responsable">Enviar mi recuento a otro móvil</button>
-      <label class="b alt sm" for="mergeIn" data-r="responsable">Juntar recuento de otro móvil</label>
-      <button class="b warn sm" id="closeInv" data-r="responsable">Terminar control</button>
+      <button class="b alt sm" id="exportCount" data-r="controles">Enviar mi recuento a otro móvil</button>
+      <label class="b alt sm" for="mergeIn" data-r="controles">Juntar recuento de otro móvil</label>
+      <button class="b warn sm" id="closeInv" data-r="controles">Terminar control</button>
     </div>
     <input type="file" id="mergeIn" accept=".json,application/json" hidden>
 </section>
@@ -359,7 +360,7 @@ button.agc{display:block;width:100%;text-align:left;font:inherit;color:var(--ink
 
 <!-- CONFIGURACIÓN -->
 <section id="s-cfg">
- <div data-r="responsable">
+ <div data-r="config">
   <div class="ssec">Imágenes de producto</div>
   <div class="sgrp"><label class="srow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="6" y="6" width="12" height="12"/><path d="M6 15l3-3 3 3 2-2 4 4"/><path d="M3 21l4-4M3 21h4M3 21v-4M21 3l-4 4M21 3h-4M21 3v4"/></svg><span class="sl">Tamaño de imagen</span><select id="cfImg" aria-label="Tamaño de imagen"><option value="128">128x128</option><option value="256">256x256</option><option value="512">512x512</option></select></label></div>
   <div class="ssec">Datos del inventario</div>
@@ -381,7 +382,7 @@ button.agc{display:block;width:100%;text-align:left;font:inherit;color:var(--ink
 
 <!-- CONFIGURACIÓN (listas) -->
 <section id="s-conf">
- <div data-r="responsable">
+ <div data-r="config">
   <div class="ssec">Ubicaciones</div>
   <div class="sgrp"><button type="button" class="srow" data-cfg="locs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg><span class="sl">Editar ubicaciones</span><span class="chev" aria-hidden="true">›</span></button></div>
   <div class="ssec">Categorías</div>
@@ -419,7 +420,7 @@ button.agc{display:block;width:100%;text-align:left;font:inherit;color:var(--ink
   <div class="ssec">Configuración de archivos CSV</div>
   <div class="sgrp"><label class="srow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="8" r="1.6" fill="currentColor"/><path d="M12.8 15.2c0 2-1 3.4-2.4 4.3"/><circle cx="12" cy="15" r="1.6" fill="currentColor"/></svg><span class="sl">Separador</span><select class="csvSep" aria-label="Separador"><option value=";">Punto y coma ( ; )</option><option value=",">Coma ( , )</option><option value="\t">Tabulador</option></select></label><label class="srow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h1M11.5 11h1M15 11h1M8 14.5h1M11.5 14.5h1M15 14.5h1M8 18h1M11.5 18h1M15 18h1"/></svg><span class="sl">Marca decimal</span><select class="csvDec" aria-label="Marca decimal"><option value=",">Coma ( 2,5 )</option><option value=".">Punto ( 2.5 )</option></select></label></div>
   <p class="hint sfoot">Lo mismo al importar y al exportar. Excel en español usa punto y coma y coma decimal.</p>
-  <div data-r="admin"><div class="ssec">Copia de seguridad</div>
+  <div data-r="datos"><div class="ssec">Copia de seguridad</div>
   <div class="sgrp"><label class="srow" for="restoreIn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M12 16V9M9 12l3-3 3 3"/></svg><span class="sl">Restaurar una copia</span><span class="chev" aria-hidden="true">›</span></label></div>
   <p class="hint sfoot">Sustituye todos los datos por los de la copia.</p></div>
 </section>
@@ -528,20 +529,20 @@ button.agc{display:block;width:100%;text-align:left;font:inherit;color:var(--ink
   </div>
   <div class="card" id="accCard" hidden><h3 style="margin-top:0">Mi cuenta</h3><div id="accBody"></div></div>
   <div class="card" id="usersCard"><h3 style="margin-top:0">Usuarios y permisos</h3><div id="usersBody"></div></div>
-  <div class="card gone" data-r="responsable" id="prodCard">
+  <div class="card gone" data-r="productos" id="prodCard">
     <h3 style="margin-top:0">Productos</h3>
     <div class="row"><input class="grow" id="prodSearch" placeholder="Buscar producto"><button class="b sm" id="newProd">Nuevo producto</button></div>
     <div class="scroll"><table class="stack" style="margin-top:10px"><thead><tr><th>Producto</th><th>Códigos</th><th>Formato</th><th class="r">Coste</th><th class="r">PVP</th><th></th></tr></thead><tbody id="prodBody"></tbody></table></div>
     <div class="row" style="margin-top:12px"><label class="b alt sm" for="prodIn">Importar catálogo Excel</label><input type="file" id="prodIn" accept=".xlsx,.xls,.csv" hidden><button class="b alt sm" id="tplProd">Plantilla catálogo</button></div>
   </div>
-  <div class="card gone" data-r="responsable" id="impCard">
+  <div class="card gone" data-r="importar" id="impCard">
     <h3 style="margin-top:0">Importar</h3>
     <p class="hint">Desde Excel o CSV. En el iPad y el iPhone puedes elegir el archivo en Archivos, iCloud, Drive o Dropbox.</p>
-    <div class="cfg"><label class="b alt sm" for="prodIn">Catálogo de productos</label><label class="b alt sm" for="photosIn">Fotos de productos</label><label class="b alt sm" for="ctrlIn">Un control (recuento)</label><label class="b alt sm" for="salesIn">Ventas</label><label class="b alt sm" for="buyIn">Compras</label><label class="b alt sm" for="restoreIn" data-r="admin">Copia de seguridad</label></div>
+    <div class="cfg"><label class="b alt sm" for="prodIn">Catálogo de productos</label><label class="b alt sm" for="photosIn">Fotos de productos</label><label class="b alt sm" for="ctrlIn">Un control (recuento)</label><label class="b alt sm" for="salesIn">Ventas</label><label class="b alt sm" for="buyIn">Compras</label><label class="b alt sm" for="restoreIn" data-r="datos">Copia de seguridad</label></div>
     <input type="file" id="photosIn" accept="image/*,.zip,application/zip" multiple hidden>
     <p class="hint" style="margin-bottom:0">Fotos: el nombre de cada archivo debe ser el código de barras o la referencia del producto, por ejemplo <b>8410000000016.jpg</b> o <b>1341.png</b>. Puedes elegir muchas a la vez.</p>
   </div>
-  <div class="card gone" data-r="responsable" id="cfgCard">
+  <div class="card gone" data-r="config" id="cfgCard">
     <h3 style="margin-top:0">Configuración</h3>
     <p class="hint">Listas que se usan al dar de alta productos y al contar. Se comparten con todos los móviles de la empresa.</p>
     <div class="cfg"><button class="b alt sm" data-cfg="locs">Ubicaciones</button><button class="b alt sm" data-cfg="cats">Categorías</button><button class="b alt sm" data-cfg="units">Unidades</button><button class="b alt sm" data-cfg="fields">Campos propios</button><button class="b alt sm" data-cfg="snips">Textos rápidos</button><button class="b alt sm" data-cfg="opts">Fotos y decimales</button></div>
@@ -550,21 +551,21 @@ button.agc{display:block;width:100%;text-align:left;font:inherit;color:var(--ink
     <h3 style="margin-top:0">Este móvil</h3>
     <div class="cfg"><button class="b alt sm" id="fmtBtn">Tipos de código</button><button class="b alt sm" id="memBtn">Memoria</button></div>
   </div>
-  <div class="card" data-r="responsable">
+  <div class="card" data-r="config">
     <h3 style="margin-top:0">Contactos para enviar informes</h3>
     <div class="row"><label class="f grow">Email del responsable<input id="cEmail" type="email" placeholder="almacen@empresa.es"></label><label class="f grow">WhatsApp responsable (con prefijo)<input id="cPhone" inputmode="tel" placeholder="34600000000"></label></div>
     <div class="row"><label class="f grow">Email proveedor<input id="sEmail" type="email"></label><label class="f grow">WhatsApp proveedor<input id="sPhone" inputmode="tel"></label></div>
     <label class="f">Nombre de la empresa<input id="cName" placeholder="Distribuciones…"></label>
   </div>
-  <div class="card" data-r="responsable">
+  <div class="card" data-r="datos">
     <h3 style="margin-top:0">Datos</h3>
     <p class="hint" id="dataHint">Los datos se guardan en este dispositivo. Haz copia de seguridad o pásala a otro móvil con los botones de abajo.</p>
     <div class="row">
       <button class="b" id="xlsAll">Excel completo</button>
       <button class="b alt" id="backup">Copia de seguridad</button>
-      <label class="b alt" for="restoreIn" data-r="admin">Restaurar copia</label><input type="file" id="restoreIn" accept=".json" hidden>
-      <button class="b alt" id="sample" data-r="admin">Cargar ejemplo</button>
-      <button class="b warn" id="wipe" data-r="admin">Borrar todo</button>
+      <label class="b alt" for="restoreIn" data-r="datos">Restaurar copia</label><input type="file" id="restoreIn" accept=".json" hidden>
+      <button class="b alt" id="sample" data-r="datos">Cargar ejemplo</button>
+      <button class="b warn" id="wipe" data-r="datos">Borrar todo</button>
     </div>
   </div>
 </section>
@@ -573,7 +574,7 @@ button.agc{display:block;width:100%;text-align:left;font:inherit;color:var(--ink
 <div id="scrim" hidden></div>
 <nav id="nav" aria-label="Menú">
   <div class="dh">Controles de stock</div>
-  <button data-act="new" data-r="responsable"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 6h6l2 2h10v11H3z"/><path d="M12 11v5M9.5 13.5h5"/></svg>Nuevo</button>
+  <button data-act="new" data-r="controles"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 6h6l2 2h10v11H3z"/><path d="M12 11v5M9.5 13.5h5"/></svg>Nuevo</button>
   <button data-act="open"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 6h6l2 2h10v11H3z"/></svg>Abrir…</button>
   <div class="cur" id="navCur">Sin control abierto</div>
   <button data-s="scan" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 7V4h3M21 7V4h-3M3 17v3h3M21 17v3h-3M7 8v8M10 8v8M13 8v8M17 8v8"/></svg>Recuento</button>
@@ -581,13 +582,13 @@ button.agc{display:block;width:100%;text-align:left;font:inherit;color:var(--ink
   <button data-s="cmp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg>Cuadre</button>
   <button data-s="stock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 8l8-4 8 4v10l-8 4-8-4zM4 8l8 4 8-4M12 12v10"/></svg>Stock</button>
   <button data-s="mov"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 7h13l-3-3M20 17H7l3 3"/></svg>Ventas y compras</button>
-  <button data-s="agt" data-r="responsable"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 8V4M10 4h4M9 13h.01M15 13h.01M9.5 16.5h5M3 12v3M21 12v3"/></svg>Agentes</button>
+  <button data-s="agt" data-r="agentes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 8V4M10 4h4M9 13h.01M15 13h.01M9.5 16.5h5M3 12v3M21 12v3"/></svg>Agentes</button>
   <div class="dh">Gestión de datos</div>
-  <button data-act="export" data-r="responsable"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M7 17a4 4 0 0 1-.5-8A6 6 0 0 1 18 9a4 4 0 0 1 0 8M12 12v8M9 15l3-3 3 3"/></svg>Exportar</button>
-  <button data-act="import" data-r="responsable"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M7 17a4 4 0 0 1-.5-8A6 6 0 0 1 18 9a4 4 0 0 1 0 8M12 12v8M9 17l3 3 3-3"/></svg>Importar</button>
-  <button data-act="backup" data-r="responsable"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M12 8v7M9 12l3 3 3-3"/></svg>Copias de seguridad</button>
-  <button data-act="prods" data-r="responsable"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 9l2-5h12l2 5v10H4z"/><path d="M4 9h16M9 13h6"/></svg>Productos</button>
-  <button data-act="config" data-r="responsable"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M6 4v16M12 4v16M18 4v16"/><circle cx="6" cy="9" r="2"/><circle cx="12" cy="15" r="2"/><circle cx="18" cy="8" r="2"/></svg>Configuración</button>
+  <button data-act="export" data-r="exportar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M7 17a4 4 0 0 1-.5-8A6 6 0 0 1 18 9a4 4 0 0 1 0 8M12 12v8M9 15l3-3 3 3"/></svg>Exportar</button>
+  <button data-act="import" data-r="importar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M7 17a4 4 0 0 1-.5-8A6 6 0 0 1 18 9a4 4 0 0 1 0 8M12 12v8M9 17l3 3 3-3"/></svg>Importar</button>
+  <button data-act="backup" data-r="datos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M12 8v7M9 12l3 3 3-3"/></svg>Copias de seguridad</button>
+  <button data-act="prods" data-r="productos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 9l2-5h12l2 5v10H4z"/><path d="M4 9h16M9 13h6"/></svg>Productos</button>
+  <button data-act="config" data-r="config"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M6 4v16M12 4v16M18 4v16"/><circle cx="6" cy="9" r="2"/><circle cx="12" cy="15" r="2"/><circle cx="18" cy="8" r="2"/></svg>Configuración</button>
   <div class="dh dsp" aria-hidden="true"></div>
   <div class="dh">Más</div>
   <button data-act="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg>Ajustes</button>
@@ -605,10 +606,11 @@ button.agc{display:block;width:100%;text-align:left;font:inherit;color:var(--ink
 <div id="login" hidden><div class="lbox">
   <h2>Entrar</h2><p class="hint" id="loginEmp" style="margin-top:-6px"></p>
   <form id="loginForm"><label class="f">Usuario o email<input name="u" required autocomplete="username" autocapitalize="none"></label><label class="f">Contraseña<input name="p" type="password" required autocomplete="current-password"></label><button class="b" style="width:100%">Entrar</button></form>
+  <p id="loginDef" class="hint" hidden>Primera vez: usuario <b>admin</b> y contraseña <b>123456</b>. Cámbiala después en Usuarios y sincronización.</p>
   <p id="loginMsg" class="neg" style="min-height:1.5em;margin:10px 0" aria-live="polite"></p>
   <button type="button" class="b alt sm" id="loginForgot">He olvidado la contraseña</button>
-  <details style="margin-top:12px"><summary>Primera vez en esta empresa: crear la cuenta de administrador</summary>
-    <form id="adminForm"><p class="hint">Solo funciona si la empresa aún no tiene administrador.</p><label class="f">Tu nombre<input name="n" required></label><label class="f">Usuario o email<input name="u" required autocapitalize="none" autocomplete="username"></label><label class="f">Contraseña (mínimo 6)<input name="p" type="password" minlength="6" required autocomplete="new-password"></label><button class="b" style="width:100%">Crear administrador</button></form></details>
+  <details id="loginAdm" style="margin-top:12px"><summary>Primera vez en esta empresa: crear la cuenta de administrador</summary>
+    <form id="adminForm"><p class="hint">Solo funciona si la empresa aún no tiene administrador.</p><label class="f">Tu nombre<input name="n" required value="Administrador"></label><label class="f">Usuario o email<input name="u" required autocapitalize="none" autocomplete="username" value="admin"></label><label class="f">Contraseña (mínimo 6)<input name="p" type="password" minlength="6" required autocomplete="new-password" value="123456"></label><button class="b" style="width:100%">Crear administrador</button></form></details>
   <button type="button" class="b alt sm" id="loginLeave" style="margin-top:14px">Desconectar este móvil de la empresa</button>
 </div></div>
 <datalist id="locList"></datalist>
@@ -659,6 +661,7 @@ const thumb=p=>p&&p.img?`<img class="thumb" src="${esc(p.img)}" alt="" loading="
 const findProd=q=>{q=String(q||'').trim();if(!q)return null;return byCode(q)||db.products.find(p=>p.name.toLowerCase()===q.toLowerCase())||db.products.find(p=>(p.name+' '+p.format).toLowerCase()===q.toLowerCase())};
 const label=p=>p?p.name+(p.format?' · '+p.format:''):'Desconocido';
 const sign={entrada:1,venta:-1,merma:-1,ajuste:1};
+const SP={stock:'stock',cmp:'cuadre',mov:'ventas',agt:'agentes',prods:'productos',imp:'importar',exp:'exportar',conf:'config'};
 /* ---------- cuadre: control anterior + compras − ventas = debería haber ---------- */
 const ldate=iso=>{const d=new Date(iso);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const addDay=(s,n)=>{const d=new Date(s+'T12:00:00');d.setDate(d.getDate()+n);return ldate(d.toISOString())};
@@ -688,7 +691,7 @@ const activeInv=()=>{let i=db.inventories.find(i=>i.id===db.activeInv&&!i.closed
 const who=inv=>(me&&me.nombre)||(sync&&sync.device)||inv.who||'';
 
 /* ---------- navegación ---------- */
-function show(s){cur=s;if(s==='scan')setTimeout(autoCam,0);document.querySelectorAll('section').forEach(x=>x.classList.toggle('on',x.id==='s-'+s));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.s===s));if(s!=='scan'){stopCam();if(scanFs)fsSet(false)}render[s]&&render[s]();chrome();scrollTo(0,0)}
+function show(s){if(SP[s]&&!can(SP[s])){toast('Tu rol no tiene acceso a esa pantalla');s='scan'}cur=s;if(s==='scan')setTimeout(autoCam,0);document.querySelectorAll('section').forEach(x=>x.classList.toggle('on',x.id==='s-'+s));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.s===s));if(s!=='scan'){stopCam();if(scanFs)fsSet(false)}render[s]&&render[s]();chrome();scrollTo(0,0)}
 function menu(on){$('#nav').classList.toggle('open',on);$('#scrim').hidden=!on;$('#menuBtn').setAttribute('aria-expanded',String(on));if(on)$('#nav').querySelector('button:not([hidden])').focus()}
 $('#menuBtn').onclick=()=>menu(true);$('#scrim').onclick=()=>menu(false);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#nav').classList.contains('open'))menu(false)});
@@ -803,7 +806,7 @@ function onCode(code,manual){if(!manual&&($('#dlg').open||!$('#pad').hidden))ret
   if(!p){beep(false);unknownCode(code);return}
   hit();beep(true);handleRead(p,!!(p.boxCode&&p.boxCode===code&&p.ean!==code))}
 
-function unknownCode(code){if(!db.products.length||!can('responsable'))return editProduct({ean:code},np=>handleRead(np));
+function unknownCode(code){if(!db.products.length||!can('productos'))return editProduct({ean:code},np=>handleRead(np));
   dialog(`<div class="ssec">Código ${esc(code)}</div><p class="hint" style="padding:10px 16px">Este código no está en el catálogo. Si es un producto que ya tienes (por ejemplo, importado sin código de barras), grábaselo y desde ahora la cámara lo reconocerá.</p><div class="sgrp"><button type="button" class="srow" id="ukA"><span class="sl"><b>Grabar en un producto que ya tengo</b></span><span class="chev" aria-hidden="true">›</span></button><button type="button" class="srow" id="ukN"><span class="sl">Es un producto nuevo</span><span class="chev" aria-hidden="true">›</span></button></div>`,'',()=>{},'Código nuevo');
   $('#dlg .sbar [value=ok]').style.visibility='hidden';
   $('#ukA').onclick=()=>{$('#dlg').close();pickProduct('Grabar código en…',p=>{if(!p)return;if(!byCode(code)){p.codes=[...new Set([...(p.codes||[]),code])];save()}hit();beep(true);toast('Código grabado en '+p.name);handleRead(p)},true)};
@@ -815,8 +818,8 @@ function editNote(ean){const inv=activeInv();if(!inv)return;const n=(inv.notes||
   dialog(`<h3 style="margin-top:0">Nota · ${esc(label(byCode(ean)))}</h3>${S.length?`<div class="chips">${S.map(t=>`<button type="button" data-t="${esc(t)}">${esc(t)}</button>`).join('')}</div>`:'<p class="hint">Crea textos rápidos en Más → Configuración para escribir las notas con un toque.</p>'}<textarea name="t" rows="3" placeholder="Botella rota, caducado…">${esc(n)}</textarea>`,'Guardar',f=>{const v=f.t.value.trim();inv.notes=Object.assign({},inv.notes);if(v)inv.notes[ean]=v;else delete inv.notes[ean];save();renderLast();renderCounts()});
   const ch=$('#dlgForm .chips');if(ch)ch.onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;const t=$('#dlgForm').t;t.value=(t.value.trim()?t.value.trim()+'. ':'')+b.dataset.t}}
 
-function renderLast(flash){const inv=activeInv(),c=$('#lastCard');if(!inv||!lastEan){c.hidden=true;return}const p=byCode(lastEan);c.hidden=false;const n=inv.counts[lastEan]||0,em=can('responsable')?expectedMap(inv):null,th=em?em[lastEan]:undefined;
-  c.innerHTML=`<div class="prod"><div>${p?.img?`<img src="${esc(p.img)}" alt="" style="float:left;width:56px;height:56px;object-fit:contain;background:#fff;border-radius:8px;margin-right:10px">`:''}<div class="n">${esc(label(p))}</div><div class="m">${esc([codesTxt(p),[p?.cat,p?.sub].filter(Boolean).join(' / ')].filter(Boolean).join(' · '))}${can('responsable')?' · '+(th==null?(em?'no estaba en el control anterior':'primer control: será la base'):'debería haber '+num(th)):''}${p?.pack>1?' · caja de '+p.pack:''}</div></div><div class="big ${flash?'flash':''}">${num(n)}<div class="hint" style="font-size:14px;font-weight:600">${esc(unitOf(p))}</div></div></div>
+function renderLast(flash){const inv=activeInv(),c=$('#lastCard');if(!inv||!lastEan){c.hidden=true;return}const p=byCode(lastEan);c.hidden=false;const n=inv.counts[lastEan]||0,em=can('cuadre')?expectedMap(inv):null,th=em?em[lastEan]:undefined;
+  c.innerHTML=`<div class="prod"><div>${p?.img?`<img src="${esc(p.img)}" alt="" style="float:left;width:56px;height:56px;object-fit:contain;background:#fff;border-radius:8px;margin-right:10px">`:''}<div class="n">${esc(label(p))}</div><div class="m">${esc([codesTxt(p),[p?.cat,p?.sub].filter(Boolean).join(' / ')].filter(Boolean).join(' · '))}${can('cuadre')?' · '+(th==null?(em?'no estaba en el control anterior':'primer control: será la base'):'debería haber '+num(th)):''}${p?.pack>1?' · caja de '+p.pack:''}</div></div><div class="big ${flash?'flash':''}">${num(n)}<div class="hint" style="font-size:14px;font-weight:600">${esc(unitOf(p))}</div></div></div>
   <div class="qty"><button type="button" class="neg" data-d="-1">−1</button><button type="button" data-d="1">+1</button><button type="button" data-d="6">+6</button><button type="button" data-d="12">+12</button>${p?.pack>1&&![6,12].includes(p.pack)?`<button type="button" data-d="${p.pack}">+${p.pack} caja</button>`:'<button type="button" data-d="24">+24</button>'}</div>
   <div class="row" style="margin-top:10px"><input class="grow" id="exactQty" type="number" step="any" inputmode="${cfg().decQty?'decimal':'numeric'}" placeholder="Total exacto contado"><button class="b sm" type="button" id="setExact">Fijar</button></div>
   <div class="row" style="margin-top:10px"><span class="hint grow">${(inv.notes||{})[lastEan]?'Nota: '+esc(inv.notes[lastEan]):''}</span><button class="b alt sm" type="button" id="noteBtn">${(inv.notes||{})[lastEan]?'Cambiar nota':'Añadir nota'}</button></div>`;
@@ -825,7 +828,7 @@ function renderLast(flash){const inv=activeInv(),c=$('#lastCard');if(!inv||!last
   c.querySelector('#setExact').onclick=()=>{const v=c.querySelector('#exactQty').value;if(v!=='')setCount(lastEan,v)}}
 
 const BCI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 5v14M7 5v14M10 5v14M12.5 5v14M15 5v14M18 5v14M20 5v14"/></svg>';
-function renderCounts(){const inv=activeInv();if(!inv)return;const q=$('#countSearch').value.toLowerCase(),so=$('#countSort').value=prefs.sort||'name',em=can('responsable')?expectedMap(inv):null,last={},notes=inv.notes||{};(inv.log||[]).forEach((l,i)=>{if(l.ean)last[l.ean]=i});
+function renderCounts(){const inv=activeInv();if(!inv)return;const q=$('#countSearch').value.toLowerCase(),so=$('#countSort').value=prefs.sort||'name',em=can('cuadre')?expectedMap(inv):null,last={},notes=inv.notes||{};(inv.log||[]).forEach((l,i)=>{if(l.ean)last[l.ean]=i});
   const rows=Object.keys(inv.counts).map(e=>({p:byCode(e),e,c:inv.counts[e],t:em?em[e]:undefined})).filter(r=>!q||[label(r.p),r.e,r.p?.ref,r.p?.cat,r.p?.sub,notes[r.e]].join(' ').toLowerCase().includes(q));
   const C={name:(a,b)=>label(a.p).localeCompare(label(b.p)),code:(a,b)=>String(a.p?.ref||a.e).localeCompare(String(b.p?.ref||b.e),'es',{numeric:true}),qty:(a,b)=>b.c-a.c,recent:(a,b)=>(last[b.e]??-1)-(last[a.e]??-1)};rows.sort(C[so]||C.name);
   $('#countBody').innerHTML=rows.map(r=>{const d=r.t==null?null:rq(r.c-r.t);return`<tr data-e="${esc(r.e)}" style="cursor:pointer"><td><div class="pcell">${thumb(r.p)}<div><b class="pn">${esc(r.p?label(r.p):'Código '+r.e)}</b><small class="pc">${BCI}<span class="pt">${esc(r.p?codesTxt(r.p):r.e)}</span>${d?`<span class="pd ${d<0?'neg':'pos'}">Dif. ${d>0?'+':''}${num(d)}</span>`:''}</small>${notes[r.e]?`<small>Nota: ${esc(notes[r.e])}</small>`:''}</div></div></td><td class="r"><span class="badge">${num(r.c)}</span><small>${esc(unitOf(r.p))}</small></td><td class="r">${r.t==null?'—':num(r.t)}</td><td class="r ${d<0?'neg':d>0?'pos':''}">${d==null?'':(d>0?'+':'')+num(d)}</td></tr>`}).join('')||'<tr><td colspan="4" class="hint">Aún no hay nada contado. Abre la cámara y apunta a un código de barras.</td></tr>';
@@ -834,11 +837,11 @@ $('#countBody').onclick=e=>{const tr=e.target.closest('tr[data-e]');if(!tr)retur
 $('#countSearch').oninput=renderCounts;$('#countSort').onchange=e=>{prefs.sort=e.target.value;savePrefs();renderCounts()};
 
 /* ---------- inventarios ---------- */
-function renderScan(){const inv=activeInv();$('#noInv').hidden=!!inv;$('#inInv').hidden=!inv;$('#invPill').textContent=inv?`${inv.name} · ${fdate(cdate(inv))}`:'Sin control abierto';$('#newInvDate').value=$('#newInvDate').value||today();const lc=controls().filter(i=>i.closed).pop();$('#lastCtrlHint').textContent=lc?`Último control terminado: ${lc.name} (${fdate(cdate(lc))}). El nuevo se cuadrará con ese.`:'Aún no hay ningún control terminado: el primero servirá de base para cuadrar los siguientes. Si ya tienes el último recuento en Excel, impórtalo.';locUi();chrome();$('#switchInv').hidden=!(can('responsable')||controls().filter(i=>!i.closed).length>1);if(inv){renderLast();renderCounts();autoCam()}else{stopCam();if(scanFs)fsSet(false)}}
+function renderScan(){const inv=activeInv();$('#noInv').hidden=!!inv;$('#inInv').hidden=!inv;$('#invPill').textContent=inv?`${inv.name} · ${fdate(cdate(inv))}`:'Sin control abierto';$('#newInvDate').value=$('#newInvDate').value||today();const lc=controls().filter(i=>i.closed).pop();$('#lastCtrlHint').textContent=lc?`Último control terminado: ${lc.name} (${fdate(cdate(lc))}). El nuevo se cuadrará con ese.`:'Aún no hay ningún control terminado: el primero servirá de base para cuadrar los siguientes. Si ya tienes el último recuento en Excel, impórtalo.';locUi();chrome();$('#switchInv').hidden=!(can('controles')||controls().filter(i=>!i.closed).length>1);if(inv){renderLast();renderCounts();autoCam()}else{stopCam();if(scanFs)fsSet(false)}}
 function createInv(name,dt,zone,whoN,desc,note,st){if(!db.products.length)toast('Primero añade productos o carga el ejemplo (pestaña Más)');const inv={id:uid(),name:name||'Control '+fdate(dt),date:dt,zone,who:whoN,start:st||nowIso(),counts:{},log:[],closed:null};if(desc)inv.desc=desc;if(note)inv.note=note;db.inventories.push(inv);db.activeInv=inv.id;lastEan=null;save();renderScan();toast('Control empezado');camWanted=true;autoCam()}
 $('#startInv').onclick=()=>{createInv($('#newInvName').value.trim(),$('#newInvDate').value||today(),$('#newInvZone').value.trim(),$('#newInvWho').value.trim(),$('#newInvDesc').value.trim(),$('#newInvNote').value.trim());for(const k of['Name','Desc','Note'])$('#newInv'+k).value=''};
 const newInvForm=()=>`<label class="f">Nombre<input name="n" placeholder="Control ${fdate(today())}"></label><label class="f">Descripción<input name="ds" placeholder="Cierre de mes, inventario anual…"></label><div class="row"><label class="f grow">Fecha del control<input type="date" name="d" value="${today()}" required></label><label class="f grow">Ubicación<input name="z" list="locList"></label></div><label class="f">Comentario<textarea name="cm" rows="2"></textarea></label>`;
-function openInvs(){const a=activeInv(),resp=can('responsable');let so=prefs.invSort||'date';
+function openInvs(){const a=activeInv(),resp=can('controles');let so=prefs.invSort||'date';
   dialog(`<div class="sh oish"><span class="grow"></span><select id="oiSort" aria-label="Ordenar"><option value="date">Fecha</option><option value="name">Nombre</option></select></div><ul class="oil" id="oiL"></ul>`,'Nuevo control',()=>{},'Abrir…');
   const sb=$('#dlg .sbar');sb.querySelector('[value=cancel]').textContent='Atrás';const ok=sb.querySelector('[value=ok]');
   if(resp){ok.type='button';ok.innerHTML='<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';ok.setAttribute('aria-label','Nuevo control');ok.title='Nuevo control';ok.onclick=()=>{$('#dlg').close();setTimeout(newInvDialog,30)}}else ok.style.visibility='hidden';
@@ -1020,7 +1023,7 @@ async function shrinkImg(file,size){const url=URL.createObjectURL(file);try{cons
   const k=Math.min(1,size/Math.max(im.naturalWidth,im.naturalHeight)),w=Math.round(im.naturalWidth*k),h=Math.round(im.naturalHeight*k),c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);return c.toDataURL('image/jpeg',.8)}finally{URL.revokeObjectURL(url)}}
 const allCats=()=>{const m=new Map();for(const c of cfg().cats||[])m.set(c.n,new Set(c.s||[]));for(const p of db.products)if(p.cat){if(!m.has(p.cat))m.set(p.cat,new Set());if(p.sub)m.get(p.cat).add(p.sub)}return m};
 function editProduct(p,after){const isNew=!p.ean||!byCode(p.ean);const v=k=>esc(p[k]??'');const C=cfg(),cats=allCats(),F3=C.fields||[];const units=[...new Set([...(C.units||[]),p.unit].filter(Boolean))];
-  const ro=!isNew&&!can('responsable'),dis=ro?' disabled':'',inv=!isNew?activeInv():null,cq=inv?inv.counts[p.ean]:undefined;
+  const ro=!isNew&&!can('productos'),dis=ro?' disabled':'',inv=!isNew?activeInv():null,cq=inv?inv.counts[p.ean]:undefined;
   const FR=(ic,l,inp,ex='')=>`<label class="frow"><span class="fl">${ic}${l}</span>${inp}${ex?`<span class="u">${ex}</span>`:'<span></span>'}</label>`,SS=t=>`<div class="ssec">${t}</div>`;
   dialog(`<p class="hint" id="lookMsg"></p>
   <input type="hidden" name="img" value="${v('img')}"><input type="hidden" name="img2" value="${v('img2')}"><input type="hidden" name="img3" value="${v('img3')}">
@@ -1045,8 +1048,8 @@ function editProduct(p,after){const isNew=!p.ean||!byCode(p.ean);const v=k=>esc(
   ${FR('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 5h18v14H3z"/><path d="M7 9v6M10 9v6M13 9v6M16 9v6"/></svg>','Código de la caja',`<input name="boxCode" value="${v('boxCode')}" inputmode="numeric" placeholder="Al leerlo suma la caja entera"${dis}>`)}
   ${FR('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 5v14M6 5v14M9 5v14M15 5v14M18 5v14M21 5v14"/></svg>','Otros códigos',`<input name="codes" value="${esc((p.codes||[]).join(', '))}" placeholder="Separados por comas"${dis}>`)}
   ${F3.some(Boolean)?SS('Campos propios')+F3.map((f,i)=>f?FR('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>',esc(f),`<input name="cf${i}" value="${esc((p.cf||[])[i]||'')}"${dis}>`):'').join(''):''}
-  <div${can('responsable')?'':' hidden'}>${SS('Precios')}${FR('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M17 6.5A6 6 0 1 0 17 17.5M4 10h9M4 14h9"/></svg>','Coste',`<input name="cost" type="number" step="0.01" inputmode="decimal" value="${v('cost')}"${dis}>`,'€')}${FR('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 12V4h8l10 10-8 8z"/><path d="M9 9l1 1"/></svg>','PVP',`<input name="price" type="number" step="0.01" inputmode="decimal" value="${v('price')}"${dis}>`,'€')}</div>
-  ${isNew||!can('responsable')?'':'<button type="button" class="slink warn" id="delProd">Eliminar producto</button>'}`,'Guardar',f=>{
+  <div${can('productos')?'':' hidden'}>${SS('Precios')}${FR('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M17 6.5A6 6 0 1 0 17 17.5M4 10h9M4 14h9"/></svg>','Coste',`<input name="cost" type="number" step="0.01" inputmode="decimal" value="${v('cost')}"${dis}>`,'€')}${FR('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 12V4h8l10 10-8 8z"/><path d="M9 9l1 1"/></svg>','PVP',`<input name="price" type="number" step="0.01" inputmode="decimal" value="${v('price')}"${dis}>`,'€')}</div>
+  ${isNew||!can('productos')?'':'<button type="button" class="slink warn" id="delProd">Eliminar producto</button>'}`,'Guardar',f=>{
     if(inv){const nq=f.iq.value.trim(),nt=f.inote.value.trim();if(nq!==''&&Number(nq.replace(',','.'))!==(cq??null)){lastEan=p.ean;setCount(p.ean,nq)}const on=(inv.notes||{})[p.ean]||'';if(nt!==on){inv.notes=Object.assign({},inv.notes);if(nt)inv.notes[p.ean]=nt;else delete inv.notes[p.ean];save();renderCounts();renderLast()}}
     if(ro){toast('Guardado');return}
     const ean=f.ean.value.trim(),ref=f.ref.value.trim(),key=ean||ref;
@@ -1215,7 +1218,7 @@ function sendText(text,subject,email,phone){const ph=String(phone||'').replace(/
   const s=$('#shTxt');if(s)s.onclick=async()=>{try{await navigator.share({title:subject,text:$('#dlgForm').t.value})}catch(e){}}}
 
 /* ---------- diálogo propio ---------- */
-const APPV='2.25';
+const APPV='2.26';
 const SAVE_ICON='<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/></svg>';
 function dialog(html,okText,onOk,sheet){const d=$('#dlg'),f=$('#dlgForm');d.classList.toggle('sheet',!!sheet);
   f.innerHTML=sheet?`<div class="sbar"><button value="cancel" formnovalidate>Cancelar</button><h3>${esc(sheet)}</h3><button value="ok" aria-label="${esc(okText)}" title="${esc(okText)}">${SAVE_ICON}</button></div><div class="sbody">${html}</div>`:html+`<div class="row" style="margin-top:16px;justify-content:flex-end"><button class="b alt" value="cancel" formnovalidate>Cancelar</button><button class="b" value="ok">${esc(okText)}</button></div>`;
@@ -1256,7 +1259,8 @@ function startSync(mode){if(!fbInit())return false;root=eRef();
   if(mode==='join'){db={products:[],movements:[],inventories:[],contacts:{},activeInv:null};emptyBase();saveLocal();renderAll()}
   else if(mode==='create'){emptyBase();pushSync()}
   else baseFromLocal();
-  const sales=can('responsable');if(!sales){db.movements=[];base.movements={}}
+  const sales=['ventas','cuadre','stock','agentes','datos'].some(can);if(!sales){db.movements=[];base.movements={}}
+  rolesDoc=null;unsubs.push(root.collection('ajustes').doc('roles').onSnapshot(s=>{rolesDoc=(s.exists&&s.data().roles)||{};applyRole();if(cur==='more')renderUsers()},()=>{}));
   listen('productos',snap=>{db.products=snap.docs.map(d=>d.data());base.products={};for(const p of db.products)base.products[docId(p.ean)]=JSON.stringify(p)});
   if(sales)listen('movimientos',snap=>{db.movements=snap.docs.map(d=>d.data());base.movements={};for(const m of db.movements)base.movements[m.id]=JSON.stringify(m)});
   listen('inventarios',snap=>{const old={};for(const i of db.inventories)old[i.id]=i;base.inventories={};
@@ -1303,10 +1307,10 @@ function doJoin(o){stopJoinScan();const go=()=>{sync={cfg:o.f,code:o.c,device:($
 
 function renderSync(){const b=$('#syncBody');$('#dataHint').textContent=root?'Los datos se comparten en tiempo real con todos los móviles unidos y también se guardan en este, para trabajar sin cobertura.':'Los datos se guardan en este dispositivo. Haz copia de seguridad o pásala a otro móvil con los botones de abajo.';
   if(root){b.innerHTML=`<p class="hint">Todos los móviles unidos ven el mismo catálogo, ventas, compras y controles al momento, y pueden contar a la vez el mismo control. Sin cobertura se sigue trabajando y se envía al volver la conexión.</p>
-    ${can('admin')?`<p><b>Para unir otro móvil:</b> instala la app en él, ve a Más → «Unirme con QR», escanea este código y entra con el usuario que le crees abajo.</p><div class="qrbox">${qrSvg(joinString())}</div>`:''}
+    ${can('usuarios')?`<p><b>Para unir otro móvil:</b> instala la app en él, ve a Más → «Unirme con QR», escanea este código y entra con el usuario que le crees abajo.</p><div class="qrbox">${qrSvg(joinString())}</div>`:''}
     <label class="f">Nombre de este móvil (aparece en las lecturas)<input id="devName" value="${esc(sync.device||'')}" placeholder="Móvil de Ana"></label>
-    <div class="row">${can('admin')?'<button class="b alt sm" id="shareJoin">Enviar código de unión</button>':''}<button class="b warn sm" id="unsync">Desconectar este móvil</button></div>
-    ${can('admin')?'<p class="hint">El QR solo une el móvil a la empresa; para ver los datos hace falta además usuario y contraseña.</p>':''}`;
+    <div class="row">${can('usuarios')?'<button class="b alt sm" id="shareJoin">Enviar código de unión</button>':''}<button class="b warn sm" id="unsync">Desconectar este móvil</button></div>
+    ${can('usuarios')?'<p class="hint">El QR solo une el móvil a la empresa; para ver los datos hace falta además usuario y contraseña.</p>':''}`;
     $('#devName').onchange=e=>{sync.device=e.target.value.trim();try{localStorage.setItem(SKEY,JSON.stringify(sync))}catch(e){}};
     if($('#shareJoin'))$('#shareJoin').onclick=()=>sendText(joinString(),'Código para unir un móvil a Stock de bebidas',db.contacts.cEmail,'');
     $('#unsync').onclick=()=>dialog('<h3 style="margin-top:0">Desconectar este móvil</h3><p>Dejará de recibir y enviar cambios y se cerrará la sesión. Los demás siguen sincronizados.</p>','Desconectar',()=>{stopSync();sync=null;try{localStorage.removeItem(SKEY)}catch(e){}applyRole();renderAll();toast('Móvil desconectado')});
@@ -1325,8 +1329,16 @@ function renderSync(){const b=$('#syncBody');$('#dataHint').textContent=root?'Lo
 $('#joinPhoto').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const h=new Html5Qrcode('joinReader',{formatsToSupport:[Html5QrcodeSupportedFormats.QR_CODE],verbose:false});const t=await h.scanFile(f,false);const o=parseJoin(t);o?doJoin(o):toast('Ese QR no es de esta app')}catch(err){toast('No se ha leído el QR en la foto')}};
 /* ---------- usuarios, contraseñas y roles (Firebase Authentication) ---------- */
 let auth=null,me=null,role=null,unsubMe=null,unsubUsers=null,users=[],pendingMode=null,creating=false,authBooted=false;
-const LV={contador:0,responsable:1,admin:2},RN={admin:'Administrador',responsable:'Responsable',contador:'Contador'};
-const can=r=>!role||LV[role]>=LV[r];
+const PERMS=[['controles','Crear, abrir y terminar controles'],['cuadre','Cuadre y lo que debería haber al contar'],['stock','Stock'],['ventas','Ventas y compras'],['agentes','Agentes (pedidos, previsiones…)'],['productos','Productos y precios'],['importar','Importar'],['exportar','Exportar y enviar informes'],['config','Configuración y ajustes'],['usuarios','Usuarios y roles'],['datos','Copias de seguridad y borrar datos']];
+const ALLP=PERMS.map(x=>x[0]),PN=Object.fromEntries(PERMS);
+const ROLES0={admin:{n:'Administrador',p:ALLP},responsable:{n:'Responsable',p:ALLP.filter(x=>x!=='usuarios'&&x!=='datos')},director:{n:'Director',p:['cuadre','stock','ventas','agentes','exportar']},contador:{n:'Contador',p:[]}};
+let rolesDoc=null;
+const UKEY='stockbeb_users',SESS='stockbeb_sess';let LU={users:[],roles:{}};try{LU=Object.assign(LU,JSON.parse(localStorage.getItem(UKEY)||'{}'))}catch(e){}
+const saveLU=()=>{try{localStorage.setItem(UKEY,JSON.stringify(LU))}catch(e){toast('No se pudo guardar en este dispositivo')}};
+function roles(){const st=(root?rolesDoc:LU.roles)||{},o={};for(const k in ROLES0)o[k]=Object.assign({},ROLES0[k]);for(const k in st)if(k!=='admin'&&st[k]&&st[k].n)o[k]=Object.assign({},o[k]||{},st[k],{p:(st[k].p||[]).filter(x=>ALLP.includes(x))});o.admin=Object.assign({},ROLES0.admin);return o}
+const rn=r=>(roles()[r]||{}).n||r||'';
+function perms(){if(!role||role==='admin')return ALLP;const r=roles()[role];return r?r.p:((me&&me.p)||[])}
+const can=x=>perms().includes(x);
 const emu=/[?&]emu=1/.test(location.search);
 const persistSync=()=>{try{localStorage.setItem(SKEY,JSON.stringify(sync))}catch(e){}};
 const toEmail=l=>{l=String(l||'').trim().toLowerCase();return l.includes('@')?l:l.replace(/[^a-z0-9._-]/g,'')+'@e-'+sync.code.slice(0,10)+'.stock'};
@@ -1341,15 +1353,19 @@ async function enterAs(u){let d=null;try{d=await eRef().collection('usuarios').d
   if(!data){toast('Este usuario no tiene acceso a esta empresa');await auth.signOut();return}
   me=Object.assign({uid:u.uid},data,{uid:u.uid});role=me.rol;sync.me=me;persistSync();hideLogin();
   if(unsubMe)unsubMe();unsubMe=eRef().collection('usuarios').doc(u.uid).onSnapshot(s=>{if(!s.exists){if(!s.metadata.fromCache){toast('Se ha retirado tu acceso a esta empresa');logout()}return}
-    const r=s.data().rol;if(r!==role){role=r;me.rol=r;sync.me=me;persistSync();restartSync();toast('Tu rol ahora es '+RN[r])}},err=>{if(err&&err.code==='permission-denied'&&me){toast('Se ha retirado tu acceso a esta empresa');logout()}});
+    const r=s.data().rol;if(r!==role){role=r;me.rol=r;sync.me=me;persistSync();restartSync();toast('Tu rol ahora es '+rn(r))}},err=>{if(err&&err.code==='permission-denied'&&me){toast('Se ha retirado tu acceso a esta empresa');logout()}});
   const mode=pendingMode||'resume';pendingMode=null;if(!root)startSync(mode);applyRole();renderAll()}
 function restartSync(){for(const u of unsubs)try{u()}catch(e){}unsubs=[];meta={};root=null;startSync('resume');applyRole();renderAll()}
-async function logout(){for(const u of unsubs)try{u()}catch(e){}unsubs=[];meta={};root=null;if(unsubMe)unsubMe();unsubMe=null;if(unsubUsers)unsubUsers();unsubUsers=null;
+async function logout(){if(!sync){try{localStorage.removeItem(SESS)}catch(e){}me=null;role=null;stopCam();applyRole();showLogin();return}for(const u of unsubs)try{u()}catch(e){}unsubs=[];meta={};root=null;if(unsubMe)unsubMe();unsubMe=null;if(unsubUsers)unsubUsers();unsubUsers=null;
   me=null;role='contador';if(sync){sync.me=null;persistSync()}db={products:[],movements:[],inventories:[],contacts:{},activeInv:null};base=null;saveLocal();stopCam();
   try{await auth.signOut()}catch(e){showLogin()}setDot();renderAll()}
-function showLogin(){stopCam();const L=$('#login');L.hidden=false;$('#loginMsg').textContent='';$('#loginEmp').textContent=(db.contacts&&db.contacts.name)||'Empresa conectada'}
+function showLogin(){stopCam();const L=$('#login');L.hidden=false;$('#loginMsg').textContent='';const loc=!sync;$('#loginEmp').textContent=(db.contacts&&db.contacts.name)||(loc?'Stock de bebidas':'Empresa conectada');
+  $('#loginAdm').hidden=loc;$('#loginLeave').hidden=loc;const dU=loc&&LU.users.find(u=>u.def);$('#loginDef').hidden=!dU;
+  setTimeout(()=>{const u=$('#loginForm').u;(u.value?$('#loginForm').p:u).focus()},50)}
 function hideLogin(){$('#login').hidden=true}
 $('#loginForm').onsubmit=async e=>{e.preventDefault();const f=e.target;$('#loginMsg').textContent='Entrando…';
+  if(!sync){const u=LU.users.find(x=>x.login.toLowerCase()===f.u.value.trim().toLowerCase());if(!u||u.h!==await hpw(u.salt,f.p.value)){$('#loginMsg').textContent='Usuario o contraseña incorrectos';return}
+    f.p.value='';try{localStorage.setItem(SESS,u.id)}catch(e){}enterLocal(u);toast('Hola, '+u.nombre);return}
   try{await auth.signInWithEmailAndPassword(toEmail(f.u.value),f.p.value);f.p.value=''}catch(err){$('#loginMsg').textContent=authMsg(err)}};
 async function createAdmin(nombre,login,pw){creating=true;try{let cred;const email=toEmail(login);
     try{cred=await auth.createUserWithEmailAndPassword(email,pw)}catch(e){if(e.code==='auth/email-already-in-use')cred=await auth.signInWithEmailAndPassword(email,pw);else throw e}
@@ -1362,31 +1378,65 @@ $('#loginForgot').onclick=async()=>{const u=$('#loginForm').u.value.trim();if(u.
   else $('#loginMsg').textContent='Pide al administrador que te dé un usuario nuevo. Si entras con un email, aquí puedes recibir un enlace para cambiar la contraseña.'};
 $('#loginLeave').onclick=()=>dialog('<h3 style="margin-top:0">Desconectar este móvil</h3><p>Este móvil dejará de estar unido a la empresa. Podrás volver a unirlo con el QR.</p>','Desconectar',()=>{stopSync();sync=null;me=null;role=null;try{localStorage.removeItem(SKEY)}catch(e){}hideLogin();applyRole();renderAll()});
 
+async function hpw(salt,pw){const t=salt+'|'+pw;if(crypto&&crypto.subtle){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+  let h=2166136261;for(let k=0;k<3;k++)for(const ch of t+k){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)>>>0}return 'f'+h.toString(16)}
+async function newLocalUser(nombre,login,pw,rol,def){const s=uid()+uid();return{id:uid(),nombre,login:String(login).trim(),rol,salt:s,h:await hpw(s,pw),...(def?{def:1}:{})}}
+function enterLocal(u){me={uid:u.id,nombre:u.nombre,login:u.login,rol:u.rol};role=u.rol;hideLogin();applyRole();renderAll();if(cur==='scan')autoCam()}
+async function localBoot(){if(!LU.users.length){LU.users.push(await newLocalUser('Administrador','admin','123456','admin',1));saveLU()}
+  let id=null;try{id=localStorage.getItem(SESS)}catch(e){}const u=LU.users.find(x=>x.id===id);if(u)enterLocal(u);else{me=null;role=null;applyRole();showLogin()}}
+function pwNag(){let n=$('#pwNag');const on=!sync&&me&&(LU.users.find(u=>u.id===me.uid)||{}).def;
+  if(!on){if(n)n.remove();return}if(n)return;n=document.createElement('div');n.id='pwNag';n.className='pwnag';n.innerHTML='Estás usando la contraseña inicial (123456). <button type="button" class="b sm">Cambiarla</button>';
+  $('header').after(n);n.querySelector('button').onclick=()=>pwDialog()}
+function pwDialog(){dialog('<h3 style="margin-top:0">Cambiar contraseña</h3><label class="f">Contraseña actual<input type="password" name="a" required autocomplete="current-password"></label><label class="f">Nueva contraseña (mínimo 6)<input type="password" name="n" minlength="6" required autocomplete="new-password"></label>','Cambiar',f=>{const a=f.a.value,n=f.n.value;
+  (async()=>{if(!sync){const u=LU.users.find(x=>x.id===me.uid);if(!u||u.h!==await hpw(u.salt,a))return toast('La contraseña actual no es correcta');if(n.length<6)return toast('Mínimo 6 caracteres');u.salt=uid()+uid();u.h=await hpw(u.salt,n);delete u.def;saveLU();pwNag();toast('Contraseña cambiada');return}
+    try{const u=auth.currentUser;await u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email,a));await u.updatePassword(n);toast('Contraseña cambiada')}catch(e){toast(authMsg(e))}})()})}
 function applyRole(){document.querySelectorAll('[data-r]').forEach(el=>el.hidden=!can(el.dataset.r));
-  for(const s of['stock','cmp','mov'])document.querySelector(`nav button[data-s=${s}]`).hidden=!can('responsable');
+  for(const s of['stock','cmp','mov'])document.querySelector(`nav button[data-s=${s}]`).hidden=!can(SP[s]);
 
-  $('#noInvWait').hidden=can('responsable');document.querySelectorAll('table.cnt').forEach(t=>t.classList.toggle('blind',!can('responsable')));
-  if(!can('responsable')&&['stock','cmp','mov'].includes(cur))show('scan')}
+  $('#noInvWait').hidden=can('controles');document.querySelectorAll('table.cnt').forEach(t=>t.classList.toggle('blind',!can('cuadre')));
+  if(SP[cur]&&!can(SP[cur]))show('scan');pwNag()}
 
 async function addUser(nombre,login,pw,rol){const email=toEmail(login);const sec=firebase.apps.find(a=>a.name==='alta')||firebase.initializeApp(sync.cfg,'alta');const sa=sec.auth();
   if(emu&&!sa.__emu){sa.useEmulator('http://'+location.hostname+':9099',{disableWarnings:true});sa.__emu=1}try{await sa.setPersistence(firebase.auth.Auth.Persistence.NONE)}catch(e){}
   let cred;try{cred=await sa.createUserWithEmailAndPassword(email,pw)}catch(e){if(e.code!=='auth/email-already-in-use')throw e;try{cred=await sa.signInWithEmailAndPassword(email,pw)}catch(e2){throw new Error('Ese usuario ya existe con otra contraseña. Usa otro nombre de usuario.')}}
-  const uid=cred.user.uid;await sa.signOut();await eRef().collection('usuarios').doc(uid).set({nombre,login:String(login).trim(),rol,alta:nowIso()})}
-function watchUsers(){if(unsubUsers)unsubUsers();unsubUsers=null;users=[];if(!root||!can('admin'))return;unsubUsers=eRef().collection('usuarios').onSnapshot(s=>{users=s.docs.map(d=>Object.assign({uid:d.id},d.data()));if(cur==='more')renderUsers()},()=>{})}
-function renderUsers(){const c=$('#usersCard'),b=$('#usersBody');
-  if(!root||!me){c.hidden=false;b.innerHTML='<p class="hint">Los usuarios con contraseña funcionan con la sincronización activada (arriba): así cada persona entra con su usuario en cualquier móvil.</p>';$('#accBody').innerHTML='';$('#accCard').hidden=true;return}
-  $('#accCard').hidden=false;$('#accBody').innerHTML=`<p>Has entrado como <b>${esc(me.nombre||me.login)}</b> · ${esc(RN[role]||role)}</p><div class="row"><button class="b alt sm" id="pwBtn">Cambiar mi contraseña</button><button class="b warn sm" id="outBtn">Cerrar sesión</button></div>`;
-  $('#outBtn').onclick=()=>dialog('<h3 style="margin-top:0">Cerrar sesión</h3><p>Para volver a usar la app en este móvil habrá que entrar con usuario y contraseña.</p>','Cerrar sesión',()=>{logout()});
-  $('#pwBtn').onclick=()=>dialog('<h3 style="margin-top:0">Cambiar contraseña</h3><label class="f">Contraseña actual<input type="password" name="a" required autocomplete="current-password"></label><label class="f">Nueva contraseña (mínimo 6)<input type="password" name="n" minlength="6" required autocomplete="new-password"></label>','Cambiar',f=>{const a=f.a.value,n=f.n.value;(async()=>{try{const u=auth.currentUser;await u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email,a));await u.updatePassword(n);toast('Contraseña cambiada')}catch(e){toast(authMsg(e))}})()});
-  c.hidden=!can('admin');if(!can('admin'))return;
-  const opts=r=>Object.keys(RN).map(k=>`<option value="${k}"${k===r?' selected':''}>${RN[k]}</option>`).join('');
-  b.innerHTML=`<table class="stack"><thead><tr><th>Nombre</th><th>Usuario</th><th>Rol</th><th></th></tr></thead><tbody>${users.slice().sort((x,y)=>String(x.nombre).localeCompare(String(y.nombre))).map(u=>`<tr><td>${esc(u.nombre)}${u.uid===me.uid?' <span class="tag">tú</span>':''}</td><td>${esc(u.login)}</td><td><select data-role="${esc(u.uid)}" style="min-height:40px;padding:6px 10px"${u.uid===me.uid?' disabled':''}>${opts(u.rol)}</select></td><td>${u.uid===me.uid?'':`<button class="b alt sm" data-rm="${esc(u.uid)}">Quitar acceso</button>`}</td></tr>`).join('')}</tbody></table>
+  const uid=cred.user.uid;await sa.signOut();await eRef().collection('usuarios').doc(uid).set({nombre,login:String(login).trim(),rol,p:roles()[rol].p,alta:nowIso()})}
+function watchUsers(){if(unsubUsers)unsubUsers();unsubUsers=null;users=[];if(!root||!can('usuarios'))return;unsubUsers=eRef().collection('usuarios').onSnapshot(s=>{users=s.docs.map(d=>Object.assign({uid:d.id},d.data()));if(cur==='more')renderUsers()},()=>{})}
+function renderUsers(){const c=$('#usersCard'),b=$('#usersBody'),loc=!sync;
+  if(!loc&&(!root||!me)){c.hidden=false;b.innerHTML='<p class="hint">Entra con tu usuario para ver los usuarios de la empresa.</p>';$('#accBody').innerHTML='';$('#accCard').hidden=true;return}
+  if(!me){c.hidden=true;$('#accCard').hidden=true;return}
+  $('#accCard').hidden=false;$('#accBody').innerHTML=`<p>Has entrado como <b>${esc(me.nombre||me.login)}</b> (${esc(me.login||'')}) · ${esc(rn(role))}</p><div class="row"><button class="b alt sm" id="pwBtn">Cambiar mi contraseña</button><button class="b warn sm" id="outBtn">Cerrar sesión</button></div>`;
+  $('#outBtn').onclick=()=>dialog('<h3 style="margin-top:0">Cerrar sesión</h3><p>Para volver a usar la app habrá que entrar con usuario y contraseña.</p>','Cerrar sesión',()=>{logout()});
+  $('#pwBtn').onclick=pwDialog;
+  c.hidden=!can('usuarios');if(!can('usuarios'))return;
+  const R=roles(),isA=role==='admin',L=loc?LU.users.map(u=>({uid:u.id,nombre:u.nombre,login:u.login,rol:u.rol})):users;
+  const opts=r=>Object.keys(R).filter(k=>k!=='admin'||isA||k===r).map(k=>`<option value="${k}"${k===r?' selected':''}>${esc(R[k].n)}</option>`).join('');
+  const lock=u=>u.uid===me.uid||(u.rol==='admin'&&!isA);
+  b.innerHTML=`<table class="stack"><thead><tr><th>Nombre</th><th>Usuario</th><th>Rol</th><th></th></tr></thead><tbody>${L.slice().sort((x,y)=>String(x.nombre).localeCompare(String(y.nombre))).map(u=>`<tr><td>${esc(u.nombre)}${u.uid===me.uid?' <span class="tag">tú</span>':''}</td><td>${esc(u.login)}</td><td><select data-role="${esc(u.uid)}" style="min-height:40px;padding:6px 10px"${lock(u)?' disabled':''}>${opts(u.rol)}</select></td><td>${lock(u)?'':`${loc?`<button class="b alt sm" data-pw="${esc(u.uid)}">Contraseña</button> `:''}<button class="b alt sm" data-rm="${esc(u.uid)}">Quitar</button>`}</td></tr>`).join('')}</tbody></table>
     <div class="row" style="margin-top:12px"><button class="b" id="addUser">Añadir usuario</button></div>
-    <p class="hint"><b>Administrador:</b> todo, incluidos usuarios y datos. <b>Responsable:</b> controles, ventas y compras, cuadre, stock, catálogo y Excel. <b>Contador:</b> solo escanea en el control abierto, sin ver lo que debería haber ni las ventas (recuento a ciegas).</p>`;
-  b.querySelectorAll('[data-role]').forEach(s=>s.onchange=async()=>{try{await eRef().collection('usuarios').doc(s.dataset.role).update({rol:s.value});toast('Rol cambiado')}catch(e){toast(authMsg(e))}});
-  b.querySelectorAll('[data-rm]').forEach(x=>x.onclick=()=>{const u=users.find(y=>y.uid===x.dataset.rm);dialog(`<h3 style="margin-top:0">Quitar acceso a ${esc(u.nombre)}</h3><p>No podrá entrar ni ver los datos de la empresa. Sus lecturas anteriores se conservan.</p>`,'Quitar acceso',()=>{eRef().collection('usuarios').doc(u.uid).delete().then(()=>toast('Acceso retirado'),e=>toast(authMsg(e)))})});
-  $('#addUser').onclick=()=>dialog(`<h3 style="margin-top:0">Añadir usuario</h3><label class="f">Nombre<input name="n" required placeholder="Ana López"></label><label class="f">Usuario o email para entrar<input name="u" required autocapitalize="none" placeholder="ana"></label><label class="f">Contraseña inicial (mínimo 6)<input name="p" required minlength="6" autocomplete="new-password"></label><label class="f">Rol<select name="r">${opts('contador')}</select></label><p class="hint">Dale el usuario y la contraseña a la persona. Podrá cambiarla en Más → Mi cuenta. Si usas un email real, podrá recuperarla si la olvida.</p>`,'Crear usuario',f=>{
-    const n=f.n.value.trim(),u=f.u.value.trim(),p=f.p.value,r=f.r.value;toast('Creando usuario…');addUser(n,u,p,r).then(()=>toast('Usuario '+u+' creado'),e=>toast(authMsg(e)))})}
+    <h3>Roles y permisos</h3><ul class="agl">${Object.entries(R).map(([k,r])=>`<li><div class="agm"><b>${esc(r.n)}</b><small>${k==='admin'?'Acceso a todo':r.p.length?r.p.map(x=>esc(PN[x])).join(' · '):'Solo contar en el control abierto, sin ver lo que debería haber'}</small><small>${L.filter(u=>u.rol===k).length} usuarios</small></div>${k==='admin'?'':`<button class="b alt sm" data-er="${k}">Editar</button>`}</li>`).join('')}</ul>
+    <div class="row"><button class="b alt" id="addRole">Añadir rol</button></div>
+    <p class="hint">Todos los roles pueden contar en el control abierto. Cada permiso abre su pantalla del menú; sin <b>Cuadre</b>, se cuenta a ciegas (sin ver lo que debería haber).</p>`;
+  const setRole=async(id,r)=>{if(loc){const u=LU.users.find(x=>x.id===id);u.rol=r;saveLU();toast('Rol cambiado');renderUsers();return}
+    try{await eRef().collection('usuarios').doc(id).update({rol:r,p:roles()[r].p});toast('Rol cambiado')}catch(e){toast(authMsg(e))}};
+  b.querySelectorAll('[data-role]').forEach(s=>s.onchange=()=>setRole(s.dataset.role,s.value));
+  b.querySelectorAll('[data-rm]').forEach(x=>x.onclick=()=>{const u=L.find(y=>y.uid===x.dataset.rm);dialog(`<h3 style="margin-top:0">Quitar acceso a ${esc(u.nombre)}</h3><p>No podrá entrar. Lo que ya contó se conserva.</p>`,'Quitar acceso',()=>{
+    if(loc){LU.users=LU.users.filter(y=>y.id!==u.uid);saveLU();renderUsers();toast('Acceso retirado');return}
+    eRef().collection('usuarios').doc(u.uid).delete().then(()=>toast('Acceso retirado'),e=>toast(authMsg(e)))})});
+  b.querySelectorAll('[data-pw]').forEach(x=>x.onclick=()=>{const u=LU.users.find(y=>y.id===x.dataset.pw);dialog(`<h3 style="margin-top:0">Nueva contraseña para ${esc(u.nombre)}</h3><label class="f">Contraseña (mínimo 6)<input name="p" minlength="6" required autocomplete="new-password"></label>`,'Guardar',f=>{(async()=>{u.salt=uid()+uid();u.h=await hpw(u.salt,f.p.value);delete u.def;saveLU();toast('Contraseña cambiada')})()})});
+  $('#addUser').onclick=()=>dialog(`<h3 style="margin-top:0">Añadir usuario</h3><label class="f">Nombre<input name="n" required placeholder="Ana López"></label><label class="f">Usuario para entrar${loc?'':' (o email)'}<input name="u" required autocapitalize="none" placeholder="ana"></label><label class="f">Contraseña inicial (mínimo 6)<input name="p" required minlength="6" autocomplete="new-password"></label><label class="f">Rol<select name="r">${opts('contador')}</select></label><p class="hint">Dale el usuario y la contraseña a la persona; podrá cambiarla en Usuarios y sincronización → Cambiar mi contraseña.</p>`,'Crear usuario',f=>{
+    const n=f.n.value.trim(),u=f.u.value.trim(),pw=f.p.value,r=f.r.value;
+    if(loc){if(LU.users.some(x=>x.login.toLowerCase()===u.toLowerCase())){toast('Ese usuario ya existe');return false}newLocalUser(n,u,pw,r).then(x=>{LU.users.push(x);saveLU();renderUsers();toast('Usuario '+u+' creado')});return}
+    toast('Creando usuario…');addUser(n,u,pw,r).then(()=>toast('Usuario '+u+' creado'),e=>toast(authMsg(e)))});
+  b.querySelectorAll('[data-er]').forEach(x=>x.onclick=()=>roleEdit(x.dataset.er));$('#addRole').onclick=()=>roleEdit(null)}
+async function saveRoles(map){if(!sync){LU.roles=map;saveLU();applyRole();renderUsers();return}
+  try{await root.collection('ajustes').doc('roles').set({roles:map});rolesDoc=map;const R=roles(),bt=fs.batch();let n=0;for(const u of users)if(u.rol!=='admin'&&R[u.rol]){bt.update(eRef().collection('usuarios').doc(u.uid),{p:R[u.rol].p});n++}if(n)await bt.commit();applyRole();renderUsers()}catch(e){toast(authMsg(e))}}
+function roleEdit(k){const R=roles(),r=k?R[k]:{n:'',p:[]},custom=k&&!ROLES0[k],L=!sync?LU.users:users,used=k?L.filter(u=>u.rol===k).length:0;
+  dialog(`<div class="ssec">Nombre del rol</div><div class="sgrp"><label class="srow"><input name="n" required value="${esc(r.n)}" placeholder="Encargado de barra" style="flex:1;border:0;background:none;font:inherit;min-width:0"></label></div>
+  <div class="ssec">Qué puede hacer</div><div class="sgrp"><label class="srow"><span class="sl">Contar en el control abierto</span><input type="checkbox" class="sw" checked disabled></label>${PERMS.map(([x,l])=>`<label class="srow"><span class="sl">${esc(l)}</span><input type="checkbox" class="sw" name="p_${x}"${r.p.includes(x)?' checked':''}></label>`).join('')}</div>
+  ${custom?`<div class="sgrp" style="margin-top:20px"><button type="button" class="srow" id="roleDel" style="color:var(--claret)"${used?' disabled':''}><span class="sl">Eliminar rol${used?` (lo usan ${used} usuarios)`:''}</span></button></div>`:''}`,'Guardar',f=>{
+    const n=f.n.value.trim();if(!n){toast('Pon un nombre');return false}const p=ALLP.filter(x=>f['p_'+x].checked);
+    const st=Object.assign({},(sync?rolesDoc:LU.roles)||{});let id=k;if(!id){id='r'+uid();}st[id]={n,p};saveRoles(st);toast('Rol guardado')},k?'Rol: '+r.n:'Nuevo rol');
+  const d=$('#roleDel');if(d)d.onclick=()=>{const st=Object.assign({},(sync?rolesDoc:LU.roles)||{});delete st[k];$('#dlg').close();saveRoles(st);toast('Rol eliminado')}}
 
 const confirmShared=(msg,fn)=>root?dialog(`<h3 style="margin-top:0">Afecta a todos los móviles</h3><p>${msg}</p>`,'Continuar',fn):fn();
 
@@ -1472,7 +1522,7 @@ function agStk(D){const ord={rotura:0,pedir:1,pronto:2,exceso:3,parado:4,bien:5}
   return `<div class="kpis">${KP(n('rotura'),'sin stock',n('rotura')?'bad':'')}${KP(n('pedir')+n('pronto'),'pedir ya o pronto',n('pedir')?'bad':'')}${KP(n('exceso'),'con exceso')}${KP(n('parado'),'parados')}</div>
   <div class="agc"><div class="row">${sel}</div><ul class="agl">${L.map(r=>`<li>${thumb(r.p)}<div class="agm"><b>${esc(label(r.p))}</b><small>${esc(r.why)}</small></div><div class="agq">${stag(r.st)}${r.qty?`<br><small>pedir ${num(r.qty)}</small>`:''}</div></li>`).join('')||'<li class="hint">Nada en esta lista.</li>'}</ul></div>
   <div class="agc"><h3>Cómo decide</h3><p><b>Demanda diaria</b>: ventas de las últimas 4 semanas (60 %) y de las 4 anteriores (40 %).<br><b>Stock de seguridad</b>: el mayor entre el mínimo del producto y ${a.safety} días de ventas.<br><b>Punto de pedido</b>: ventas durante los ${a.lead} días de entrega + seguridad. Si el stock (más lo ya pedido) baja de ahí, hay que pedir.<br><b>Cuánto pedir</b>: hasta cubrir ${a.lead+a.review} días (entrega + días entre pedidos) + seguridad, en cajas completas.<br><b>Exceso</b>: más de ${a.excess} días de venta. <b>Parado</b>: con stock y sin ventas en 60 días.</p>
-  <div class="agpar" data-r="responsable"><label>Días de entrega del proveedor<input type="number" min="0" id="agLead" value="${a.lead}"></label><label>Días entre pedidos<input type="number" min="1" id="agRev" value="${a.review}"></label><label>Días de seguridad<input type="number" min="0" id="agSaf" value="${a.safety}"></label><label>Exceso a partir de (días)<input type="number" min="7" id="agExc" value="${a.excess}"></label></div></div>`}
+  <div class="agpar" data-r="agentes"><label>Días de entrega del proveedor<input type="number" min="0" id="agLead" value="${a.lead}"></label><label>Días entre pedidos<input type="number" min="1" id="agRev" value="${a.review}"></label><label>Días de seguridad<input type="number" min="0" id="agSaf" value="${a.safety}"></label><label>Exceso a partir de (días)<input type="number" min="7" id="agExc" value="${a.excess}"></label></div></div>`}
 function agStkUi(){$('#agF').value=agF;$('#agF').onchange=e=>{agF=e.target.value;renderAgt()};
   for(const [id,k] of [['agLead','lead'],['agRev','review'],['agSaf','safety'],['agExc','excess']])$('#'+id).onchange=e=>{const v=Math.max(0,Math.round(Number(e.target.value)||0));setCfg({agt:Object.assign({},agc(),{[k]:v})});renderAgt();toast('Guardado')};applyRole()}
 /* --- Pedidos --- */
@@ -1555,7 +1605,7 @@ function agDesc(){const ds=descData(),t=today();if(!ds.C.length)return '<p class
 
 const render={agt:renderAgt,conf:()=>{},imp:()=>{syncCsvUi();srvUi()},exp:renderExp,cfg:renderCfg,prods:renderProds,opts:()=>{if(!activeInv())return show('scan');renderLast();locUi()},scan:renderScan,stock:renderStock,cmp:renderCmp,mov:renderMov,more:renderMore};
 function renderAll(){renderScan();renderStock();renderCmp();renderMov();renderMore()}
-if(sync){role=(sync.me&&sync.me.rol)||'contador';if(fbInit())bootAuth()}
+if(sync){role=(sync.me&&sync.me.rol)||'contador';if(fbInit())bootAuth()}else localBoot();
 applyRole();
 renderAll();
 modeUi();
@@ -1596,7 +1646,7 @@ async function srvMake(que,fmt){const csv=fmt==='csv',T=today(),inv=activeInv();
   if(que==='stock')return produce(()=>$('#xlsStock').onclick());
   if(que==='todo')return produce(()=>$('#xlsAll').onclick());
   if(que==='fotos'){if(!db.products.some(p=>['img','img2','img3'].some(k=>p[k]&&p[k].startsWith('data:'))))throw new Error('Ningún producto tiene foto todavía');return produce(()=>$('#exPhotos').onclick())}
-  if(que==='copia'){if(!can('admin'))throw new Error('Solo el administrador puede sacar la copia');return produce(()=>$('#backup').onclick())}
+  if(que==='copia'){if(!can('datos'))throw new Error('Solo el administrador puede sacar la copia');return produce(()=>$('#backup').onclick())}
   throw new Error('Petición desconocida')}
 const b64=async blob=>{const u=await new Promise((ok,ko)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=ko;r.readAsDataURL(blob)});return u.slice(u.indexOf(',')+1)};
 async function srvPut(ref,blob){const t=await b64(blob),n=Math.max(1,Math.ceil(t.length/CHK));for(let i=0;i<n;i++)await ref.collection('trozos').doc(String(i).padStart(4,'0')).set({d:t.slice(i*CHK,(i+1)*CHK)});return n}
@@ -1609,13 +1659,13 @@ async function srvReq(doc){const r=doc.data(),ref=doc.ref;if(r.estado)return;
     $('#dlgForm').querySelector('[value=cancel]').onclick=()=>ref.update({estado:'rechazado',mensaje:'El móvil no ha permitido la conexión'});return}
   if(r.pcId!==srv.pc){await ref.update({estado:'rechazado',mensaje:'Ordenador no autorizado'});return}
   try{if(r.tipo==='descargar'){await ref.update({estado:'preparando'});const o=await srvMake(r.que,r.formato);const n=await srvPut(base0().doc(srv.sid).collection('archivos').doc(doc.id),o.blob);await ref.update({estado:'listo',nombre:o.name,mime:o.blob.type,n,tam:o.blob.size});toast('Enviado al ordenador: '+o.name)}
-    else if(r.tipo==='subir'){const sel=IMPIN[r.que];if(!sel||!can('responsable'))throw new Error('No se puede importar eso');await ref.update({estado:'importando'});
+    else if(r.tipo==='subir'){const sel=IMPIN[r.que];if(!sel||!can('importar'))throw new Error('No se puede importar eso');await ref.update({estado:'importando'});
       const file=await srvGet(base0().doc(srv.sid).collection('subidas').doc(doc.id),r.n,r.mime,r.nombre);await $(sel).onchange({target:{files:[file],value:''}});await ref.update({estado:'importado'})}}
   catch(e){try{await ref.update({estado:'error',mensaje:e.message||String(e)})}catch(e2){}}}
 const base0=()=>fs.collection('servidor');
 let srvQ=Promise.resolve();
 async function srvStart(){if(!sync||!fs||!me){dialog('<h3 style="margin-top:0">Servidor para el ordenador</h3><p>El servidor usa la sincronización para pasar los archivos entre este dispositivo y el ordenador. Actívala antes en Menú ☰ → Ajustes, usuarios y sincronización.</p>','Entendido',()=>{});srvUi();return}
-  if(!can('responsable')){toast('Solo un responsable puede activar el servidor');srvUi();return}
+  if(!can('importar')&&!can('exportar')){toast('Tu rol no permite activar el servidor');srvUi();return}
   const sid=rnd(28),code=rnd(6),exp=Date.now()+3*3600e3;
   try{await base0().doc(sid).set({exp,empresa:db.contacts.name||'',creado:nowIso(),pc:null});await fs.collection('servidorCodigos').doc(code).set({sid,exp})}catch(e){toast('No se pudo activar el servidor: '+e.message);srvUi();return}
   srv={sid,code,exp,pc:null,pcName:''};srv.un=base0().doc(sid).collection('peticiones').onSnapshot(q=>q.docChanges().forEach(c=>{if(c.type==='added')srvQ=srvQ.then(()=>srvReq(c.doc))}),()=>{});
