@@ -1218,7 +1218,7 @@ function sendText(text,subject,email,phone){const ph=String(phone||'').replace(/
   const s=$('#shTxt');if(s)s.onclick=async()=>{try{await navigator.share({title:subject,text:$('#dlgForm').t.value})}catch(e){}}}
 
 /* ---------- diálogo propio ---------- */
-const APPV='2.26';
+const APPV='2.27';
 const SAVE_ICON='<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/></svg>';
 function dialog(html,okText,onOk,sheet){const d=$('#dlg'),f=$('#dlgForm');d.classList.toggle('sheet',!!sheet);
   f.innerHTML=sheet?`<div class="sbar"><button value="cancel" formnovalidate>Cancelar</button><h3>${esc(sheet)}</h3><button value="ok" aria-label="${esc(okText)}" title="${esc(okText)}">${SAVE_ICON}</button></div><div class="sbody">${html}</div>`:html+`<div class="row" style="margin-top:16px;justify-content:flex-end"><button class="b alt" value="cancel" formnovalidate>Cancelar</button><button class="b" value="ok">${esc(okText)}</button></div>`;
@@ -1229,6 +1229,9 @@ function undoToast(m,undo){const t=$('#toast');t.innerHTML=esc(m)+' · <u>Deshac
 
 /* ---------- sincronización en tiempo real (Firebase Firestore) ---------- */
 const SKEY='stockbeb_sync';
+/* Nube de la empresa: con cfg rellenado, cualquier dispositivo que abra la app entra con usuario y contraseña, sin unirse con QR. */
+const CLOUD={cfg:null,code:'stkbebidas7q3xv9mw2k'};
+if(!CLOUD.cfg&&/[?&]emu=1/.test(location.search)&&/[?&]cloud=1/.test(location.search))CLOUD.cfg={apiKey:'k',projectId:'demo-stock'};
 let sync=null;try{sync=JSON.parse(localStorage.getItem(SKEY)||'null')}catch(e){}
 let fs=null,root=null,base=null,unsubs=[],meta={},rtimer=null;
 const FV=()=>firebase.firestore.FieldValue;
@@ -1305,7 +1308,13 @@ function doJoin(o){stopJoinScan();const go=()=>{sync={cfg:o.f,code:o.c,device:($
   db={products:[],movements:[],inventories:[],contacts:{},activeInv:null};saveLocal();applyRole();renderAll();if(fbInit()){bootAuth();toast('Móvil unido. Entra con tu usuario.')}};
   if(db.products.length||db.movements.length)dialog('<h3 style="margin-top:0">Unirse a la empresa</h3><p>Los datos que hay ahora en este móvil se sustituirán por los compartidos de la empresa. Si los necesitas, haz antes una copia de seguridad.</p>','Unirme',go);else go()}
 
-function renderSync(){const b=$('#syncBody');$('#dataHint').textContent=root?'Los datos se comparten en tiempo real con todos los móviles unidos y también se guardan en este, para trabajar sin cobertura.':'Los datos se guardan en este dispositivo. Haz copia de seguridad o pásala a otro móvil con los botones de abajo.';
+function renderSync(){const b=$('#syncBody');
+  if(CLOUD.cfg){$('#dataHint').textContent='Los datos están en la nube (Firebase) y se ven desde cualquier dispositivo al entrar con usuario y contraseña. Cada dispositivo guarda además una copia para trabajar sin cobertura.';
+    b.innerHTML=`<p class="hint">Conectado a la nube de la empresa. Para usar la app en otro móvil, tablet u ordenador, abre <b>${esc(location.origin+location.pathname)}</b> y entra con tu usuario. No hace falta configurar nada.</p>
+    <label class="f">Nombre de este dispositivo (aparece en las lecturas)<input id="devName" value="${esc(sync.device||'')}" placeholder="Móvil de Ana"></label>
+    ${can('usuarios')?'<div class="row"><button class="b alt sm" id="shareLink">Enviar el enlace de la app</button></div>':''}`;
+    $('#devName').onchange=e=>{sync.device=e.target.value.trim();persistSync()};
+    if($('#shareLink'))$('#shareLink').onclick=()=>sendText(`Stock de bebidas: abre ${location.origin+location.pathname} y entra con el usuario y la contraseña que te he dado.`,'Enlace de la app',db.contacts.cEmail,'');return}$('#dataHint').textContent=root?'Los datos se comparten en tiempo real con todos los móviles unidos y también se guardan en este, para trabajar sin cobertura.':'Los datos se guardan en este dispositivo. Haz copia de seguridad o pásala a otro móvil con los botones de abajo.';
   if(root){b.innerHTML=`<p class="hint">Todos los móviles unidos ven el mismo catálogo, ventas, compras y controles al momento, y pueden contar a la vez el mismo control. Sin cobertura se sigue trabajando y se envía al volver la conexión.</p>
     ${can('usuarios')?`<p><b>Para unir otro móvil:</b> instala la app en él, ve a Más → «Unirme con QR», escanea este código y entra con el usuario que le crees abajo.</p><div class="qrbox">${qrSvg(joinString())}</div>`:''}
     <label class="f">Nombre de este móvil (aparece en las lecturas)<input id="devName" value="${esc(sync.device||'')}" placeholder="Móvil de Ana"></label>
@@ -1360,7 +1369,7 @@ async function logout(){if(!sync){try{localStorage.removeItem(SESS)}catch(e){}me
   me=null;role='contador';if(sync){sync.me=null;persistSync()}db={products:[],movements:[],inventories:[],contacts:{},activeInv:null};base=null;saveLocal();stopCam();
   try{await auth.signOut()}catch(e){showLogin()}setDot();renderAll()}
 function showLogin(){stopCam();const L=$('#login');L.hidden=false;$('#loginMsg').textContent='';const loc=!sync;$('#loginEmp').textContent=(db.contacts&&db.contacts.name)||(loc?'Stock de bebidas':'Empresa conectada');
-  $('#loginAdm').hidden=loc;$('#loginLeave').hidden=loc;const dU=loc&&LU.users.find(u=>u.def);$('#loginDef').hidden=!dU;
+  $('#loginAdm').hidden=loc;$('#loginLeave').hidden=loc||!!CLOUD.cfg;const dU=loc&&LU.users.find(u=>u.def);$('#loginDef').hidden=!dU;
   setTimeout(()=>{const u=$('#loginForm').u;(u.value?$('#loginForm').p:u).focus()},50)}
 function hideLogin(){$('#login').hidden=true}
 $('#loginForm').onsubmit=async e=>{e.preventDefault();const f=e.target;$('#loginMsg').textContent='Entrando…';
@@ -1373,7 +1382,7 @@ async function createAdmin(nombre,login,pw){creating=true;try{let cred;const ema
     try{await b.commit()}catch(e){await auth.signOut();throw new Error('Esta empresa ya tiene administrador: entra con tu usuario o pídele uno.')}
     creating=false;await enterAs(cred.user);toast('Cuenta de administrador creada')}
   catch(e){creating=false;throw e}}
-$('#adminForm').onsubmit=async e=>{e.preventDefault();const f=e.target;$('#loginMsg').textContent='Creando…';try{await createAdmin(f.n.value.trim(),f.u.value,f.p.value)}catch(err){$('#loginMsg').textContent=authMsg(err)}};
+$('#adminForm').onsubmit=async e=>{e.preventDefault();const f=e.target;$('#loginMsg').textContent='Creando…';pendingMode='create';try{await createAdmin(f.n.value.trim(),f.u.value,f.p.value)}catch(err){$('#loginMsg').textContent=authMsg(err)}};
 $('#loginForgot').onclick=async()=>{const u=$('#loginForm').u.value.trim();if(u.includes('@')){try{await auth.sendPasswordResetEmail(u);$('#loginMsg').textContent='Te hemos enviado un correo para cambiar la contraseña.'}catch(e){$('#loginMsg').textContent=authMsg(e)}}
   else $('#loginMsg').textContent='Pide al administrador que te dé un usuario nuevo. Si entras con un email, aquí puedes recibir un enlace para cambiar la contraseña.'};
 $('#loginLeave').onclick=()=>dialog('<h3 style="margin-top:0">Desconectar este móvil</h3><p>Este móvil dejará de estar unido a la empresa. Podrás volver a unirlo con el QR.</p>','Desconectar',()=>{stopSync();sync=null;me=null;role=null;try{localStorage.removeItem(SKEY)}catch(e){}hideLogin();applyRole();renderAll()});
@@ -1605,6 +1614,7 @@ function agDesc(){const ds=descData(),t=today();if(!ds.C.length)return '<p class
 
 const render={agt:renderAgt,conf:()=>{},imp:()=>{syncCsvUi();srvUi()},exp:renderExp,cfg:renderCfg,prods:renderProds,opts:()=>{if(!activeInv())return show('scan');renderLast();locUi()},scan:renderScan,stock:renderStock,cmp:renderCmp,mov:renderMov,more:renderMore};
 function renderAll(){renderScan();renderStock();renderCmp();renderMov();renderMore()}
+if(CLOUD.cfg&&(!sync||sync.code!==CLOUD.code)){sync={cfg:CLOUD.cfg,code:CLOUD.code,device:(sync&&sync.device)||''};persistSync()}
 if(sync){role=(sync.me&&sync.me.rol)||'contador';if(fbInit())bootAuth()}else localBoot();
 applyRole();
 renderAll();
