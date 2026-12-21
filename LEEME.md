@@ -90,8 +90,15 @@ En **Configuración → Catálogo → Historial de cambios** quedan apuntados lo
 
 Coste: el plan gratuito de Firebase (Spark) incluye 50.000 lecturas y 20.000 escrituras al día, suficiente para una empresa pequeña. Cada vez que un móvil abre la app vuelve a descargar los movimientos. Si el historial crece mucho y se supera el límite, el plan de pago cuesta céntimos al mes.
 
+## Conexión con tu programa de gestión o TPV
+En **Exportar → Programa de gestión** se pone la dirección (URL) de tu sistema y, si hace falta, una clave que viaja en la cabecera `X-Stock-Token`. Desde ahí, **Enviar ahora** manda el cuadre de un control o el stock de hoy en JSON (petición POST), y con la opción de envío automático el cuadre sale solo al terminar cada control.
+
+El cuadre lleva: control, control anterior, periodo, totales (cuántos faltan y sobran y su valor) y una línea por producto con código, referencia, anterior, compras, ventas, mermas, lo que debería haber, lo contado, el descuadre y su valor. El stock lleva código, referencia, nombre, stock, mínimo, coste y unidad.
+
+Tu programa tiene que aceptar peticiones desde el navegador (CORS). Si falla, la app dice por qué y guarda el estado del último envío.
+
 ## Límites actuales y siguiente paso
-Sin sincronización activada, los datos viven en cada dispositivo y los recuentos se pasan entre móviles con archivos. Mejora posible: conexión automática con las ventas del TPV o del ERP. Para guardar en Dropbox o Drive se usa el botón Compartir del móvil al exportar.
+Sin sincronización activada, los datos viven en cada dispositivo y los recuentos se pasan entre móviles con archivos. Las ventas del TPV o del ERP se pueden enviar y recibir con la conexión del apartado anterior. Para guardar en Dropbox o Drive se usa el botón Compartir del móvil al exportar.
 
 ## Dispositivos compatibles
 
