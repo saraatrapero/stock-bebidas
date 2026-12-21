@@ -58,6 +58,7 @@ Todos los móviles comparten catálogo, stock, ventas, contactos e inventarios a
 - **Abrir control:** lista de todos los controles, por fecha o por nombre, con el número de productos contados. Los abiertos se siguen contando; los terminados abren su cuadre. Cada control lleva nombre, descripción, fecha, ubicación y comentario.
 - **Enviar por correo:** desde Exportar recuento, manda el CSV adjunto con un resumen. El destinatario es el «Email del responsable» de Más.
 - **Más → Importar:** catálogo, fotos de productos (el nombre de cada archivo es su código o referencia), un control, ventas, compras y copia de seguridad. Los archivos se pueden elegir desde Archivos, iCloud, Drive o Dropbox.
+- **Más → Aspecto:** claro, oscuro o automático (sigue al sistema). Es de cada móvil y no se comparte con los demás.
 - **Más → Este móvil:** tipos de código que lee la cámara (EAN, UPC, Code 128, Code 39, Code 93, ITF, GS1 DataBar, QR, Data Matrix) y memoria usada.
 
 ## Usuarios y permisos
