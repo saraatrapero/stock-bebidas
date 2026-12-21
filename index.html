@@ -366,6 +366,9 @@ button.agc{display:block;width:100%;text-align:left;font:inherit;color:var(--ink
   <div class="sgrp"><label class="srow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="6" y="6" width="12" height="12"/><path d="M6 15l3-3 3 3 2-2 4 4"/><path d="M3 21l4-4M3 21h4M3 21v-4M21 3l-4 4M21 3h-4M21 3v4"/></svg><span class="sl">Tamaño de imagen</span><select id="cfImg" aria-label="Tamaño de imagen"><option value="128">128x128</option><option value="256">256x256</option><option value="512">512x512</option></select></label></div>
   <div class="ssec">Datos del inventario</div>
   <div class="sgrp"><label class="srow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg><span class="sl">Poner automáticamente la ubicación del control</span><input type="checkbox" class="sw" id="cfLoc"></label></div>
+  <div class="ssec">Ubicación de los movimientos</div>
+  <div class="sgrp"><label class="srow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 7h13l-3-3"/><path d="M20 17H7l3 3"/></svg><span class="sl">Las compras entran en</span><select id="cfLocBuy" aria-label="Las compras entran en"></select></label><label class="srow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M20 17H7l3 3"/><path d="M4 7h13l-3-3"/></svg><span class="sl">Las ventas salen de</span><select id="cfLocSell" aria-label="Las ventas salen de"></select></label></div>
+  <p class="hint" style="padding:8px 16px">Los Excel de ventas y compras no traen ubicación: la app los apunta a estas. Lo que se mueva entre ubicaciones se registra como traslado en Ventas y compras.</p>
   <div class="ssec">Decimales</div>
   <div class="sgrp"><label class="srow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h1M11.5 11h1M15 11h1M8 14.5h1M11.5 14.5h1M15 14.5h1M8 18h1M11.5 18h1M15 18h1"/></svg><span class="sl">Cantidad</span><select id="cfDq" aria-label="Decimales en la cantidad"><option>0</option><option>1</option><option>2</option><option>3</option></select></label><label class="srow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="7.5" r="1.5"/><path d="M12 16c1.5 0 2.5-1 2-2s-2.5-1-2-2 1.5-1.5 2.5-1M13 9.5v1M12.5 16.5v1"/></svg><span class="sl">Moneda</span><select id="cfDc" aria-label="Decimales en los precios"><option>0</option><option>1</option><option>2</option></select></label></div>
   <div class="ssec">Búsqueda en internet</div>
@@ -482,6 +485,15 @@ button.agc{display:block;width:100%;text-align:left;font:inherit;color:var(--ink
     <div class="scroll"><table class="stack" style="margin-top:10px"><thead><tr><th>Producto</th><th>Categoría</th><th class="r">Stock</th><th class="r">Mínimo</th><th class="r">Valor coste</th></tr></thead><tbody id="stockBody"></tbody></table></div>
     <div class="row" style="margin-top:14px"><button class="b" id="orderBtn">Pedido sugerido al proveedor</button><button class="b alt" id="xlsStock">Excel de stock</button></div>
   </div>
+
+  <p class="hint" id="locNo" hidden>Para ver el stock por ubicación: crea las ubicaciones en Configuración, elige la ubicación mientras cuentas y di en Configuración dónde entran las compras y de dónde salen las ventas.</p>
+  <div class="card" id="locCard" hidden>
+    <h3 style="margin-top:0">Stock por ubicación</h3>
+    <p class="hint">Parte de lo contado en cada ubicación en el último control terminado, y aplica después las compras, las ventas, las mermas y los traslados.</p>
+    <div class="scroll"><table class="stack"><thead><tr><th>Ubicación</th><th class="r">Unidades</th><th class="r">Valor coste</th></tr></thead><tbody id="locTot"></tbody></table></div>
+    <label class="f" style="margin-top:14px">Ver los productos de<select id="locSelStock"></select></label>
+    <div class="scroll"><table class="stack"><thead><tr><th>Producto</th><th class="r">Stock</th><th class="r">Valor coste</th></tr></thead><tbody id="locBody"></tbody></table></div>
+  </div>
 </section>
 
 <!-- CUADRE -->
@@ -508,12 +520,13 @@ button.agc{display:block;width:100%;text-align:left;font:inherit;color:var(--ink
   <h2>Ventas y compras</h2>
   <div class="card">
     <div class="row">
-      <label class="f grow">Tipo<select id="movType"><option value="venta">Venta</option><option value="entrada">Compra</option><option value="merma">Merma / rotura</option></select></label>
+      <label class="f grow">Tipo<select id="movType"><option value="venta">Venta</option><option value="entrada">Compra</option><option value="merma">Merma / rotura</option><option value="traslado">Traslado entre ubicaciones</option></select></label>
       <label class="f grow">Fecha<input type="date" id="movDate"></label>
     </div>
     <label class="f">Producto (código o nombre)<input id="movProd" list="prodList" placeholder="Escribe o escanea en la pestaña Escanear"></label>
     <datalist id="prodList"></datalist>
     <div class="row"><label class="f grow">Cantidad (unidades)<input type="number" id="movQty" inputmode="numeric" value="1"></label><label class="f grow">Nota<input id="movNote" placeholder="Cliente, albarán…"></label></div>
+    <div class="row" id="movLocR" hidden><label class="f grow">Desde<select id="movFrom"></select></label><label class="f grow">Hasta<select id="movTo"></select></label></div>
     <div class="row" id="movCadR" hidden><label class="f grow">Caducidad<input type="date" id="movCad"></label><label class="f grow">Lote<input id="movLote" placeholder="Opcional"></label></div>
     <button class="b" id="addMov">Registrar</button>
   </div>
@@ -675,7 +688,7 @@ const codesTxt=p=>p?[p.ref&&p.ref===p.ean?'':p.ean,p.ref?'Ref. '+p.ref:'',p.boxC
 const thumb=p=>p&&p.img?`<img class="thumb" src="${esc(p.img)}" alt="" loading="lazy">`:'<span class="nothumb" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 17l5-5 4 4 3-3 6 6"/><circle cx="16" cy="9" r="1.5"/></svg></span>';
 const findProd=q=>{q=String(q||'').trim();if(!q)return null;return byCode(q)||db.products.find(p=>p.name.toLowerCase()===q.toLowerCase())||db.products.find(p=>(p.name+' '+p.format).toLowerCase()===q.toLowerCase())};
 const label=p=>p?p.name+(p.format?' · '+p.format:''):'Desconocido';
-const sign={entrada:1,venta:-1,merma:-1,ajuste:1};
+const sign={entrada:1,venta:-1,merma:-1,ajuste:1,traslado:0};
 const SP={stock:'stock',cmp:'cuadre',mov:'ventas',agt:'agentes',prods:'productos',imp:'importar',exp:'exportar',conf:'config'};
 /* ---------- cuadre: control anterior + compras − ventas = debería haber ---------- */
 const ldate=iso=>{const d=new Date(iso);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -916,7 +929,7 @@ $('#mergeIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(
   dialog(`<h3 style="margin-top:0">Juntar recuento</h3><p>${esc(d.inv.zone||'')} ${esc(d.inv.who?'· '+d.inv.who:'')}: ${Object.keys(d.counts).length} productos.</p><label class="row"><input type="radio" name="m" value="sum" checked style="width:22px;min-height:22px"> Sumar (zonas distintas)</label><label class="row"><input type="radio" name="m" value="max" style="width:22px;min-height:22px"> Quedarse con el mayor (recuento repetido)</label>`,'Juntar',fm=>{const mode=fm.m.value;for(const e in d.counts){const a=inv.counts[e]||0,b=d.counts[e];inv.counts[e]=mode==='sum'?a+b:Math.max(a,b);n++}inv.log.push({merge:d.inv,ts:nowIso()});save();renderCounts();toast(`${n} productos incorporados`)})}catch(err){toast('El archivo no es un recuento válido')}};
 
 /* ---------- stock ---------- */
-function renderStock(){const lc=controls().filter(i=>i.closed).pop();$('#stockHint').textContent=lc?`Último control (${lc.name}, ${fdate(cdate(lc))}) + compras − ventas − mermas registradas desde entonces.`:'Aún no hay ningún control terminado: se calcula solo con compras − ventas registradas.';const m=stockMap(),q=$('#stockSearch').value.toLowerCase(),f=$('#stockFilter').value;let units=0,val=0,low=0;
+function renderStock(){renderLocStock();const lc=controls().filter(i=>i.closed).pop();$('#stockHint').textContent=lc?`Último control (${lc.name}, ${fdate(cdate(lc))}) + compras − ventas − mermas registradas desde entonces.`:'Aún no hay ningún control terminado: se calcula solo con compras − ventas registradas.';const m=stockMap(),q=$('#stockSearch').value.toLowerCase(),f=$('#stockFilter').value;let units=0,val=0,low=0;
   const rows=db.products.map(p=>({p,s:m[p.ean]||0})).sort((a,b)=>a.p.name.localeCompare(b.p.name));
   for(const r of rows){units+=r.s;val+=r.s*(r.p.cost||0);if(r.s<=(r.p.min||0))low++}
   $('#stockKpis').innerHTML=`<div class="kpi"><b>${num(db.products.length)}</b><span>referencias</span></div><div class="kpi"><b>${num(units)}</b><span>unidades en stock</span></div><div class="kpi good"><b>${eur(val)}</b><span>valor a coste</span></div><div class="kpi ${low?'bad':''}"><b>${low}</b><span>bajo mínimo</span></div>`;
@@ -963,13 +976,13 @@ $('#shareCmp').onclick=()=>{const inv=selInv();if(!inv)return;const {prev,per,ro
   sendText(head+(bad.length?'\n\n'+bad.slice(0,25).map(r=>`${r.d<0?'FALTA':'SOBRA'} ${Math.abs(r.d)} · ${label(r.p)}: ${r.a} + ${r.c} − ${r.v}${r.mr?' − '+r.mr:''} = ${r.exp}, contado ${r.cur} (${eur(r.val)})`).join('\n')+(bad.length>25?'\n…':''):''),'Cuadre de stock',c.cEmail,c.cPhone)};
 
 /* ---------- movimientos ---------- */
-const TN={venta:'Venta',entrada:'Compra',merma:'Merma',ajuste:'Ajuste'};
+const TN={venta:'Venta',entrada:'Compra',merma:'Merma',ajuste:'Ajuste',traslado:'Traslado'};
 function renderMov(){$('#movDate').value=$('#movDate').value||today();$('#prodList').innerHTML=db.products.map(p=>`<option value="${esc(p.ean)}">${esc(label(p))}</option>`).join('');
-  $('#movBody').innerHTML=[...db.movements].sort((a,b)=>b.ts.localeCompare(a.ts)).slice(0,60).map(v=>`<tr><td>${esc(v.date)}</td><td><span class="tag">${esc(TN[v.type]||v.type)}</span></td><td>${esc(label(byCode(v.ean)))}${v.note?'<br><span class="hint">'+esc(v.note)+'</span>':''}</td><td class="r ${sign[v.type]*v.qty<0?'neg':'pos'}">${sign[v.type]*v.qty>0?'+':''}${num(sign[v.type]*v.qty)}</td><td><button class="b alt sm" data-del="${esc(v.id)}" aria-label="Borrar">✕</button></td></tr>`).join('')||'<tr><td colspan="5" class="hint">Sin movimientos.</td></tr>'}
+  $('#movBody').innerHTML=[...db.movements].sort((a,b)=>b.ts.localeCompare(a.ts)).slice(0,60).map(v=>`<tr><td>${esc(v.date)}</td><td><span class="tag">${esc(TN[v.type]||v.type)}</span></td><td>${esc(label(byCode(v.ean)))}${v.type==='traslado'?'<br><span class="hint">'+esc((v.from||'Sin ubicación')+' → '+(v.to||'Sin ubicación'))+'</span>':''}${v.note?'<br><span class="hint">'+esc(v.note)+'</span>':''}</td><td class="r ${v.type==='traslado'?'':sign[v.type]*v.qty<0?'neg':'pos'}">${v.type==='traslado'?num(v.qty):(sign[v.type]*v.qty>0?'+':'')+num(sign[v.type]*v.qty)}</td><td><button class="b alt sm" data-del="${esc(v.id)}" aria-label="Borrar">✕</button></td></tr>`).join('')||'<tr><td colspan="5" class="hint">Sin movimientos.</td></tr>'}
 $('#movBody').onclick=e=>{const b=e.target.closest('[data-del]');if(!b)return;const i=db.movements.findIndex(v=>v.id===b.dataset.del);const [r]=db.movements.splice(i,1);save();renderMov();undoToast('Movimiento borrado',()=>{db.movements.push(r);save();renderMov()})};
 $('#addMov').onclick=()=>{const p=findProd($('#movProd').value);if(!p)return toast('Producto no encontrado');const q=Number($('#movQty').value);if(!q)return toast('Indica una cantidad');const d=$('#movDate').value||today();
-  const mv={id:uid(),ts:d===today()?nowIso():d+'T12:00:00.000Z',date:d,type:$('#movType').value,ean:p.ean,qty:q,note:$('#movNote').value.trim()};if(mv.type==='entrada'){if($('#movCad').value)mv.cad=$('#movCad').value;if($('#movLote').value.trim())mv.lote=$('#movLote').value.trim()}db.movements.push(mv);save();$('#movProd').value='';$('#movCad').value='';$('#movLote').value='';$('#movQty').value=1;$('#movNote').value='';renderMov();toast('Registrado: '+label(p))};
-$('#movType').onchange=e=>{$('#movCadR').hidden=e.target.value!=='entrada'};
+  const mv={id:uid(),ts:d===today()?nowIso():d+'T12:00:00.000Z',date:d,type:$('#movType').value,ean:p.ean,qty:q,note:$('#movNote').value.trim()};if(mv.type==='traslado'){const fr=$('#movFrom').value,to=$('#movTo').value;if(fr===to)return toast('El traslado tiene que ir de una ubicación a otra distinta');if(q<0)return toast('La cantidad de un traslado no puede ser negativa');mv.from=fr;mv.to=to}if(mv.type==='entrada'){if($('#movCad').value)mv.cad=$('#movCad').value;if($('#movLote').value.trim())mv.lote=$('#movLote').value.trim()}db.movements.push(mv);save();$('#movProd').value='';$('#movCad').value='';$('#movLote').value='';$('#movQty').value=1;$('#movNote').value='';renderMov();toast('Registrado: '+label(p))};
+$('#movType').onchange=e=>{$('#movCadR').hidden=e.target.value!=='entrada';movLocUi()};
 const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z]/g,'');
 const pick=(o,keys)=>{for(const k in o)if(keys.includes(norm(k)))return o[k]};
 const CODEK=['codigo','ean','codigobarras','cod','barcode','sku','referencia','ref','articulo','codarticulo','codigoarticulo','codigointerno','productid','idproducto'];
@@ -1181,7 +1194,7 @@ function cfgEdit(k){const C=cfg();
     <label class="f">Decimales en las cantidades<select name="dq">${[0,1,2,3].map(n=>`<option value="${n}"${n===C.decQty?' selected':''}>${n}${n?' (para litros, kg…)':' (solo enteros)'}</option>`).join('')}</select></label>
     <label class="row"><input type="checkbox" name="al"${C.autoLoc?' checked':''} style="width:22px;min-height:22px"> Usar la ubicación del control al contar</label>`,'Guardar',f=>{setCfg({imgSize:Number(f.img.value),decQty:Number(f.dq.value),autoLoc:f.al.checked});locUi();toast('Guardado')})}
 const MI={fold:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 6h6l2 2h10v11H3z"/></svg>',db:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><ellipse cx="12" cy="5.5" rx="7" ry="2.5"/><path d="M5 5.5v13c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-13M5 10c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5M5 14.5c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5"/></svg>',imgs:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="7" y="3" width="14" height="14"/><path d="M4 6v15h14"/></svg>',free:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v9l6 6"/></svg>'};
-async function renderCfg(){const C=cfg();$('#cfImg').value=String(C.imgSize||256);$('#cfLoc').checked=!!C.autoLoc;$('#cfDq').value=String(C.decQty||0);$('#cfTheme').value=prefs.theme||'auto';$('#cfDc').value=String(C.decCur??2);$('#cfTavV').textContent=C.tavKey?'Configurada':'Sin clave';
+async function renderCfg(){const C=cfg();$('#cfImg').value=String(C.imgSize||256);$('#cfLoc').checked=!!C.autoLoc;$('#cfDq').value=String(C.decQty||0);$('#cfTheme').value=prefs.theme||'auto';locMovUi();$('#cfDc').value=String(C.decCur??2);$('#cfTavV').textContent=C.tavKey?'Configurada':'Sin clave';
   const sz=x=>new Blob([x||'']).size,kb=n=>n<1024?n+' B':n<1048576?(n/1024).toFixed(1).replace('.',',')+' KB':n<1073741824?(n/1048576).toFixed(1).replace('.',',')+' MB':(n/1073741824).toFixed(1).replace('.',',')+' GB';
   const all=sz(localStorage.getItem(KEY)),img=db.products.reduce((a,p)=>a+['img','img2','img3'].reduce((b,k)=>b+(p[k]&&p[k].startsWith('data:')?sz(p[k]):0),0),0);
   const R=(k,l,v)=>`<div class="srow">${MI[k]}<span class="sl">${l}</span><span class="sv">${v}</span></div>`;let fr='';try{const e=await navigator.storage.estimate();if(e.quota)fr=R('free','Espacio libre',kb(e.quota-e.usage))}catch(e){}
@@ -1207,6 +1220,9 @@ $('#exLabels').onclick=()=>labelsDlg();
 $('#exHookCfg').onclick=()=>hookCfgDlg();
 $('#exHookNow').onclick=()=>hookNowDlg();
 $('#cfTheme').onchange=e=>{prefs.theme=e.target.value;savePrefs();applyTheme()};
+$('#locSelStock').onchange=()=>renderLocStock();
+$('#cfLocBuy').onchange=e=>{setCfg({locBuy:e.target.value});renderLocStock();toast('Guardado')};
+$('#cfLocSell').onchange=e=>{setCfg({locSell:e.target.value});renderLocStock();toast('Guardado')};
 $('#exCmpPdf').onclick=()=>cmpReportDlg();
 
 /* --- ETIQUETAS IMPRIMIBLES (Code 128) --- */
@@ -1389,6 +1405,47 @@ function hookNowDlg(){const invs=controls().filter(i=>i.closed||i.id===db.active
       hookPost(hookCuadre(inv))
     },'Enviar al programa');
   $('#hkWhat').onchange=e=>{$('#hkInvRow').hidden=e.target.value!=='cuadre'}}
+/* --- STOCK POR UBICACIÓN Y TRASLADOS --- */
+const SINLOC='Sin ubicación';
+const allLocs=()=>[...new Set([...(cfg().locs||[]),...db.inventories.map(i=>i.zone).filter(Boolean)])];
+function locCounts(inv){const m={};
+  for(const l of (inv&&inv.log)||[]){if(!l.ean||!l.d)continue;const k=l.loc||SINLOC;const o=m[k]||(m[k]={});o[l.ean]=rq((o[l.ean]||0)+l.d)}
+  return m}
+function locStock(){const last=controls().filter(i=>i.closed).pop(),from=last?addDay(cdate(last),1):'';
+  const buy=cfg().locBuy||'',sell=cfg().locSell||'',m={};
+  const add=(loc,ean,q)=>{const k=loc||SINLOC,o=m[k]||(m[k]={});o[ean]=rq((o[ean]||0)+q)};
+  if(last){const lc=locCounts(last);for(const loc in lc)for(const e in lc[loc])add(loc,e,lc[loc][e])}
+  for(const v of db.movements){if(v.type==='ajuste')continue;if(from&&v.date<from)continue;
+    const q=Number(v.qty)||0;
+    if(v.type==='entrada')add(buy,v.ean,q);
+    else if(v.type==='venta'||v.type==='merma')add(sell,v.ean,-q);
+    else if(v.type==='traslado'){add(v.from,v.ean,-q);add(v.to,v.ean,q)}}
+  return m}
+function renderLocStock(){const card=$('#locCard');if(!card)return;
+  const L=allLocs();const m=locStock();
+  const keys=Object.keys(m).filter(k=>Object.values(m[k]).some(v=>v));
+  const useful=keys.some(k=>k!==SINLOC);
+  $('#locNo').hidden=!!useful;card.hidden=!useful;
+  if(!useful)return;
+  const tot=k=>{let u=0,v=0;for(const e in m[k]){const q=m[k][e];if(!q)continue;const p=byCode(e);u+=q;v+=q*((p&&p.cost)||0)}return{u,v}};
+  const ord=[...new Set([...L,...keys])].filter(k=>m[k]);
+  $('#locTot').innerHTML=ord.map(k=>{const t=tot(k);return `<tr><td>${esc(k)}</td><td class="r">${num(t.u)}</td><td class="r">${eur(t.v)}</td></tr>`}).join('')||'<tr><td colspan="3" class="hint">Todavía no hay nada contado por ubicación.</td></tr>';
+  const sel=$('#locSelStock'),prev=sel.value;
+  sel.innerHTML=ord.map(k=>`<option${k===prev?' selected':''}>${esc(k)}</option>`).join('');
+  const k=sel.value||ord[0];const o=m[k]||{};
+  $('#locBody').innerHTML=Object.keys(o).filter(e=>o[e]).map(e=>({e,q:o[e],p:byCode(e)}))
+    .sort((a,b)=>label(a.p||{name:a.e}).localeCompare(label(b.p||{name:b.e})))
+    .map(r=>`<tr><td>${esc(r.p?label(r.p):'Código '+r.e)}</td><td class="r ${r.q<0?'neg':''}">${num(r.q)}</td><td class="r">${eur(r.q*((r.p&&r.p.cost)||0))}</td></tr>`).join('')
+    ||'<tr><td colspan="3" class="hint">Sin stock en esta ubicación.</td></tr>'}
+function locMovUi(){const L=allLocs(),C=cfg();
+  const fill=(id,v)=>{const el=$(id);if(!el)return;el.innerHTML=['',...L].map(l=>`<option value="${esc(l)}"${l===(v||'')?' selected':''}>${l||'Sin ubicación'}</option>`).join('')};
+  fill('#cfLocBuy',C.locBuy);fill('#cfLocSell',C.locSell)}
+function movLocUi(){const t=$('#movType').value,L=allLocs();
+  $('#movLocR').hidden=t!=='traslado';
+  if(t!=='traslado')return;
+  const opts=sel=>['',...L].map(l=>`<option value="${esc(l)}"${l===sel?' selected':''}>${l||'Sin ubicación'}</option>`).join('');
+  if(!$('#movFrom').dataset.on){$('#movFrom').dataset.on='1';$('#movFrom').innerHTML=opts(cfg().locBuy||'');$('#movTo').innerHTML=opts(cfg().locSell||'')}}
+
 
 
 

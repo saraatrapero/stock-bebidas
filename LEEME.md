@@ -49,6 +49,9 @@ Todos los móviles comparten catálogo, stock, ventas, contactos e inventarios a
 - **Código de la caja:** si lo das de alta en la ficha, al escanear la caja se suman sus unidades enteras.
 - **Otros códigos de barras:** varios códigos para el mismo producto.
 - **Ubicaciones:** se eligen al contar. Cada lectura queda apuntada en su ubicación, y el Excel del recuento trae una hoja con lo contado en cada una.
+- **Stock por ubicación:** en la pestaña **Stock**, una tabla con las unidades y el valor que hay en cada ubicación, y el detalle de los productos de la que elijas. Parte de lo contado en cada ubicación en el último control terminado y aplica después las compras, las ventas, las mermas y los traslados.
+- **Traslados:** en **Ventas y compras**, el tipo «Traslado entre ubicaciones» mueve unidades de una a otra. No cambia el stock total ni el cuadre: solo cambia dónde está.
+- **Dónde entran las compras y de dónde salen las ventas:** los Excel de ventas y compras no traen ubicación, así que en **Configuración → Ubicación de los movimientos** se dice a qué ubicación se apuntan. Lo normal es que las compras entren en el almacén y las ventas salgan de la barra, y que lo que pasa de una a otra se registre como traslado.
 - **Notas por producto:** se escriben con los textos rápidos («Botella rota», «Caducado»…).
 - **Fotos de producto:** se hacen con la cámara y se reducen al tamaño elegido.
 - **Exportar recuento:** a Excel (recuento, por ubicación y lecturas) o a CSV con punto y coma.
