@@ -443,6 +443,10 @@ button.agc{display:block;width:100%;text-align:left;font:inherit;color:var(--ink
   <p class="hint sfoot">Con el servidor activado y la app abierta, desde el navegador del ordenador descargas los datos y subes archivos para importarlos aquí. La primera vez abre en el ordenador el enlace que te envías; después basta con la dirección y el código. Necesita la sincronización activada.</p>
   <div class="ssec">Datos</div>
   <div class="sgrp"><button type="button" class="srow" id="exProd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 9l2-5h12l2 5v10H4z"/><path d="M4 9h16M9 13h6"/></svg><span class="sl">Catálogo de productos</span><span class="chev" aria-hidden="true">›</span></button><button type="button" class="srow" id="exMov"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 7h13l-3-3M20 17H7l3 3"/></svg><span class="sl">Ventas y compras</span><span class="chev" aria-hidden="true">›</span></button></div>
+  <div class="ssec">Etiquetas</div>
+  <div class="sgrp"><button type="button" class="srow" id="exLabels" data-r="productos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M7 9v6M9.5 9v6M12 9v6M15 9v6M17.5 9v6"/></svg><span class="sl">Imprimir etiquetas</span><span class="chev" aria-hidden="true">›</span></button></div>
+  <p class="hint sfoot">Hojas A4 con el código de barras de cada producto, para los que no tienen etiqueta o solo tienen referencia interna.</p>
+
   <div class="ssec" id="exInvH">Control abierto</div>
   <div class="sgrp"><button type="button" class="srow" id="exXls" data-need="inv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M6 3h9l3 3v15H6z"/><path d="M9 10l5 6M14 10l-5 6"/></svg><span class="sl">Recuento en Excel</span><span class="chev" aria-hidden="true">›</span></button><button type="button" class="srow" id="exCsv" data-need="inv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M6 3h9l3 3v15H6z"/><path d="M9 11h6M9 14h6M9 17h6"/></svg><span class="sl">Recuento en CSV (programa de gestión)</span><span class="chev" aria-hidden="true">›</span></button><button type="button" class="srow" id="exDev" data-need="inv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2" y="6" width="8" height="14" rx="1.5"/><rect x="14" y="4" width="8" height="14" rx="1.5"/><path d="M10 12h4M12 10l2 2-2 2"/></svg><span class="sl">Enviar mi recuento a otro móvil</span><span class="chev" aria-hidden="true">›</span></button></div>
   <p class="hint sfoot" id="exNoInv" hidden>No hay ningún control abierto: ábrelo desde Menú ☰ → Abrir… para exportar su recuento.</p>
@@ -1188,6 +1192,82 @@ function prodSheet(){const F=cfg().fields||[];return [...db.products].sort((a,b)
 function fmtDlg(title,base,rows,sheet){dialog(`<h3 style="margin-top:0">${esc(title)}</h3><p class="hint">Excel para abrir y editar; CSV para tu programa de gestión (usa el separador y la marca decimal de la configuración). Los dos se pueden volver a importar.</p>`,'Excel',()=>{const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(rows),sheet);xlsOut(wb,base+'.xlsx',title)});
   const b=document.createElement('button');b.type='button';b.className='b alt';b.textContent='CSV';b.id='fmtCsv';b.onclick=()=>{$('#dlg').close();setTimeout(()=>shareFile(new Blob([toCsv(rows)],{type:'text/csv'}),base+'.csv',title),30)};$('#dlgForm').querySelector('h3').parentNode.appendChild(b)}
 $('#exProd').onclick=()=>{if(!db.products.length){toast('No hay productos');return}fmtDlg('Catálogo de productos',`catalogo-${today()}`,prodSheet(),'Catalogo')};
+$('#exLabels').onclick=()=>labelsDlg();
+
+/* --- ETIQUETAS IMPRIMIBLES (Code 128) --- */
+const C128P=['212222','222122','222221','121223','121322','131222','122213','122312','132212','221213','221312','231212','112232','122132','122231','113222','123122','123221','223211','221132','221231','213212','223112','312131','311222','321122','321221','312212','322112','322211','212123','212321','232121','111323','131123','131321','112313','132113','132311','211313','231113','231311','112133','112331','132131','113123','113321','133121','313121','211331','231131','213113','213311','213131','311123','311321','331121','312113','312311','332111','314111','221411','431111','111224','111422','121124','121421','141122','141221','112214','112412','122114','122411','142112','142211','241211','221114','413111','241112','134111','111242','121142','121241','114212','124112','124211','411212','421112','421211','212141','214121','412121','111143','111341','131141','114113','114311','411113','411311','113141','114131','311141','411131','211412','211214','211232','2331112'];
+function c128(v){const s=String(v??'').replace(/[^\x20-\x7e]/g,'');if(!s)return'';
+  const isD=c=>c>='0'&&c<='9',run=j=>{let n=0;while(j+n<s.length&&isD(s[j+n]))n++;return n};
+  const c=[];let i=0,m;
+  if(run(0)>=4||(run(0)===s.length&&s.length===2)){m='C';c.push(105)}else{m='B';c.push(104)}
+  while(i<s.length){
+    if(m==='C'){if(isD(s[i])&&isD(s[i+1]||'')){c.push(+s.substr(i,2));i+=2}else{m='B';c.push(100)}}
+    else{const r=run(i);if(r>=4&&r%2===0){m='C';c.push(99)}else{c.push(s.charCodeAt(i)-32);i++}}}
+  let k=c[0];for(let j=1;j<c.length;j++)k+=j*c[j];
+  c.push(k%103,106);
+  return c.map(v=>C128P[v]).join('')}
+function c128Svg(txt,mm,hmm){const p=c128(txt);if(!p)return'';
+  let tot=0;for(const d of p)tot+=+d;
+  const w=mm/tot;let x=0,on=true,b='';
+  for(const d of p){const n=+d;if(on)b+=`<rect x="${(x*w).toFixed(3)}" y="0" width="${(n*w).toFixed(3)}" height="${hmm}"/>`;x+=n;on=!on}
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${mm}mm" height="${hmm}mm" viewBox="0 0 ${mm} ${hmm}" preserveAspectRatio="none"><g fill="#000" shape-rendering="crispEdges">${b}</g></svg>`}
+
+const LBSZ={24:{c:3,r:8,w:70,h:37,mx:0,my:13},40:{c:4,r:10,w:52.5,h:29.7,mx:0,my:4.5},65:{c:5,r:13,w:38.1,h:21.2,mx:9.75,my:10.7}};
+function labelItems(o){let ps=db.products.filter(p=>!p.off);
+  if(o.who==='nocode')ps=ps.filter(p=>!p.ean||p.ean===p.ref);
+  else if(o.who==='inv'){const inv=activeInv(),c=(inv&&inv.counts)||{};ps=ps.filter(p=>c[p.ean]!=null)}
+  else if(o.who!=='all')ps=ps.filter(p=>(p.cat||'')===o.who);
+  return ps.sort((a,b)=>a.name.localeCompare(b.name)).map(p=>({
+    name:p.name+(p.format?' · '+p.format:''),
+    code:(o.code==='ref'&&p.ref)?p.ref:(p.ean||p.ref||''),
+    extra:p.ref&&p.ref!==p.ean&&o.code!=='ref'?'Ref. '+p.ref:''
+  })).filter(x=>x.code)}
+function labelHtml(items,o){const S=LBSZ[o.size],sm=S.h<25;
+  const bw=+(S.w-Math.max(8,S.w*.14)).toFixed(1),bh=+(S.h*(o.name?.42:.58)).toFixed(1);
+  const cells=[];items.forEach(it=>{for(let i=0;i<o.copies;i++)cells.push(it)});
+  const body=cells.map(it=>`<div class="lb">${o.name?`<div class="nm">${esc(it.name)}</div>`:''}${c128Svg(it.code,bw,bh)}<div class="cd">${esc(it.code)}${it.extra?' · '+esc(it.extra):''}</div></div>`).join('');
+  return `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Etiquetas</title><style>
+@page{size:A4;margin:${S.my}mm ${S.mx}mm}
+*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+html,body{margin:0;padding:0;background:#fff;color:#000;font:400 9pt/1.15 -apple-system,system-ui,"Helvetica Neue",sans-serif}
+.sh{display:grid;grid-template-columns:repeat(${S.c},${S.w}mm);grid-auto-rows:${S.h}mm}
+.lb{width:${S.w}mm;height:${S.h}mm;padding:1.2mm;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.9mm;overflow:hidden${o.cut?';outline:.1mm dashed #999;outline-offset:-.1mm':''}}
+.nm{font-size:${sm?6:8}pt;font-weight:600;text-align:center;line-height:1.1;max-height:${sm?5:8}mm;overflow:hidden}
+.cd{font-size:${sm?5.5:7}pt;letter-spacing:.2pt;white-space:nowrap}
+svg{display:block}
+@media screen{body{background:#e9e9ee;padding:6mm 0}.sh{width:210mm;margin:0 auto;background:#fff;padding:${S.my}mm ${S.mx}mm;box-shadow:0 2px 14px rgba(0,0,0,.25)}}
+</style></head><body><div class="sh">${body}</div></body></html>`}
+function printHtml(html,fname){
+  const fr=document.createElement('iframe');fr.setAttribute('aria-hidden','true');
+  fr.style.cssText='position:fixed;right:0;bottom:0;width:1px;height:1px;border:0;opacity:0';
+  document.body.appendChild(fr);
+  const bail=()=>{fr.remove();shareFile(new Blob([html],{type:'text/html'}),fname,'Etiquetas')};
+  const go=()=>{try{fr.contentWindow.focus();fr.contentWindow.print();setTimeout(()=>fr.remove(),60000)}catch(e){bail()}};
+  try{const d=fr.contentWindow.document;d.open();d.write(html);d.close();setTimeout(go,350)}catch(e){bail()}}
+function labelsDlg(){
+  if(!db.products.length){toast('No hay productos');return}
+  const cats=[...new Set(db.products.filter(p=>!p.off).map(p=>p.cat).filter(Boolean))].sort();
+  const sel=(id,opts)=>`<select id="${id}" style="width:auto;min-height:40px;padding:6px 10px">${opts}</select>`;
+  dialog(`<p class="hint">Hojas A4 de etiquetas con el código de barras de cada producto. Pégalas en lo que no tiene etiqueta o solo tiene referencia interna.</p>
+    <label class="row hint">Productos ${sel('lbWho',`<option value="all">Todos</option><option value="nocode">Solo los que no tienen código de barras</option><option value="inv">Solo los del control abierto</option>${cats.map(c=>`<option value="${esc(c)}">Categoría: ${esc(c)}</option>`).join('')}`)}</label>
+    <label class="row hint">Qué código ${sel('lbCode',`<option value="ean">El código de barras</option><option value="ref">La referencia interna</option>`)}</label>
+    <label class="row hint">Etiquetas por hoja ${sel('lbSize',`<option value="24">24 (70 × 37 mm)</option><option value="40">40 (52,5 × 29,7 mm)</option><option value="65">65 (38,1 × 21,2 mm)</option>`)}</label>
+    <label class="row hint">Copias de cada producto ${sel('lbCop',[1,2,3,4,6,8,12,24].map(n=>`<option value="${n}">${n}</option>`).join(''))}</label>
+    <label class="row hint">Poner el nombre del producto <input type="checkbox" id="lbName" class="sw" checked></label>
+    <label class="row hint">Marcar por dónde cortar <input type="checkbox" id="lbCut" class="sw"></label>
+    <label class="row hint">Guardar el archivo en vez de imprimir <input type="checkbox" id="lbFile" class="sw"></label>
+    <p class="hint" id="lbInfo"></p>`,'Imprimir',f=>{
+      const o=opt();const items=labelItems(o);
+      if(!items.length){toast('Ningún producto con código');return false}
+      const html=labelHtml(items,o);
+      if($('#lbFile').checked)setTimeout(()=>shareFile(new Blob([html],{type:'text/html'}),`etiquetas-${today()}.html`,'Etiquetas'),30);
+      else setTimeout(()=>printHtml(html,`etiquetas-${today()}.html`),30);
+    },'Etiquetas');
+  const opt=()=>({who:$('#lbWho').value,code:$('#lbCode').value,size:$('#lbSize').value,copies:+$('#lbCop').value,name:$('#lbName').checked,cut:$('#lbCut').checked});
+  const upd=()=>{const o=opt(),n=labelItems(o).length,t=n*o.copies,S=LBSZ[o.size];
+    $('#lbInfo').textContent=n?`${n} producto${n>1?'s':''} · ${t} etiqueta${t>1?'s':''} · ${Math.ceil(t/(S.c*S.r))} hoja${Math.ceil(t/(S.c*S.r))>1?'s':''}`+(o.size==='65'?'. El tamaño pequeño solo lee bien con códigos cortos.':''):'Ningún producto con código.'};
+  ['#lbWho','#lbCode','#lbSize','#lbCop','#lbName'].forEach(s=>$(s).onchange=upd);upd()}
+
 $('#exPhotos').onclick=async()=>{const fs=[];for(const p of db.products)['img','img2','img3'].forEach((k,i)=>{const u=p[k];if(u&&u.startsWith('data:')){const mt=u.slice(5,u.indexOf(';')),bin=atob(u.slice(u.indexOf(',')+1)),d=new Uint8Array(bin.length);for(let j=0;j<bin.length;j++)d[j]=bin.charCodeAt(j);fs.push({name:`${p.ean}${i?'-'+(i+1):''}.${mt.includes('png')?'png':mt.includes('webp')?'webp':'jpg'}`,data:d})}});
   if(!fs.length){toast('Ningún producto tiene foto');return}shareFile(zipBlob(fs),`fotos-productos-${today()}.zip`,'Fotos de productos')};
 $('#exHelp').onclick=()=>dialog(`<h3 style="margin-top:0">Cómo exportar</h3><p>Todo lo que exportas aquí se puede volver a cargar en <b>Importar</b>: el catálogo, el recuento, las ventas y compras y las fotos (.zip).</p><p><b>Excel</b> para abrir y editar. <b>CSV</b> para tu programa de gestión: usa el separador y la marca decimal de «Configuración de archivos CSV», que es la misma en Importar y en Exportar.</p><p>Al exportar se abre el menú de compartir del dispositivo (Mail, WhatsApp, Archivos, Drive, Dropbox…). En el ordenador el archivo se descarga.</p>`,'Cerrar',()=>{});
