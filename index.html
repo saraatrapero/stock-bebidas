@@ -444,6 +444,10 @@ button.agc{display:block;width:100%;text-align:left;font:inherit;color:var(--ink
   <p class="hint sfoot">Con el servidor activado y la app abierta, desde el navegador del ordenador descargas los datos y subes archivos para importarlos aquí. La primera vez abre en el ordenador el enlace que te envías; después basta con la dirección y el código. Necesita la sincronización activada.</p>
   <div class="ssec">Datos</div>
   <div class="sgrp"><button type="button" class="srow" id="exProd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 9l2-5h12l2 5v10H4z"/><path d="M4 9h16M9 13h6"/></svg><span class="sl">Catálogo de productos</span><span class="chev" aria-hidden="true">›</span></button><button type="button" class="srow" id="exMov"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 7h13l-3-3M20 17H7l3 3"/></svg><span class="sl">Ventas y compras</span><span class="chev" aria-hidden="true">›</span></button></div>
+  <div class="ssec">Programa de gestión</div>
+  <div class="sgrp"><button type="button" class="srow" id="exHookCfg" data-r="config"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="9" cy="7" r="2" fill="currentColor"/><circle cx="15" cy="12" r="2" fill="currentColor"/><circle cx="8" cy="17" r="2" fill="currentColor"/></svg><span class="sl">Conexión con el programa</span><span class="sv" id="exHookSt">Sin configurar</span><span class="chev" aria-hidden="true">›</span></button><button type="button" class="srow" id="exHookNow" data-r="exportar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 12l16-8-6 16-3-7z"/><path d="M11 13l9-9"/></svg><span class="sl">Enviar ahora</span><span class="chev" aria-hidden="true">›</span></button></div>
+  <p class="hint sfoot">Envía el cuadre o el stock en JSON a la dirección de tu programa de gestión o TPV, sin exportar a mano.</p>
+
   <div class="ssec">Informes</div>
   <div class="sgrp"><button type="button" class="srow" id="exCmpPdf" data-r="exportar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M6 3h9l3 3v15H6z"/><path d="M9 12h6M9 15h6M9 9h3"/></svg><span class="sl">Informe del cuadre (PDF)</span><span class="chev" aria-hidden="true">›</span></button></div>
   <p class="hint sfoot">Una hoja A4 con el resumen y el detalle del cuadre, para imprimir o guardar como PDF y enviar.</p>
@@ -901,7 +905,7 @@ $('#closeInv').onclick=()=>{const inv=activeInv();const missing=db.products.filt
   <label class="row"><input type="checkbox" name="zero" style="width:22px;min-height:22px"> Los productos no contados cuentan como 0 (no hay ninguno)</label>
   <p class="hint">Verás el cuadre con el control anterior y este control será la base del siguiente.</p>`,'Terminar control',f=>{
     inv.closed=nowIso();if(f.zero.checked)for(const p of db.products)if(!(p.ean in inv.counts))inv.counts[p.ean]=0;
-    db.activeInv=null;save();stopCam();renderScan();$('#cmpSel').value=inv.id;show('cmp');toast('Control terminado')})};
+    db.activeInv=null;save();stopCam();renderScan();$('#cmpSel').value=inv.id;show('cmp');toast('Control terminado');if(hookCfg().auto&&hookCfg().url)hookPost(hookCuadre(inv),true)})};
 $('#tplCtrl').onclick=()=>{const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet((db.products.length?db.products:[{ean:'8410000000016',name:'Agua mineral'}]).map(p=>({codigo:p.ean,producto:p.name,cantidad:''}))),'Control');xlsOut(wb,'plantilla-control.xlsx')};
 $('#ctrlIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const rows=await readSheet(f);const counts={},unk=[];for(const r of rows){const code=String(pick(r,CODEK)??'').trim();const raw=pick(r,['cantidad','unidades','uds','stock','existencias','contado','qty']);if(!code||raw===''||raw==null)continue;const q=Number(String(raw).replace(',','.'));if(isNaN(q))continue;const pp=byCode(code);if(!pp)unk.push(code);const key=pp?pp.ean:code;counts[key]=(counts[key]||0)+q}
   if(!Object.keys(counts).length)return toast('No encuentro columnas codigo y cantidad');
@@ -1192,7 +1196,7 @@ $('#cfTav').onclick=()=>{const k=cfg().tavKey||'';dialog(`<div class="ssec">Clav
   const F=$('#dlgForm');$('#tavT').onclick=async()=>{const v=F.k.value.trim(),m=$('#tavM');if(!v){m.textContent='Pega primero la clave.';return}m.textContent='Probando…';const r=await tavily(v,'Mahou Cinco Estrellas',1);m.textContent=r.err?r.err:'La clave funciona.'};
   const x=$('#tavX');if(x)x.onclick=()=>{setCfg({tavKey:''});$('#dlg').close();renderCfg();toast('Clave quitada')}};
 $('#cfBk').onclick=()=>$('#backup').click();$('#cfSync').onclick=()=>show('more');$('#cfFmt').onclick=()=>$('#fmtBtn').click();
-function renderExp(){syncCsvUi();srvUi();const inv=activeInv();$('#exInvH').textContent=inv?'Control abierto · '+inv.name:'Control abierto';$('#exNoInv').hidden=!!inv;document.querySelectorAll('#s-exp [data-need=inv]').forEach(b=>b.disabled=!inv);$('#exEmail').value=db.contacts.cEmail||'';$('#exPhone').value=db.contacts.cPhone||''}
+function renderExp(){syncCsvUi();srvUi();hookUi();const inv=activeInv();$('#exInvH').textContent=inv?'Control abierto · '+inv.name:'Control abierto';$('#exNoInv').hidden=!!inv;document.querySelectorAll('#s-exp [data-need=inv]').forEach(b=>b.disabled=!inv);$('#exEmail').value=db.contacts.cEmail||'';$('#exPhone').value=db.contacts.cPhone||''}
 $('#exEmail').onchange=e=>{db.contacts.cEmail=e.target.value.trim();save();if($('#cEmail'))$('#cEmail').value=db.contacts.cEmail};
 $('#exPhone').onchange=e=>{db.contacts.cPhone=e.target.value.replace(/[^\d]/g,'');e.target.value=db.contacts.cPhone;save();if($('#cPhone'))$('#cPhone').value=db.contacts.cPhone};
 function prodSheet(){const F=cfg().fields||[];return [...db.products].sort((a,b)=>a.name.localeCompare(b.name)).map(p=>{const o={codigo:p.ref&&p.ref===p.ean?'':p.ean,referencia:p.ref||'',nombre:p.name,formato:p.format||'',unidad:unitOf(p),categoria:p.cat||'',subcategoria:p.sub||'',ubicacion:p.loc||'',uds_caja:p.pack||1,codigo_caja:p.boxCode||'',otros_codigos:(p.codes||[]).join(', '),marca:p.brand||'',proveedor:p.sup||'',uds_palet:p.pallet||'',vida_util:p.life||'',minimo:p.min||0,maximo:p.max||'',pedido_minimo:p.moq||'',plazo_entrega:p.lead??'',coste:p.cost||0,pvp:p.price||0,iva:p.vat??'',graduacion:p.abv??'',retornable:p.ret?'si':'no',activo:p.off?'no':'si',descripcion:p.desc||''};F.forEach((f,i)=>{if(f)o[f]=(p.cf||[])[i]||''});return o})}
@@ -1200,6 +1204,8 @@ function fmtDlg(title,base,rows,sheet){dialog(`<h3 style="margin-top:0">${esc(ti
   const b=document.createElement('button');b.type='button';b.className='b alt';b.textContent='CSV';b.id='fmtCsv';b.onclick=()=>{$('#dlg').close();setTimeout(()=>shareFile(new Blob([toCsv(rows)],{type:'text/csv'}),base+'.csv',title),30)};$('#dlgForm').querySelector('h3').parentNode.appendChild(b)}
 $('#exProd').onclick=()=>{if(!db.products.length){toast('No hay productos');return}fmtDlg('Catálogo de productos',`catalogo-${today()}`,prodSheet(),'Catalogo')};
 $('#exLabels').onclick=()=>labelsDlg();
+$('#exHookCfg').onclick=()=>hookCfgDlg();
+$('#exHookNow').onclick=()=>hookNowDlg();
 $('#cfTheme').onchange=e=>{prefs.theme=e.target.value;savePrefs();applyTheme()};
 $('#exCmpPdf').onclick=()=>cmpReportDlg();
 
@@ -1334,6 +1340,56 @@ function cmpReportDlg(){
       if($('#rpFile').checked)setTimeout(()=>shareFile(new Blob([html],{type:'text/html'}),name,'Informe del cuadre'),30);
       else setTimeout(()=>printHtml(html,name),30);
     },'Informe del cuadre')}
+/* --- ENVÍO AUTOMÁTICO AL PROGRAMA DE GESTIÓN (webhook) --- */
+const hookCfg=()=>Object.assign({url:'',token:'',auto:false},cfg().hook||{});
+function hookLines(inv){const {rows}=cuadre(inv,false);
+  return rows.map(r=>({codigo:(r.p&&r.p.ean)||r.e,referencia:(r.p&&r.p.ref)||'',nombre:(r.p&&r.p.name)||'',
+    anterior:r.a,compras:r.c,ventas:r.v,mermas:r.mr,deberia:r.exp,contado:r.cur,
+    descuadre:r.d,valor:+Number(r.val||0).toFixed(2),estado:r.st}))}
+function hookCuadre(inv){const {prev,per,rows}=cuadre(inv,false);
+  const f=rows.filter(r=>r.st==='falta'),so=rows.filter(r=>r.st==='sobra');
+  return{tipo:'cuadre',version:1,enviado:nowIso(),empresa:(db.contacts&&db.contacts.name)||'',
+    control:{id:inv.id,nombre:inv.name,fecha:cdate(inv),ubicacion:inv.zone||'',cerrado:inv.closed||null,quien:who(inv)},
+    anterior:prev?{id:prev.id,nombre:prev.name,fecha:cdate(prev)}:null,
+    periodo:{desde:per.from,hasta:per.to},
+    totales:{faltan:f.length,sobran:so.length,valor_falta:+Number(f.reduce((a,r)=>a+r.val,0)).toFixed(2),valor_sobra:+Number(so.reduce((a,r)=>a+r.val,0)).toFixed(2)},
+    lineas:hookLines(inv)}}
+function hookStock(){const m=stockMap();
+  return{tipo:'stock',version:1,enviado:nowIso(),empresa:(db.contacts&&db.contacts.name)||'',
+    lineas:db.products.filter(p=>!p.off).map(p=>({codigo:p.ref&&p.ref===p.ean?'':p.ean,referencia:p.ref||'',nombre:p.name,
+      stock:rq(m[p.ean]||0),minimo:p.min||0,coste:p.cost||0,unidad:unitOf(p)}))}}
+async function hookPost(payload,quiet){const h=hookCfg();
+  if(!h.url){if(!quiet)toast('Falta la dirección del programa de gestión');return false}
+  const ac=new AbortController(),t=setTimeout(()=>ac.abort(),20000);
+  const done=(ok,msg)=>{setCfg({hook:Object.assign(hookCfg(),{last:{ts:nowIso(),tipo:payload.tipo,ok:ok,msg:msg}})});if(!quiet)toast(msg);hookUi();return ok};
+  try{const r=await fetch(h.url,{method:'POST',headers:Object.assign({'Content-Type':'application/json'},h.token?{'X-Stock-Token':h.token}:{}),body:JSON.stringify(payload),signal:ac.signal});
+    clearTimeout(t);
+    return r.ok?done(true,`Enviado: ${payload.lineas.length} líneas`):done(false,'El programa respondió '+r.status)}
+  catch(e){clearTimeout(t);
+    return done(false,e.name==='AbortError'?'El programa no respondió a tiempo':'No se pudo enviar (¿dirección o permisos CORS?)')}}
+function hookUi(){const b=$('#exHookSt');if(!b)return;const h=hookCfg();
+  b.textContent=!h.url?'Sin configurar':h.last?`${h.last.ok?'Último envío correcto':'Falló'} · ${fdate(h.last.ts.slice(0,10))}`:'Configurado';
+  const n=$('#exHookNow');if(n)n.disabled=!h.url}
+function hookCfgDlg(){const h=hookCfg();
+  dialog(`<p class="hint">La app envía el cuadre y el stock a tu programa de gestión en formato JSON, con una petición POST. El programa tiene que aceptar peticiones del navegador (CORS).</p>
+    <div class="row"><label class="f grow">Dirección (URL)<input name="u" type="url" inputmode="url" placeholder="https://mi-gestion.es/api/stock" value="${esc(h.url)}"></label></div>
+    <div class="row"><label class="f grow">Clave (opcional)<input name="t" type="text" placeholder="Se envía en la cabecera X-Stock-Token" value="${esc(h.token)}"></label></div>
+    <label class="row hint">Enviar solo al terminar un control <input type="checkbox" name="a" class="sw"${h.auto?' checked':''}></label>
+    <p class="hint">Deja la dirección vacía para desactivarlo.</p>`,'Guardar',f=>{
+      setCfg({hook:{url:f.u.value.trim(),token:f.t.value.trim(),auto:f.a.checked,last:h.last}});hookUi();toast('Guardado')
+    },'Programa de gestión')}
+function hookNowDlg(){const invs=controls().filter(i=>i.closed||i.id===db.activeInv).reverse();
+  dialog(`<p class="hint">Se envía ahora mismo al programa de gestión.</p>
+    <label class="row hint">Qué envío <select id="hkWhat" style="width:auto;min-height:40px;padding:6px 10px"><option value="cuadre">El cuadre de un control</option><option value="stock">El stock de hoy</option></select></label>
+    <label class="row hint" id="hkInvRow">Control <select id="hkInv" style="width:auto;min-height:40px;padding:6px 10px">${invs.map(i=>`<option value="${esc(i.id)}">${esc(i.name)} · ${fdate(cdate(i))}</option>`).join('')}</select></label>`,'Enviar',f=>{
+      const what=$('#hkWhat').value;
+      if(what==='stock'){hookPost(hookStock());return}
+      const inv=db.inventories.find(i=>i.id===$('#hkInv').value);
+      if(!inv){toast('Elige un control');return false}
+      hookPost(hookCuadre(inv))
+    },'Enviar al programa');
+  $('#hkWhat').onchange=e=>{$('#hkInvRow').hidden=e.target.value!=='cuadre'}}
+
 
 
 $('#exPhotos').onclick=async()=>{const fs=[];for(const p of db.products)['img','img2','img3'].forEach((k,i)=>{const u=p[k];if(u&&u.startsWith('data:')){const mt=u.slice(5,u.indexOf(';')),bin=atob(u.slice(u.indexOf(',')+1)),d=new Uint8Array(bin.length);for(let j=0;j<bin.length;j++)d[j]=bin.charCodeAt(j);fs.push({name:`${p.ean}${i?'-'+(i+1):''}.${mt.includes('png')?'png':mt.includes('webp')?'webp':'jpg'}`,data:d})}});
