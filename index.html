@@ -377,6 +377,7 @@ button.agc{display:block;width:100%;text-align:left;font:inherit;color:var(--ink
   <div class="ssec">Memoria</div>
   <div class="sgrp" id="cfMem"></div>
   <div class="ssec">Este móvil</div>
+  <div class="sgrp"><label class="srow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="5"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M19 5l-1.5 1.5M6.5 17.5L5 19"/></svg><span class="sl">Aspecto</span><select id="cfTheme" aria-label="Aspecto"><option value="auto">Automático</option><option value="light">Claro</option><option value="dark">Oscuro</option></select></label></div>
   <div class="sgrp"><button type="button" class="srow" id="cfFmt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 6v12M7 6v12M10 6v12M14 6v12M17 6v12M20 6v12"/></svg><span class="sl">Tipos de código de barras</span><span class="chev" aria-hidden="true">›</span></button></div>
   <p class="hint" style="padding:8px 16px">Los ajustes de imágenes y decimales se comparten con todos los móviles de la empresa.</p>
 </section>
@@ -791,6 +792,8 @@ $('#manualCode').addEventListener('change',e=>{const v=e.target.value.trim();if(
 
 let prefs={mode:'one',pause:800,sort:'name'};try{Object.assign(prefs,JSON.parse(localStorage.getItem('stockbeb_prefs')||'{}'))}catch(e){}
 const savePrefs=()=>{try{localStorage.setItem('stockbeb_prefs',JSON.stringify(prefs))}catch(e){}};
+function applyTheme(){const t=prefs.theme||'auto',r=document.documentElement;if(t==='auto')r.removeAttribute('data-theme');else r.setAttribute('data-theme',t);const m=document.querySelector('meta[name=theme-color]');if(m)m.content=getComputedStyle(r).getPropertyValue('--bg').trim()||m.content}
+applyTheme();
 function modeUi(){document.querySelectorAll('.seg button').forEach(b=>{const on=b.dataset.m===prefs.mode;b.classList.toggle('on',on);b.setAttribute('aria-checked',on)});$('#pauseRow').hidden=prefs.mode!=='one';$('#pauseSel').value=String(prefs.pause)}
 document.querySelector('.seg').onclick=e=>{const b=e.target.closest('button');if(!b)return;prefs.mode=b.dataset.m;lastCode='';savePrefs();modeUi();camUi()};
 $('#pauseSel').onchange=e=>{prefs.pause=Number(e.target.value)||800;savePrefs()};
@@ -1174,7 +1177,7 @@ function cfgEdit(k){const C=cfg();
     <label class="f">Decimales en las cantidades<select name="dq">${[0,1,2,3].map(n=>`<option value="${n}"${n===C.decQty?' selected':''}>${n}${n?' (para litros, kg…)':' (solo enteros)'}</option>`).join('')}</select></label>
     <label class="row"><input type="checkbox" name="al"${C.autoLoc?' checked':''} style="width:22px;min-height:22px"> Usar la ubicación del control al contar</label>`,'Guardar',f=>{setCfg({imgSize:Number(f.img.value),decQty:Number(f.dq.value),autoLoc:f.al.checked});locUi();toast('Guardado')})}
 const MI={fold:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 6h6l2 2h10v11H3z"/></svg>',db:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><ellipse cx="12" cy="5.5" rx="7" ry="2.5"/><path d="M5 5.5v13c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-13M5 10c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5M5 14.5c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5"/></svg>',imgs:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="7" y="3" width="14" height="14"/><path d="M4 6v15h14"/></svg>',free:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v9l6 6"/></svg>'};
-async function renderCfg(){const C=cfg();$('#cfImg').value=String(C.imgSize||256);$('#cfLoc').checked=!!C.autoLoc;$('#cfDq').value=String(C.decQty||0);$('#cfDc').value=String(C.decCur??2);$('#cfTavV').textContent=C.tavKey?'Configurada':'Sin clave';
+async function renderCfg(){const C=cfg();$('#cfImg').value=String(C.imgSize||256);$('#cfLoc').checked=!!C.autoLoc;$('#cfDq').value=String(C.decQty||0);$('#cfTheme').value=prefs.theme||'auto';$('#cfDc').value=String(C.decCur??2);$('#cfTavV').textContent=C.tavKey?'Configurada':'Sin clave';
   const sz=x=>new Blob([x||'']).size,kb=n=>n<1024?n+' B':n<1048576?(n/1024).toFixed(1).replace('.',',')+' KB':n<1073741824?(n/1048576).toFixed(1).replace('.',',')+' MB':(n/1073741824).toFixed(1).replace('.',',')+' GB';
   const all=sz(localStorage.getItem(KEY)),img=db.products.reduce((a,p)=>a+['img','img2','img3'].reduce((b,k)=>b+(p[k]&&p[k].startsWith('data:')?sz(p[k]):0),0),0);
   const R=(k,l,v)=>`<div class="srow">${MI[k]}<span class="sl">${l}</span><span class="sv">${v}</span></div>`;let fr='';try{const e=await navigator.storage.estimate();if(e.quota)fr=R('free','Espacio libre',kb(e.quota-e.usage))}catch(e){}
@@ -1197,6 +1200,7 @@ function fmtDlg(title,base,rows,sheet){dialog(`<h3 style="margin-top:0">${esc(ti
   const b=document.createElement('button');b.type='button';b.className='b alt';b.textContent='CSV';b.id='fmtCsv';b.onclick=()=>{$('#dlg').close();setTimeout(()=>shareFile(new Blob([toCsv(rows)],{type:'text/csv'}),base+'.csv',title),30)};$('#dlgForm').querySelector('h3').parentNode.appendChild(b)}
 $('#exProd').onclick=()=>{if(!db.products.length){toast('No hay productos');return}fmtDlg('Catálogo de productos',`catalogo-${today()}`,prodSheet(),'Catalogo')};
 $('#exLabels').onclick=()=>labelsDlg();
+$('#cfTheme').onchange=e=>{prefs.theme=e.target.value;savePrefs();applyTheme()};
 $('#exCmpPdf').onclick=()=>cmpReportDlg();
 
 /* --- ETIQUETAS IMPRIMIBLES (Code 128) --- */
