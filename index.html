@@ -366,6 +366,9 @@ button.agc{display:block;width:100%;text-align:left;font:inherit;color:var(--ink
   <div class="sgrp"><label class="srow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="6" y="6" width="12" height="12"/><path d="M6 15l3-3 3 3 2-2 4 4"/><path d="M3 21l4-4M3 21h4M3 21v-4M21 3l-4 4M21 3h-4M21 3v4"/></svg><span class="sl">Tamaño de imagen</span><select id="cfImg" aria-label="Tamaño de imagen"><option value="128">128x128</option><option value="256">256x256</option><option value="512">512x512</option></select></label></div>
   <div class="ssec">Datos del inventario</div>
   <div class="sgrp"><label class="srow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg><span class="sl">Poner automáticamente la ubicación del control</span><input type="checkbox" class="sw" id="cfLoc"></label></div>
+  <div class="ssec">Catálogo</div>
+  <div class="sgrp"><button type="button" class="srow" id="cfHist" data-r="productos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 4v4h4"/><path d="M12 8v4l3 2"/></svg><span class="sl">Historial de cambios</span><span class="chev" aria-hidden="true">›</span></button></div>
+  <p class="hint" style="padding:8px 16px">Quién ha dado de alta, cambiado o borrado cada producto, y qué cambió.</p>
   <div class="ssec">Ubicación de los movimientos</div>
   <div class="sgrp"><label class="srow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 7h13l-3-3"/><path d="M20 17H7l3 3"/></svg><span class="sl">Las compras entran en</span><select id="cfLocBuy" aria-label="Las compras entran en"></select></label><label class="srow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M20 17H7l3 3"/><path d="M4 7h13l-3-3"/></svg><span class="sl">Las ventas salen de</span><select id="cfLocSell" aria-label="Las ventas salen de"></select></label></div>
   <p class="hint" style="padding:8px 16px">Los Excel de ventas y compras no traen ubicación: la app los apunta a estas. Lo que se mueva entre ubicaciones se registra como traslado en Ventas y compras.</p>
@@ -1110,7 +1113,7 @@ function editProduct(p,after){const isNew=!p.ean||!byCode(p.ean);const v=k=>esc(
     for(const k of['ref','boxCode','loc','sub','img','img2','img3','desc','brand','sup'])if(!np[k])delete np[k];if(!np.codes.length)delete np.codes;
     if(!key||!np.name){toast('Pon el nombre y un código de barras o una referencia');return false}
     for(const c of[key,np.ref,np.boxCode,...(np.codes||[])].filter(Boolean)){const ex=byCode(c);if(ex&&ex.ean!==(p.ean||key)){toast(`El código ${c} ya es de ${label(ex)}`);return false}}
-    const i=db.products.findIndex(x=>x.ean===(p.ean||key));if(i>=0){if(p.ean&&p.ean!==key){for(const m of db.movements)if(m.ean===p.ean)m.ean=key;const inv=activeInv();if(inv&&p.ean in inv.counts){inv.counts[key]=(inv.counts[key]||0)+inv.counts[p.ean];delete inv.counts[p.ean]}}db.products[i]=np}else db.products.push(np);save();renderMore();renderCounts();toast('Producto guardado');after&&after(np)},isNew?(p.ean?'Código nuevo':'Nuevo producto'):'Producto');
+    const i=db.products.findIndex(x=>x.ean===(p.ean||key));if(i>=0){if(p.ean&&p.ean!==key){for(const m of db.movements)if(m.ean===p.ean)m.ean=key;const inv=activeInv();if(inv&&p.ean in inv.counts){inv.counts[key]=(inv.counts[key]||0)+inv.counts[p.ean];delete inv.counts[p.ean]}}db.products[i]=np}else db.products.push(np);histProd(i>=0?'cambio':'alta',p,np);save();renderMore();renderCounts();toast('Producto guardado');after&&after(np)},isNew?(p.ean?'Código nuevo':'Nuevo producto'):'Producto');
   const subs=()=>{const set=cats.get($('#dlgForm').cat.value.trim());$('#subList').innerHTML=set?[...set].map(x=>`<option value="${esc(x)}">`).join(''):''};subs();$('#dlgForm').cat.addEventListener('input',subs);
   const F=$('#dlgForm'),msg=$('#lookMsg'),IK=['img','img2','img3'];
   function setSlot(i,u){F[IK[i]].value=u||'';const w=F.querySelectorAll('.iw')[i],im=w.querySelector('img');im.hidden=!u;if(u)im.src=u;w.querySelector('.ph').hidden=!!u;w.querySelector('.ix').hidden=!u||ro}
@@ -1127,7 +1130,7 @@ function editProduct(p,after){const isNew=!p.ean||!byCode(p.ean);const v=k=>esc(
     const ok=F.querySelector('button[value=ok]');if(ok&&auto)ok.focus({preventScroll:true});$("#dlgForm").scrollTop=0;$("#dlg").scrollTop=0};
   $('#lookBtn').onclick=()=>look(false);
   if(isNew&&p.ean&&!p.name)look(true);
-  const d=$('#delProd');if(d)d.onclick=()=>{if(db.movements.some(m=>m.ean===p.ean)||db.inventories.some(i=>p.ean in i.counts)){toast('Tiene movimientos o controles: no se puede eliminar');return}db.products=db.products.filter(x=>x.ean!==p.ean);save();$('#dlg').close();renderMore()}}
+  const d=$('#delProd');if(d)d.onclick=()=>{if(db.movements.some(m=>m.ean===p.ean)||db.inventories.some(i=>p.ean in i.counts)){toast('Tiene movimientos o controles: no se puede eliminar');return}db.products=db.products.filter(x=>x.ean!==p.ean);histProd('baja',p,null);save();$('#dlg').close();renderMore()}}
 $('#prodIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const rows=await readSheet(f);let n=0;const stk={};for(const r of rows){const e0=String(pick(r,['codigo','ean','codigobarras','barcode','sku'])??'').trim(),ref=String(pick(r,['referencia','ref','articulo','codarticulo','codigoarticulo','codigointerno','productid','idproducto'])??'').trim(),ean=e0||ref,name=String(pick(r,['nombre','producto','descripcion','name'])??'').trim(),dsc=pick(r,['nombre','producto','name'])!=null?String(pick(r,['descripcion','description'])??'').trim():'';if(!ean||!name)continue;
   const old=db.products.find(x=>x.ean===ean||(ref&&(x.ref===ref||x.ean===ref))||(e0&&(x.ref===e0||(x.codes||[]).includes(e0))));const key=old?old.ean:ean;const ex={};if(ref&&ref!==key)ex.ref=ref;
   const oc=String(pick(r,['otroscodigos','codigosadicionales','othercodes'])??'').split(/[,;\s]+/).filter(Boolean),cs=[...new Set([...(old&&old.codes||[]),...oc,...(e0&&e0!==key?[e0]:[])])].filter(c=>c!==key);if(cs.length)ex.codes=cs;if(dsc)ex.desc=dsc;for(const [k,ks] of [['unit',['unidad','unit','medida']],['sub',['subcategoria','subfamilia']],['loc',['ubicacion','location','zona']],['boxCode',['codigocaja','eancaja','dun14','dun']],['brand',['marca','brand']],['sup',['proveedor','supplier','fabricante']]]){const x=String(pick(r,ks)??'').trim();if(x)ex[k]=x}
@@ -1136,7 +1139,7 @@ $('#prodIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!
   const np={...old,...ex,ean:key,name,format:String(pick(r,['formato','envase','format'])??''),cat:String(pick(r,['categoria','familia','category'])??''),pack:Number(pick(r,['udscaja','unidadescaja','pack','caja']))||1,min:Number(pick(r,['minimo','stockminimo','min']))||0,cost:Number(String(pick(r,['coste','costo','cost','preciocompra'])??'').replace(',','.'))||0,price:Number(String(pick(r,['pvp','precio','price','precioventa'])??'').replace(',','.'))||0};
   const i=old?db.products.indexOf(old):-1;i>=0?db.products[i]=np:db.products.push(np);n++;const sr=pick(r,['stock','existencias','stockinicial']);if(sr!==''&&sr!=null&&!isNaN(Number(sr)))stk[key]=Number(sr)}
   if(Object.keys(stk).length)db.inventories.push({id:uid(),name:'Stock inicial (catálogo)',date:today(),zone:'Importado de '+f.name,who:'',start:nowIso(),counts:stk,log:[],closed:nowIso()});
-  save();renderMore();renderScan();toast(n+' productos importados'+(Object.keys(stk).length?' y su stock como control inicial':''))}catch(err){toast('No se pudo leer el archivo')}};
+  if(n)histAdd({ts:nowIso(),q:hwho(),e:'',n:f.name||'',a:'importacion',c:[['Productos',' ',String(n)]]});save();renderMore();renderScan();toast(n+' productos importados'+(Object.keys(stk).length?' y su stock como control inicial':''))}catch(err){toast('No se pudo leer el archivo')}};
 /* zip sencillo (sin compresión) para exportar fotos; lectura de zip con o sin compresión */
 const CRCT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
 const crc32=d=>{let c=0xFFFFFFFF;for(let i=0;i<d.length;i++)c=CRCT[(c^d[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0};
@@ -1221,6 +1224,7 @@ $('#exHookCfg').onclick=()=>hookCfgDlg();
 $('#exHookNow').onclick=()=>hookNowDlg();
 $('#cfTheme').onchange=e=>{prefs.theme=e.target.value;savePrefs();applyTheme()};
 $('#locSelStock').onchange=()=>renderLocStock();
+$('#cfHist').onclick=()=>histDlg();
 $('#cfLocBuy').onchange=e=>{setCfg({locBuy:e.target.value});renderLocStock();toast('Guardado')};
 $('#cfLocSell').onchange=e=>{setCfg({locSell:e.target.value});renderLocStock();toast('Guardado')};
 $('#exCmpPdf').onclick=()=>cmpReportDlg();
@@ -1405,6 +1409,34 @@ function hookNowDlg(){const invs=controls().filter(i=>i.closed||i.id===db.active
       hookPost(hookCuadre(inv))
     },'Enviar al programa');
   $('#hkWhat').onchange=e=>{$('#hkInvRow').hidden=e.target.value!=='cuadre'}}
+/* --- HISTORIAL DE CAMBIOS DEL CATÁLOGO --- */
+const HF=[['name','Nombre'],['ean','Código de barras'],['ref','Referencia'],['format','Formato'],['unit','Unidad'],['cat','Categoría'],['sub','Subcategoría'],['brand','Marca'],['sup','Proveedor'],['loc','Ubicación'],['pack','Uds. por caja'],['boxCode','Código de caja'],['min','Mínimo'],['max','Máximo'],['cost','Coste'],['price','PVP'],['vat','IVA'],['off','Inactivo']];
+const HMAX=150;
+const hval=v=>v===true?'sí':(v===false||v==null||v==='')?'—':String(v);
+const hwho=()=>(me&&me.nombre)||(sync&&sync.device)||'';
+const HP=['config','agentes','importar','exportar','controles','productos','datos'];
+function histAdd(e){if(sync&&!HP.some(can))return;setCfg({hist:[e,...(cfg().hist||[])].slice(0,HMAX)})}
+function histProd(a,before,after){
+  let c=null;
+  if(a==='cambio'){c=[];
+    for(const [k,n] of HF){const x=hval(before?before[k]:undefined),y=hval(after?after[k]:undefined);if(x!==y)c.push([n,x,y])}
+    if(!c.length)return}
+  const p=after||before||{},e={ts:nowIso(),q:hwho(),e:p.ean||'',n:p.name||'',a:a};
+  if(c&&c.length)e.c=c;
+  histAdd(e)}
+function histRows(){const AN={alta:'Alta',cambio:'Cambio',baja:'Baja',importacion:'Importación'};
+  return (cfg().hist||[]).map(x=>({Fecha:x.ts,Accion:AN[x.a]||x.a,Codigo:x.e||'',Producto:x.n||'',
+    Cambios:(x.c||[]).map(c=>`${c[0]}: ${c[1]} → ${c[2]}`).join(' · '),Quien:x.q||''}))}
+function histDlg(){const h=cfg().hist||[],AN={alta:'Alta',cambio:'Cambio',baja:'Baja',importacion:'Importación'};
+  dialog(`<h3 style="margin-top:0">Historial de cambios</h3>
+    <div class="row"><p class="hint grow" style="margin:0">Los ${HMAX} últimos cambios del catálogo: altas, bajas e importaciones, y qué campo cambió, con quién y cuándo. Lo ven todos los móviles.</p>${h.length?'<button type="button" class="b alt sm" id="hXls">Excel</button>':''}</div>
+    <div class="scroll" style="max-height:58vh"><table class="stack"><thead><tr><th>Cuándo</th><th>Producto</th><th>Cambio</th><th>Quién</th></tr></thead><tbody>${
+      h.map(x=>`<tr><td>${esc(fdate(x.ts.slice(0,10)))}<br><span class="hint">${esc(x.ts.slice(11,16))}</span></td><td>${esc(x.n||x.e||'')}${x.e&&x.n?`<br><span class="hint">${esc(x.e)}</span>`:''}</td><td><span class="tag">${esc(AN[x.a]||x.a)}</span>${(x.c||[]).map(c=>`<br><span class="hint">${esc(c[0])}: ${esc(c[1])} → ${esc(c[2])}</span>`).join('')}</td><td>${esc(x.q||'')}</td></tr>`).join('')
+      ||'<tr><td colspan="4" class="hint">Todavía no hay cambios apuntados.</td></tr>'}</tbody></table></div>`,'Cerrar',()=>{});
+  const cx=$('#dlgForm').querySelector('button[value=cancel]');if(cx)cx.remove();
+  if(!h.length)return;
+  $('#hXls').onclick=()=>{$('#dlg').close();setTimeout(()=>{const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(histRows()),'Historial');xlsOut(wb,`historial-catalogo-${today()}.xlsx`,'Historial de cambios')},30)}}
+
 /* --- STOCK POR UBICACIÓN Y TRASLADOS --- */
 const SINLOC='Sin ubicación';
 const allLocs=()=>[...new Set([...(cfg().locs||[]),...db.inventories.map(i=>i.zone).filter(Boolean)])];

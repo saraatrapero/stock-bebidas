@@ -64,6 +64,9 @@ Todos los móviles comparten catálogo, stock, ventas, contactos e inventarios a
 - **Más → Aspecto:** claro, oscuro o automático (sigue al sistema). Es de cada móvil y no se comparte con los demás.
 - **Más → Este móvil:** tipos de código que lee la cámara (EAN, UPC, Code 128, Code 39, Code 93, ITF, GS1 DataBar, QR, Data Matrix) y memoria usada.
 
+## Historial de cambios del catálogo
+En **Configuración → Catálogo → Historial de cambios** quedan apuntados los 150 últimos cambios: altas, bajas, importaciones y qué campo cambió en cada producto (nombre, código, referencia, coste, PVP, mínimo, proveedor, categoría…), con el valor anterior, el nuevo, quién lo hizo y cuándo. Se puede exportar a Excel y lo ven todos los móviles. Quien solo cuenta (rol Contador) no escribe en el historial.
+
 ## Usuarios y permisos
 | | Administrador | Responsable | Contador |
 |---|---|---|---|
