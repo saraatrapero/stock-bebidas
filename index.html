@@ -564,7 +564,7 @@ button.agc{display:block;width:100%;text-align:left;font:inherit;color:var(--ink
     <h3 style="margin-top:0">Productos</h3>
     <div class="row"><input class="grow" id="prodSearch" placeholder="Buscar producto"><button class="b sm" id="newProd">Nuevo producto</button></div>
     <div class="scroll"><table class="stack" style="margin-top:10px"><thead><tr><th>Producto</th><th>Códigos</th><th>Formato</th><th class="r">Coste</th><th class="r">PVP</th><th></th></tr></thead><tbody id="prodBody"></tbody></table></div>
-    <div class="row" style="margin-top:12px"><label class="b alt sm" for="prodIn">Importar catálogo Excel</label><input type="file" id="prodIn" accept=".xlsx,.xls,.csv" hidden><button class="b alt sm" id="tplProd">Plantilla catálogo</button></div>
+    <div class="row" style="margin-top:12px"><label class="b alt sm" for="prodIn">Importar catálogo Excel</label><input type="file" id="prodIn" accept=".xlsx,.xls,.csv,.pdf" hidden><button class="b alt sm" id="tplProd">Plantilla catálogo</button></div>
   </div>
   <div class="card gone" data-r="importar" id="impCard">
     <h3 style="margin-top:0">Importar</h3>
@@ -990,7 +990,15 @@ $('#movType').onchange=e=>{$('#movCadR').hidden=e.target.value!=='entrada';movLo
 const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z]/g,'');
 const pick=(o,keys)=>{for(const k in o)if(keys.includes(norm(k)))return o[k]};
 const CODEK=['codigo','ean','codigobarras','cod','barcode','sku','referencia','ref','articulo','codarticulo','codigoarticulo','codigointerno','productid','idproducto'];
-async function readSheet(f){let wb;if(/\.(csv|txt)$/i.test(f.name)){const t=(await f.text()).replace(/^\ufeff/,'');const l=t.split('\n')[0],o=csvOpt();const fs=l.includes(o.sep)?o.sep:(l.split(';').length>l.split(',').length)?';':(l.split('\t').length>l.split(',').length?'\t':',');wb=XLSX.read(t,{type:'string',FS:fs,raw:true});
+async function readPdf(f){if(!window.pdfjsLib){await new Promise((ok,ko)=>{const sc=document.createElement('script');sc.src='lib/pdf.min.js';sc.onload=ok;sc.onerror=ko;document.head.appendChild(sc)})}
+  pdfjsLib.GlobalWorkerOptions.workerSrc='lib/pdf.worker.min.js';const doc=await pdfjsLib.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise,lines=[];
+  for(let n=1;n<=doc.numPages;n++){const tc=await(await doc.getPage(n)).getTextContent(),by=new Map();for(const it of tc.items){if(!it.str.trim())continue;const y=Math.round(it.transform[5]/3);let k=[...by.keys()].find(v=>Math.abs(v-y)<=1);if(k===undefined){k=y;by.set(k,[])}by.get(k).push([it.transform[4],it.str])}
+    [...by.entries()].sort((a,b)=>b[0]-a[0]).forEach(([,a])=>lines.push(a.sort((x,y)=>x[0]-y[0]).map(x=>x[1].trim()).join(' ').replace(/\s+/g,' ')))}
+  const NOT=new Set(['MIX','RON','COCA','CAL']),rows=[];
+  for(const l of lines){const m=l.match(/^(\d[\d.]*)(?: ([A-Z]{2,3}))? (.+?) (-?\d{1,3}(?:\.\d{3})*,\d{2}|-?\d+,\d{2})$/);if(!m)continue;let[,c,sp,nm,st]=m;if(sp&&NOT.has(sp)){nm=sp+' '+nm;sp=''}
+    const r={'Cod.':c+(sp?' '+sp:''),'Artículo':nm,'Stock Actual':Number(st.replace(/\./g,'').replace(',','.'))};if(sp)r.Proveedor=sp;rows.push(r)}
+  return rows}
+async function readSheet(f){let wb;if(/\.pdf$/i.test(f.name))return readPdf(f);if(/\.(csv|txt)$/i.test(f.name)){const t=(await f.text()).replace(/^\ufeff/,'');const l=t.split('\n')[0],o=csvOpt();const fs=l.includes(o.sep)?o.sep:(l.split(';').length>l.split(',').length)?';':(l.split('\t').length>l.split(',').length?'\t':',');wb=XLSX.read(t,{type:'string',FS:fs,raw:true});
   const rx=o.dec===','?/^-?\d{1,3}(\.\d{3})*,\d+$|^-?\d+,\d+$/:/^-?\d{1,3}(,\d{3})*\.\d+$|^-?\d+\.\d+$/;
   return XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:'',raw:true}).map(r=>{for(const k in r){const v=String(r[k]).trim();if(rx.test(v))r[k]=Number(o.dec===','?v.replace(/\./g,'').replace(',','.'):v.replace(/,/g,''))}return r})}else wb=XLSX.read(await f.arrayBuffer(),{cellDates:true});const A=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:''}),hi=Math.max(0,A.findIndex(r=>r.filter(c=>String(c).trim()!=='').length>=2)),H=(A[hi]||[]).map((c,i)=>String(c).trim()||'col'+i);return A.slice(hi+1).filter(r=>r.some(c=>String(c).trim()!=='')).map(r=>{const o={};H.forEach((h,i)=>{if(!(h in o))o[h]=r[i]===undefined?'':r[i]});return o})}
 const toDate=v=>{if(v instanceof Date)return v.getFullYear()+'-'+String(v.getMonth()+1).padStart(2,'0')+'-'+String(v.getDate()).padStart(2,'0');const s=String(v).trim();let m=s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})/);if(m)return(m[3].length===2?'20'+m[3]:m[3])+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0');m=s.match(/^\d{4}-\d{2}-\d{2}/);return m?m[0]:today()};
