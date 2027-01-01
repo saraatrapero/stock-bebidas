@@ -1529,28 +1529,71 @@ $('#backup').onclick=()=>shareFile(new Blob([JSON.stringify(db)],{type:'applicat
 $('#restoreIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const d=JSON.parse(await f.text());if(!Array.isArray(d.products))throw 0;dialog('<h3 style="margin-top:0">Restaurar copia</h3><p>'+(root?'Se sustituirán los datos de <b>todos los móviles</b> de la empresa.':'Se sustituirán todos los datos de este dispositivo.')+'</p>','Restaurar',()=>{db=Object.assign({products:[],movements:[],inventories:[],contacts:{},activeInv:null},d);save();renderAll();toast('Copia restaurada')})}catch(err){toast('Archivo no válido')}};
 $('#wipe').onclick=()=>dialog('<h3 style="margin-top:0">Borrar todos los datos</h3><p>'+(root?'Se borrarán para <b>todos los móviles</b> de la empresa.':'Productos, ventas, compras y controles de este dispositivo.')+' Haz antes una copia de seguridad.</p>','Borrar todo',()=>{const old=JSON.stringify(db);db={products:[],movements:[],inventories:[],contacts:{},activeInv:null};save();renderAll();undoToast('Datos borrados',()=>{db=JSON.parse(old);save();renderAll()})});
 
-/* búsqueda por lotes de EAN e imagen por nombre (Open Food Facts; límite de ~10 búsquedas/min) */
-const bTok=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/(\d)[.,](\d)/g,'$1$2').replace(/[^a-z0-9]+/g,' ').trim().split(' ').filter(w=>w.length>1&&!/^\d+$/.test(w)&&!['de','la','el','del','los','las','con','sin','cl','ml','lt','ls','lts','botella','botellin','lata','uds','ud','pack','caja','bt','btl','ret','nr','one','way','vidrio','pet','brik','barril','keg'].includes(w));
+/* búsqueda por lotes de EAN e imagen por nombre (Open Food Facts; límite de ~10 búsquedas/min)
+   Coincidencia clara (nombre + tamaño) → se guarda sola. Coincidencia dudosa → lista «Revisar» con foto para elegir. */
+const B_STOP=new Set(['de','la','el','del','los','las','con','sin','cl','ml','lt','lts','ls','botella','botellin','lata','uds','ud','und','pack','caja','bt','btl','ret','retorn','retornable','retornab','nr','no','one','way','vidrio','pet','brik','barril','keg','alum','cerv','cerveza','alc','pet']);
+const B_SKIP=['Envases','Lotes, estuches y cestas','Varios','Tabaco y vapeo'];
+const bClean=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\be\.?\s?g(alic\w*)?\b\.?/g,' estrella galicia ').replace(/\(\s*\d+\s*(u|uds?|und\w*)?\s*\)/g,' ').replace(/\b\d+\s?x\s?(?=\d)/g,' ').replace(/(\d)[.,](\d)/g,'$1$2').replace(/[^a-z0-9]+/g,' ').trim();
+const bTok=t=>bClean(t).split(' ').filter(w=>w.length>1&&!/^\d+$/.test(w)&&!B_STOP.has(w));
+const bZero=t=>/(^|\s)00(\s|$)|sin alcohol|zero/.test(bClean(t));
 const bMl=t=>{const m=String(t||'').toLowerCase().replace(',','.').match(/(\d+(?:\.\d+)?)\s?(ml|cl|l|lt|lts|litros?)\b/);if(!m)return null;const v=parseFloat(m[1]);return Math.round(/^m/.test(m[2])?v:/^c/.test(m[2])?v*10:v*1000)};
-function bMatch(p,o){const a=bTok(p.name),b=new Set(bTok((o.product_name||'')+' '+(o.brands||'')));if(!a.length||!b.size)return 0;let hit=0;for(const w of a)if(b.has(w))hit++;const fr=hit/a.length;if(hit<Math.min(2,a.length)||fr<0.75)return 0;
-  const s1=bMl(p.format)||bMl(p.name),s2=bMl(o.quantity);if(s1&&s2&&s1!==s2)return 0;return fr+(s1&&s2?0.2:0)}
-let bRun=false;
-$('#eanBatch').onclick=()=>{const todo=()=>db.products.filter(p=>!p.bq&&!p.img&&!p.off);
-  dialog(`<h3 style="margin-top:0">Buscar EAN e imágenes</h3><p class="hint">Recorre los artículos sin imagen, busca por nombre y formato en Open Food Facts y, si la coincidencia es clara, añade la imagen y el código de barras (como código adicional, para poder escanearlo). Open Food Facts limita las búsquedas, así que va despacio (unos 9 por minuto): deja la app abierta y en primer plano. Puedes parar y continuar cuando quieras; lo encontrado se guarda.</p><p id="bSt" style="font-weight:600"></p>`,'Empezar',()=>{if(bRun)return false;runB();return false});
-  const st=$('#bSt'),d=$('#dlg');const show=()=>{const all=db.products.length,tried=db.products.filter(p=>p.bq).length,img=db.products.filter(p=>p.img).length;st.textContent=`Con imagen: ${img} de ${all} · intentados sin éxito: ${tried} · pendientes: ${todo().length}`};show();
+const bIsEan=c=>/^\d{8,14}$/.test(String(c||'').trim());
+const bHasEan=p=>bIsEan(p.ean)||(p.codes||[]).some(bIsEan);
+const bFirstEan=p=>[p.ean,...(p.codes||[])].find(bIsEan)||'';
+/* puntúa un resultado de Open Food Facts frente a un producto; null = no vale */
+const B_VAR=new Set(['pink','light','black','rosa','rose','negra','tostada','lemon','limon','gluten','reserva','gold','silver','blanco','reposado','xo','vsop','special','edition','limited','sabor','flavour','flavor']);
+const B_GEN=new Set(['ginebra','gin','ron','rum','whisky','whiskey','vodka','tequila','licor','brandy','vino','cava','ginebras']);
+function bScore(p,o){const txt=(o.product_name||'')+' '+(o.brands||''),a0=bTok(p.name),a1=a0.filter(w=>!B_GEN.has(w)),a=a1.length?a1:a0,b=new Set(bTok(txt));if(!a.length||!b.size)return null;let hit=0;for(const w of a)if(b.has(w))hit++;const fr=hit/a.length;if(!hit||fr<0.5)return null;
+  if(bZero(p.name)!==bZero(txt))return null;
+  const s1=bMl(p.format)||bMl(p.name),s2=bMl(o.quantity);if(s1&&s2&&s1!==s2)return null;
+  const ex=[...b].some(w=>B_VAR.has(w)&&!a0.includes(w));
+  const strong=!ex&&fr>=0.75&&hit>=Math.min(2,a.length)&&((s1&&s2)||(!s1&&!s2&&fr===1&&hit>=2));
+  return{sc:fr+(s1&&s2?0.2:0),strong}}
+let bRun=false;const bSkip=new Set();
+const bPend=()=>db.products.filter(p=>p.bc&&p.bc.length&&!p.off&&!bSkip.has(p.ean));
+const bApplyOne=(p,code,img)=>{let ch=false;code=String(code||'').trim();if(img&&!p.img){p.img=img;ch=true}
+  if(bIsEan(code)&&code!==p.ean){const o=byCode(code);if(!o){p.codes=[...new Set([...(p.codes||[]),code])];ch=true}else if(o!==p)ch='dup'}return ch};
+/* aplica filas {ref, code, img}; devuelve el resumen */
+function bApplyRows(rows){let ok=0,dup=0,nf=0;for(const r of rows){const ref=String(r.ref||'').trim(),p=db.products.find(x=>ref&&(x.ref===ref||x.ean===ref));if(!p){nf++;continue}const ch=bApplyOne(p,r.code,r.img);if(ch===true)ok++;else if(ch==='dup')dup++}
+  if(ok){save();renderMore();renderCounts()}return{ok,dup,nf}}
+$('#eanBatch').onclick=()=>{const todo=()=>db.products.filter(p=>!p.bq&&!p.off&&!(p.bc&&p.bc.length)&&(!bHasEan(p)||!p.img)&&!B_SKIP.includes(p.cat));
+  dialog(`<h3 style="margin-top:0">Buscar EAN e imágenes</h3><p class="hint">Recorre los artículos sin código de barras o sin imagen y los busca por nombre y formato en Open Food Facts. Si la coincidencia es clara, añade el código (como código adicional, para poder escanearlo) y la imagen. Si es dudosa, la deja en <b>Revisar</b> con su foto para que tú elijas. Open Food Facts limita las búsquedas (unas 9 por minuto): deja la app abierta y en primer plano. Puedes parar y continuar cuando quieras; lo encontrado se guarda. No se tocan envases, lotes, tabaco ni «Varios».</p><p id="bSt" style="font-weight:600"></p>
+  <div class="row" style="flex-wrap:wrap;gap:8px"><button type="button" class="b alt sm" id="bRevBtn">Revisar dudosos</button><button type="button" class="b alt sm" id="bKnown">Cargar EAN ya encontrados</button><label class="b alt sm" for="bIn">Importar EAN desde Excel</label><input type="file" id="bIn" accept=".xlsx,.xls,.csv" hidden><button type="button" class="b alt sm" id="bXls">Exportar EAN e imágenes</button><button type="button" class="b alt sm" id="bRetry">Reintentar los sin resultado</button></div>
+  <div id="bRv"></div>`,'Empezar',()=>{if(bRun)return false;runB();return false});
+  const st=$('#bSt'),d=$('#dlg');
+  const show=()=>{const all=db.products.length,ean=db.products.filter(bHasEan).length,img=db.products.filter(p=>p.img).length;st.textContent=`Con EAN: ${ean} de ${all} · con imagen: ${img} · por revisar: ${bPend().length} · sin resultado: ${db.products.filter(p=>p.bq).length} · pendientes: ${todo().length}`};show();
   d.addEventListener('close',()=>{bRun=false},{once:true});
-  async function runB(){bRun=true;let ok=0,n=0,since=0;const btn=$('#dlgForm button[value=ok]');btn.textContent='En curso… (cierra para parar)';
+  const rev=()=>{const box=$('#bRv'),L=bPend();if(!L.length){box.innerHTML='<p class="hint">No hay coincidencias dudosas por revisar.</p>';show();return}
+    const p=L[0];box.innerHTML=`<p style="margin:12px 0 4px"><b>${esc(p.name)}</b>${p.format?' · '+esc(p.format):''}<br><span class="hint">Quedan ${L.length}. Toca el que sea el mismo producto.</span></p><div style="display:flex;flex-direction:column;gap:6px">${p.bc.map((c,i)=>`<button type="button" class="b alt" data-bc="${i}" style="display:flex;gap:10px;align-items:center;text-align:left;height:auto;padding:8px">${c.i?`<img src="${esc(c.i)}" alt="" style="width:56px;height:56px;object-fit:contain;background:#fff;border-radius:8px;flex:none" onerror="this.remove()">`:''}<span><b>${esc(c.n||'(sin nombre)')}</b><br><span class="hint">${esc([c.b,c.q,c.c].filter(Boolean).join(' · '))}</span></span></button>`).join('')}<div class="row"><button type="button" class="b alt sm" data-bc="no">Ninguno es</button><button type="button" class="b alt sm" data-bc="skip">Saltar</button></div></div>`;show()};
+  $('#bRv').onclick=e=>{const t=e.target.closest('[data-bc]');if(!t)return;const p=bPend()[0];if(!p)return;const v=t.dataset.bc;
+    if(v==='skip')bSkip.add(p.ean);else if(v==='no'){delete p.bc;p.bq=1;save()}else{const c=p.bc[+v];if(c){const ch=bApplyOne(p,c.c,c.i);delete p.bc;save();renderMore();renderCounts();if(ch==='dup')toast('Ese código ya es de otro producto: solo se ha guardado la imagen')}}
+    rev()};
+  $('#bRevBtn').onclick=()=>{bSkip.clear();rev()};
+  $('#bRetry').onclick=()=>{let n=0;for(const p of db.products)if(p.bq&&!bHasEan(p)){delete p.bq;n++}save();show();toast(n+' artículos vuelven a la cola')};
+  const loadRows=async f=>{const rows=await readSheet(f),out=[];for(const r of rows){const ref=String(pick(r,['referencia','ref','codigointerno'])??'').trim(),code=String(pick(r,['codigoean','ean','codigo','codigobarras','barcode'])??'').trim(),img=String(pick(r,['imagen','img','foto','urlimagen','imageurl'])??'').trim();if(!ref||(!bIsEan(code)&&!/^https?:/.test(img)))continue;
+      const cf=String(pick(r,['confianza'])??'').trim().toLowerCase();if(cf&&/^(baja|media)/.test(cf))continue;out.push({ref,code,img:/^https?:/.test(img)?img:''})}
+    const s=bApplyRows(out);show();toast(`${s.ok} artículos actualizados`+(s.dup?` · ${s.dup} con código repetido (no se añade)`:'')+(s.nf?` · ${s.nf} no encontrados`:''),6000)};
+  $('#bIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{await loadRows(f)}catch(err){toast('No se pudo leer el archivo')}};
+  $('#bKnown').onclick=async()=>{try{const r=await fetch('excel/ean-encontrados.xlsx',{cache:'no-cache'});if(!r.ok)throw 0;await loadRows(new File([await r.blob()],'ean-encontrados.xlsx'))}catch(e){toast('No se pudo cargar el archivo (¿sin conexión?)')}};
+  $('#bXls').onclick=()=>{const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(db.products.map(p=>({Referencia:p.ref||'',Nombre:p.name,Formato:p.format||'',Codigo_EAN:bFirstEan(p),Imagen:p.img?(p.img.startsWith('data:')?'(foto propia)':p.img):''}))),'EAN e imagenes');xlsOut(wb,`ean-imagenes-${today()}.xlsx`,'EAN e imágenes')};
+  async function runB(){bRun=true;let ok=0,rv=0,n=0,since=0;const cache=new Map(),btn=$('#dlgForm button[value=ok]');btn.textContent='En curso… (cierra para parar)';
     for(const p of todo()){if(!bRun||!d.open)break;n++;st.textContent=`Buscando (${n}): ${p.name.slice(0,40)}…`;
-      const q=bTok(p.name).join(' ')+' '+(bMl(p.format)||'');let res=null;
-      try{const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),12000);const r=await fetch('https://world.openfoodfacts.org/cgi/search.pl?search_simple=1&action=process&json=1&page_size=8&fields=code,product_name,brands,quantity,image_front_small_url&search_terms='+encodeURIComponent(q),{signal:ctl.signal});clearTimeout(to);
-        if(r.status===429||r.status===503){st.textContent='Open Food Facts pide esperar… reintento en 60 s';await new Promise(r=>setTimeout(r,60000));n--;continue}
-        if(!r.ok)throw new Error(r.status);res=(await r.json()).products||[]}catch(e){st.textContent='Sin conexión o sin respuesta. Pulsa Empezar para continuar.';bRun=false;break}
-      let best=null,bs=0,amb=false;for(const o of res){const sc=bMatch(p,o);if(sc>bs){if(best&&best.code!==o.code&&sc-bs<0.01)amb=true;bs=sc;best=o;}else if(sc>0&&sc>=bs-0.01&&best&&best.code!==o.code)amb=true}if(amb)best=null;
-      if(best){let ch=false;const code=String(best.code||'').trim();if(best.image_front_small_url){p.img=best.image_front_small_url;ch=true}
-        if(/^\d{8,14}$/.test(code)&&code!==p.ean&&!byCode(code)){p.codes=[...new Set([...(p.codes||[]),code])];ch=true}
-        if(ch){ok++;since++}else p.bq=1}else p.bq=1;
-      if(since>=15){save();since=0}show();await new Promise(r=>setTimeout(r,6500))}
-    save();renderMore();renderCounts();show();if(bRun&&d.open){st.textContent='Terminado. '+st.textContent}bRun=false;if(btn)btn.textContent='Continuar';toast(ok+' productos con imagen o código nuevo')}};
+      const tk=bTok(p.name),sz=bMl(p.format)||bMl(p.name);let res=null,fetched=false;
+      const ask=async q=>{if(cache.has(q))return cache.get(q);const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),12000);
+        const r=await fetch('https://world.openfoodfacts.org/cgi/search.pl?search_simple=1&action=process&json=1&page_size=10&fields=code,product_name,brands,quantity,image_front_small_url&search_terms='+encodeURIComponent(q),{signal:ctl.signal});clearTimeout(to);
+        if(r.status===429||r.status===503)return 'wait';if(!r.ok)throw new Error(r.status);const j=(await r.json()).products||[];cache.set(q,j);fetched=true;return j};
+      try{res=await ask(tk.join(' ')+(sz?' '+sz:''));
+        if(res==='wait'){st.textContent='Open Food Facts pide esperar… reintento en 60 s';await new Promise(r=>setTimeout(r,60000));n--;continue}
+        if(!res.length&&tk.length>3){await new Promise(r=>setTimeout(r,6500));res=await ask(tk.slice(0,3).join(' '));if(res==='wait'){st.textContent='Open Food Facts pide esperar… reintento en 60 s';await new Promise(r=>setTimeout(r,60000));n--;continue}}
+      }catch(e){st.textContent='Sin conexión o sin respuesta. Pulsa Empezar para continuar.';bRun=false;break}
+      const sc=[];for(const o of res){const s=bScore(p,o);if(s)sc.push({o,...s})}sc.sort((a,b)=>b.sc-a.sc);
+      const top=sc[0];let done=false;
+      if(top&&top.strong){const amb=sc.some(x=>x!==top&&x.o.code!==top.o.code&&x.strong&&top.sc-x.sc<0.01);
+        if(!amb){const ch=bApplyOne(p,top.o.code,top.o.image_front_small_url);if(ch===true){ok++;since++;done=true}}}
+      if(!done){const seen=new Set(),cand=[];for(const x of sc){const k=x.o.code;if(seen.has(k))continue;seen.add(k);if(!bIsEan(x.o.code)&&!x.o.image_front_small_url)continue;cand.push({c:String(x.o.code||''),n:x.o.product_name||'',b:x.o.brands||'',q:x.o.quantity||'',i:x.o.image_front_small_url||''});if(cand.length>=3)break}
+        if(cand.length){p.bc=cand;rv++;since++}else p.bq=1}
+      if(since>=15){save();since=0}show();if(fetched)await new Promise(r=>setTimeout(r,6500))}
+    save();renderMore();renderCounts();show();if(bRun&&d.open){st.textContent='Terminado. '+st.textContent}bRun=false;if(btn)btn.textContent='Continuar';toast(ok+' guardados solos · '+rv+' por revisar')}};
 $('#capCat').onclick=()=>dialog('<h3 style="margin-top:0">Cargar catálogo Capitán</h3><p>Se importan 1.824 artículos con su categoría, formato, proveedor y stock actual (como control inicial). Si un producto ya existe, se actualiza; no se borra nada.</p>','Cargar',async()=>{try{const r=await fetch('excel/catalogo-capitan.xlsx',{cache:'no-cache'});if(!r.ok)throw 0;const f=new File([await r.blob()],'catalogo-capitan.xlsx'),dt=new DataTransfer();dt.items.add(f);const i=$('#prodIn');i.files=dt.files;i.dispatchEvent(new Event('change'))}catch(e){toast('No se pudo cargar el catálogo (¿sin conexión?)')}});
 $('#sample').onclick=()=>confirmShared('Los datos de ejemplo sustituirán el catálogo, las ventas y los controles de toda la empresa.',loadSample);
 function loadSample(){const P=[['8410000000016','Agua mineral','Botella 1,5 L','Agua',6,60,.22,.6],['8410000000023','Agua mineral','Botella 0,5 L','Agua',24,96,.14,.45],['8410000000030','Refresco de cola','Lata 33 cl','Refrescos',24,96,.38,1.1],['8410000000047','Refresco de cola zero','Lata 33 cl','Refrescos',24,72,.38,1.1],['8410000000054','Refresco de naranja','Lata 33 cl','Refrescos',24,48,.35,1],['8410000000061','Tónica','Botella 20 cl','Refrescos',24,48,.42,1.3],['8410000000078','Cerveza lager','Botella 33 cl','Cerveza',24,120,.48,1.4],['8410000000085','Cerveza sin alcohol','Lata 33 cl','Cerveza',24,48,.45,1.3],['8410000000092','Cerveza lager','Barril 30 L','Cerveza',1,4,58,0],['8410000000108','Vino tinto crianza','Botella 75 cl','Vino',6,24,3.9,9.5],['8410000000115','Vino blanco verdejo','Botella 75 cl','Vino',6,18,3.2,8],['8410000000122','Zumo de naranja','Brik 1 L','Zumos',12,24,.85,2.1],['8410000000139','Bebida isotónica','Botella 50 cl','Refrescos',12,24,.6,1.6],['8410000000146','Ginebra','Botella 70 cl','Destilados',6,6,9.8,19],['8410000000153','Ron añejo','Botella 70 cl','Destilados',6,6,11.5,22]];
@@ -1586,7 +1629,7 @@ function sendText(text,subject,email,phone){const ph=String(phone||'').replace(/
   const s=$('#shTxt');if(s)s.onclick=async()=>{try{await navigator.share({title:subject,text:$('#dlgForm').t.value})}catch(e){}}}
 
 /* ---------- diálogo propio ---------- */
-const APPV='2.34';
+const APPV='2.35';
 const SAVE_ICON='<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/></svg>';
 function dialog(html,okText,onOk,sheet){const d=$('#dlg'),f=$('#dlgForm');d.classList.toggle('sheet',!!sheet);
   f.innerHTML=sheet?`<div class="sbar"><button value="cancel" formnovalidate>Cancelar</button><h3>${esc(sheet)}</h3><button value="ok" aria-label="${esc(okText)}" title="${esc(okText)}">${SAVE_ICON}</button></div><div class="sbody">${html}</div>`:html+`<div class="row" style="margin-top:16px;justify-content:flex-end"><button class="b alt" value="cancel" formnovalidate>Cancelar</button><button class="b" value="ok">${esc(okText)}</button></div>`;
