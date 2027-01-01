@@ -684,6 +684,10 @@ const saveLocal=()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){t
 const save=()=>{saveLocal();pushSync()};
 
 const toast=(m,ms)=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),ms||2200)};
+/* iPhone: Safari invalida el archivo elegido si se vacía el campo antes de leerlo. Se copia a memoria antes de que actúe cada importador. */
+document.addEventListener('change',async e=>{const i=e.target;if(!i||i.type!=='file'||i._cp||!/xls|csv/.test(i.accept||''))return;const fl=i.files;if(!fl||!fl.length)return;e.stopImmediatePropagation();
+  try{const fs2=await Promise.all([...fl].map(async f=>new File([await f.arrayBuffer()],f.name,{type:f.type})));Object.defineProperty(i,'files',{value:fs2,configurable:true});i._cp=1;i.dispatchEvent(new Event('change',{bubbles:true}))}
+  catch(err){toast('No se pudo leer el archivo: '+String(err&&err.message||err).slice(0,90),6000)}finally{i._cp=0;try{delete i.files}catch(x){}}},true);
 const z0=c=>c.replace(/^0+(?=\d)/,'');
 const byCode=c=>{c=String(c??'').trim();if(!c)return undefined;const p=db.products.find(p=>p.ean===c);if(p)return p;const zc=/^\d+$/.test(c)?z0(c):null;
   return db.products.find(p=>p.ref===c||p.boxCode===c||(p.codes||[]).includes(c)||(zc&&[p.ean,...(p.codes||[])].some(x=>/^\d+$/.test(x)&&z0(x)===zc)))};
