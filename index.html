@@ -1428,7 +1428,8 @@ const HMAX=150;
 const hval=v=>v===true?'sí':(v===false||v==null||v==='')?'—':String(v);
 const hwho=()=>(me&&me.nombre)||(sync&&sync.device)||'';
 const HP=['config','agentes','importar','exportar','controles','productos','datos'];
-function histAdd(e){if(sync&&!HP.some(can))return;setCfg({hist:[e,...(cfg().hist||[])].slice(0,HMAX)})}
+const hcs=c=>Array.isArray(c)?c:String(c).split('\u001f');
+function histAdd(e){if(e.c)e.c=e.c.map(c=>Array.isArray(c)?c.join('\u001f'):c);if(sync&&!HP.some(can))return;setCfg({hist:[e,...(cfg().hist||[])].slice(0,HMAX)})}
 function histProd(a,before,after){
   let c=null;
   if(a==='cambio'){c=[];
@@ -1439,12 +1440,12 @@ function histProd(a,before,after){
   histAdd(e)}
 function histRows(){const AN={alta:'Alta',cambio:'Cambio',baja:'Baja',importacion:'Importación'};
   return (cfg().hist||[]).map(x=>({Fecha:x.ts,Accion:AN[x.a]||x.a,Codigo:x.e||'',Producto:x.n||'',
-    Cambios:(x.c||[]).map(c=>`${c[0]}: ${c[1]} → ${c[2]}`).join(' · '),Quien:x.q||''}))}
+    Cambios:(x.c||[]).map(hcs).map(c=>`${c[0]}: ${c[1]} → ${c[2]}`).join(' · '),Quien:x.q||''}))}
 function histDlg(){const h=cfg().hist||[],AN={alta:'Alta',cambio:'Cambio',baja:'Baja',importacion:'Importación'};
   dialog(`<h3 style="margin-top:0">Historial de cambios</h3>
     <div class="row"><p class="hint grow" style="margin:0">Los ${HMAX} últimos cambios del catálogo: altas, bajas e importaciones, y qué campo cambió, con quién y cuándo. Lo ven todos los móviles.</p>${h.length?'<button type="button" class="b alt sm" id="hXls">Excel</button>':''}</div>
     <div class="scroll" style="max-height:58vh"><table class="stack"><thead><tr><th>Cuándo</th><th>Producto</th><th>Cambio</th><th>Quién</th></tr></thead><tbody>${
-      h.map(x=>`<tr><td>${esc(fdate(x.ts.slice(0,10)))}<br><span class="hint">${esc(x.ts.slice(11,16))}</span></td><td>${esc(x.n||x.e||'')}${x.e&&x.n?`<br><span class="hint">${esc(x.e)}</span>`:''}</td><td><span class="tag">${esc(AN[x.a]||x.a)}</span>${(x.c||[]).map(c=>`<br><span class="hint">${esc(c[0])}: ${esc(c[1])} → ${esc(c[2])}</span>`).join('')}</td><td>${esc(x.q||'')}</td></tr>`).join('')
+      h.map(x=>`<tr><td>${esc(fdate(x.ts.slice(0,10)))}<br><span class="hint">${esc(x.ts.slice(11,16))}</span></td><td>${esc(x.n||x.e||'')}${x.e&&x.n?`<br><span class="hint">${esc(x.e)}</span>`:''}</td><td><span class="tag">${esc(AN[x.a]||x.a)}</span>${(x.c||[]).map(hcs).map(c=>`<br><span class="hint">${esc(c[0])}: ${esc(c[1])} → ${esc(c[2])}</span>`).join('')}</td><td>${esc(x.q||'')}</td></tr>`).join('')
       ||'<tr><td colspan="4" class="hint">Todavía no hay cambios apuntados.</td></tr>'}</tbody></table></div>`,'Cerrar',()=>{});
   const cx=$('#dlgForm').querySelector('button[value=cancel]');if(cx)cx.remove();
   if(!h.length)return;
