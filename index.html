@@ -1571,7 +1571,8 @@ if(/[?&]emu=1/.test(location.search))CLOUD.cfg=/[?&]cloud=1/.test(location.searc
 let sync=null;try{sync=JSON.parse(localStorage.getItem(SKEY)||'null')}catch(e){}
 let fs=null,root=null,base=null,unsubs=[],meta={},rtimer=null;
 const FV=()=>firebase.firestore.FieldValue;
-const clean=x=>JSON.parse(JSON.stringify(x));
+const denest=v=>Array.isArray(v)?v.map(x=>Array.isArray(x)?x.map(y=>typeof y==='object'&&y?JSON.stringify(y):y).join('\u001f'):denest(x)):(v&&typeof v==='object'?Object.fromEntries(Object.entries(v).map(([k,x])=>[k,denest(x)])):v);
+const clean=x=>denest(JSON.parse(JSON.stringify(x)));
 const docId=s=>String(s).replace(/\//g,'∕');
 const invDoc=i=>{const r=Object.assign({},i);delete r.log;return r};
 const randCode=()=>{const a=new Uint8Array(18);crypto.getRandomValues(a);return [...a].map(b=>'abcdefghijkmnpqrstuvwxyz23456789'[b%32]).join('')};
@@ -1630,7 +1631,7 @@ function pushSync(){if(!root||!base||!me)return;const ops=[];
   for(const id in base.inventories)if(!seen.has(id)){delete base.inventories[id];const ref=root.collection('inventarios').doc(id);ops.push(b=>b.delete(ref))}
   const gj=JSON.stringify(db.config||{});if(gj!==base.config&&!(base.config==null&&gj==='{}')){base.config=gj;const v=clean(db.config||{});if(Array.isArray(v.hist))v.hist.forEach(h=>{if(Array.isArray(h.c))h.c=h.c.map(c=>Array.isArray(c)?c.join('\u001f'):c)});ops.push(b=>b.set(root.collection('ajustes').doc('config'),v))}
   const cj=JSON.stringify(db.contacts||{});if(cj!==base.contacts){base.contacts=cj;const v=clean(db.contacts||{});ops.push(b=>b.set(root.collection('ajustes').doc('contactos'),v))}
-  for(let i=0;i<ops.length;i+=400){const b=fs.batch();ops.slice(i,i+400).forEach(f=>f(b));b.commit().catch(e=>{toast('No se pudo sincronizar: '+(e.code||e.message))})}
+  for(let i=0;i<ops.length;i+=400){const b=fs.batch();try{ops.slice(i,i+400).forEach(f=>f(b))}catch(e){console.error(e);toast('No se pudo sincronizar (v43): '+String(e.message).slice(0,80),6000);continue}b.commit().catch(e=>{toast('No se pudo sincronizar: '+(e.code||e.message))})}
   if(ops.length)setDot()}
 
 const joinString=()=>'STK1:'+btoa(unescape(encodeURIComponent(JSON.stringify({c:sync.code,f:sync.cfg})))).replace(/=+$/,'');
