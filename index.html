@@ -1530,7 +1530,7 @@ $('#restoreIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';i
 $('#wipe').onclick=()=>dialog('<h3 style="margin-top:0">Borrar todos los datos</h3><p>'+(root?'Se borrarán para <b>todos los móviles</b> de la empresa.':'Productos, ventas, compras y controles de este dispositivo.')+' Haz antes una copia de seguridad.</p>','Borrar todo',()=>{const old=JSON.stringify(db);db={products:[],movements:[],inventories:[],contacts:{},activeInv:null};save();renderAll();undoToast('Datos borrados',()=>{db=JSON.parse(old);save();renderAll()})});
 
 /* búsqueda por lotes de EAN e imagen por nombre (Open Food Facts; límite de ~10 búsquedas/min) */
-const bTok=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/(\d)[.,](\d)/g,'$1$2').replace(/[^a-z0-9]+/g,' ').trim().split(' ').filter(w=>w.length>1&&!['de','la','el','del','los','las','con','sin','cl','ml','lt','ls','lts','botella','botellin','lata','uds','ud','pack','caja','bt','btl','ret','nr','one','way','vidrio','pet','brik','barril','keg'].includes(w));
+const bTok=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/(\d)[.,](\d)/g,'$1$2').replace(/[^a-z0-9]+/g,' ').trim().split(' ').filter(w=>w.length>1&&!/^\d+$/.test(w)&&!['de','la','el','del','los','las','con','sin','cl','ml','lt','ls','lts','botella','botellin','lata','uds','ud','pack','caja','bt','btl','ret','nr','one','way','vidrio','pet','brik','barril','keg'].includes(w));
 const bMl=t=>{const m=String(t||'').toLowerCase().replace(',','.').match(/(\d+(?:\.\d+)?)\s?(ml|cl|l|lt|lts|litros?)\b/);if(!m)return null;const v=parseFloat(m[1]);return Math.round(/^m/.test(m[2])?v:/^c/.test(m[2])?v*10:v*1000)};
 function bMatch(p,o){const a=bTok(p.name),b=new Set(bTok((o.product_name||'')+' '+(o.brands||'')));if(!a.length||!b.size)return 0;let hit=0;for(const w of a)if(b.has(w))hit++;const fr=hit/a.length;if(hit<Math.min(2,a.length)||fr<0.75)return 0;
   const s1=bMl(p.format)||bMl(p.name),s2=bMl(o.quantity);if(s1&&s2&&s1!==s2)return 0;return fr+(s1&&s2?0.2:0)}
@@ -1545,7 +1545,7 @@ $('#eanBatch').onclick=()=>{const todo=()=>db.products.filter(p=>!p.bq&&!p.img&&
       try{const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),12000);const r=await fetch('https://world.openfoodfacts.org/cgi/search.pl?search_simple=1&action=process&json=1&page_size=8&fields=code,product_name,brands,quantity,image_front_small_url&search_terms='+encodeURIComponent(q),{signal:ctl.signal});clearTimeout(to);
         if(r.status===429||r.status===503){st.textContent='Open Food Facts pide esperar… reintento en 60 s';await new Promise(r=>setTimeout(r,60000));n--;continue}
         if(!r.ok)throw new Error(r.status);res=(await r.json()).products||[]}catch(e){st.textContent='Sin conexión o sin respuesta. Pulsa Empezar para continuar.';bRun=false;break}
-      let best=null,bs=0;for(const o of res){const sc=bMatch(p,o);if(sc>bs){bs=sc;best=o}}
+      let best=null,bs=0,amb=false;for(const o of res){const sc=bMatch(p,o);if(sc>bs){if(best&&best.code!==o.code&&sc-bs<0.01)amb=true;bs=sc;best=o;}else if(sc>0&&sc>=bs-0.01&&best&&best.code!==o.code)amb=true}if(amb)best=null;
       if(best){let ch=false;const code=String(best.code||'').trim();if(best.image_front_small_url){p.img=best.image_front_small_url;ch=true}
         if(/^\d{8,14}$/.test(code)&&code!==p.ean&&!byCode(code)){p.codes=[...new Set([...(p.codes||[]),code])];ch=true}
         if(ch){ok++;since++}else p.bq=1}else p.bq=1;
