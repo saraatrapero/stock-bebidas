@@ -36,6 +36,8 @@ const srv=http.createServer((q,r)=>{const f=path.join(root,decodeURIComponent(q.
    saveLocal();await new Promise(r=>setTimeout(r,60));R.limpia=overflow===0&&!(await idbGet('latest'));
    lookCache['5449000000996']={name:'Test',format:'',img:'https://x/img.jpg',src:'off'};const pt=db.products.find(p=>!p.img&&!p.off);pt.codes=[...(pt.codes||[]),'5449000000996'];prefs.mode='qty';handleRead(pt,false,'5449000000996');await new Promise(r=>setTimeout(r,80));R.img=pt.img==='https://x/img.jpg';padClose();
    lookCache['5449000000997']={name:'Otro',format:'',img:'https://x/u.jpg',src:'off'};handleRead({ean:'5449000000997',name:'Código nuevo',nu:1},false);await new Promise(r=>setTimeout(r,80));R.imgNu=codeImg['5449000000997']==='https://x/u.jpg';padClose();prefs.mode='one';
+   shrinkImg=async()=>'data:image/jpeg;base64,AAA';const pf=db.products.find(p=>!p.img&&!p.off);await takePhoto({},pf.ean);R.foto=pf.img==='data:image/jpeg;base64,AAA';
+   await takePhoto({},'9999999999999');R.fotoNu=codeImg['9999999999999']==='data:image/jpeg;base64,AAA';const pm=db.products.find(p=>!p.img&&!p.off);mergeCode('9999999999999',pm);R.fotoMerge=pm.img==='data:image/jpeg;base64,AAA'&&!codeImg['9999999999999'];
    return R})()`;
   try{
     const src=app.slice(0,app.lastIndexOf('}'))+'\nwindow.__T=(()=>'+T.slice(1)+')();\n}';
@@ -47,6 +49,7 @@ const srv=http.createServer((q,r)=>{const f=path.join(root,decodeURIComponent(q.
     ok(R.sim,'Sugerencia por parecido ordena bien');
     ok(R.img,'Al leer un código sin foto, se trae y se guarda la imagen');
     ok(R.imgNu,'Código nuevo: la foto se muestra aunque no esté en el catálogo');
+    ok(R.foto&&R.fotoNu&&R.fotoMerge,'Hacer foto a mano: producto, código nuevo y paso al asignarlo');
     ok(R.bz,'Coincidencia automática: sí con marca y tamaño; no con 0,0 frente a normal');
     ok(/^A\/B\/C|^A\/A\/|^A\//.test(R.abc)&&/dormido:\d+/.test(R.abc),'Análisis ABC: '+R.abc);
     ok(/^1 d-/.test(R.snap),'Copia interna diaria: '+R.snap);

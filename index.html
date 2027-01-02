@@ -651,7 +651,7 @@ button.agc{display:block;width:100%;text-align:left;font:inherit;color:var(--ink
 </div></div>
 <datalist id="locList"></datalist>
 <div id="pad" hidden role="dialog" aria-modal="true" aria-labelledby="padName"><div class="sheet">
-  <div class="ph"><img id="padImg" alt="" hidden><div><b id="padName"></b><span id="padInfo" class="hint"></span></div></div>
+  <div class="ph"><img id="padImg" alt="" hidden><div><b id="padName"></b><span id="padInfo" class="hint"></span></div><label class="b alt sm" id="padPhotoL" hidden style="margin-left:auto;white-space:nowrap">Hacer foto<input type="file" accept="image/*" capture="environment" id="padPhoto" hidden></label></div>
   <div class="padsum"><div><small>Llevas</small><b id="padHave">0</b></div><div class="pm"><small>¿Cuántas sumas?</small><b id="padVal" aria-live="polite">+1</b></div><div><small>Total</small><b id="padTot">1</b></div></div>
   <div class="presets" id="padPre"></div>
   <div class="keys" id="padKeys"><button type="button">1</button><button type="button">2</button><button type="button">3</button><button type="button">4</button><button type="button">5</button><button type="button">6</button><button type="button">7</button><button type="button">8</button><button type="button">9</button><button type="button" data-k="del" aria-label="Borrar">⌫</button><button type="button">0</button><button type="button" data-k="ok" class="go">Sumar</button></div>
@@ -849,13 +849,17 @@ let lastCountAt=0,padEan=null,padStr='',padMult=1,ovT=null;
 function overlay(txt){const o=$('#ov');o.textContent=txt;o.hidden=false;clearTimeout(ovT);ovT=setTimeout(()=>o.hidden=true,1300)}
 function hit(){const rd=$('#reader');rd.classList.add('hit');setTimeout(()=>rd.classList.remove('hit'),300)}
 const codeImg={},imgTried={};
+async function takePhoto(file,ean){if(!file||!ean)return;let d;try{d=await shrinkImg(file,cfg().imgSize||256)}catch(e){toast('No se pudo usar la foto');return}
+  const q=byCode(ean);if(q&&!q.nu){q.img=d;save()}else codeImg[ean]=d;
+  renderLast();if(!$('#pad').hidden&&padEan===ean){const im=$('#padImg');im.src=d;im.hidden=false;$('#padPhotoL').hidden=true}toast('Foto guardada')}
+$('#padPhoto').onchange=e=>{const f=e.target.files[0];e.target.value='';takePhoto(f,padEan)};
 async function readImg(p,code){code=String(code||'').trim();if(!/^\d{8,14}$/.test(code)||imgTried[code]||(p&&!p.nu&&p.img)||!navigator.onLine)return;imgTried[code]=1;let i=null;try{i=await lookupEan(code)}catch(e){}if(!i||!i.img){if(!i)delete imgTried[code];return}
   const q=byCode(code);if(q&&!q.nu){if(!q.img){q.img=i.img;save()}}else codeImg[code]=i.img;
   if(lastEan===code||(q&&lastEan===q.ean))renderLast();if(!$('#pad').hidden&&padP&&(padP.ean===code||padP===q)){const im=$('#padImg');im.src=i.img;im.hidden=false}}
 function handleRead(p,box,code){readImg(p,code||p.ean);const k=box?(p.pack||1):1;if(prefs.mode==='qty'){openPad(p,box);return}lastCountAt=Date.now();addCount(p.ean,k);overlay(`+${num(k)}${box?' (caja)':''} ${p.name} · lleva ${num(activeInv().counts[p.ean])}${p.nu?' · asígnalo luego':''}`)}
 let padAt=0,padP=null;
 function openPad(p,box){padEan=p.ean;padP=p;padAt=Date.now();padStr='';padMult=box?(p.pack||1):1;$('#padName').textContent=label(p)+(padMult>1?` · cajas de ${padMult}`:'');const inv=activeInv();$('#padInfo').textContent=(p.nu?'Código que no está en el catálogo: se cuenta igual y lo asignas luego. ':'')+(padMult>1?`Escribe cuántas cajas (de ${padMult}). `:'')+'Unidad: '+unitOf(p);
-  const im=$('#padImg'),pim=p.img||codeImg[p.ean];im.hidden=!pim;if(pim)im.src=pim;
+  const im=$('#padImg'),pim=p.img||codeImg[p.ean];im.hidden=!pim;if(pim)im.src=pim;$('#padPhotoL').hidden=!!pim;
   const pre=[...new Set([p.pack>1?p.pack:null,6,12,24].filter(Boolean))].slice(0,4);$('#padPre').innerHTML=(padMult>1?'':pre.map(n=>`<button type="button" data-n="${n}">${n===p.pack&&p.pack>1?'Caja '+n:n}</button>`).join(''))+(cfg().decQty?'<button type="button" data-k="dec" aria-label="Coma decimal">,</button>':'');
   padShow();$('#pad').hidden=false}
 function padShow(){const inv=activeInv(),have=inv&&padEan?inv.counts[padEan]||0:0,add=(padStr?Number(padStr.replace(',','.')):1)*padMult;$('#padHave').textContent=num(have);const v=$('#padVal');v.textContent='+'+(padStr||'1')+(padMult>1?' cj':'');v.classList.toggle('def',!padStr);$('#padTot').textContent=num(rq(have+add))}
@@ -873,7 +877,7 @@ function onCode(code,manual){code=String(code).trim();if(!manual){if($('#dlg').o
   if(!p){hit();beep(true);handleRead({ean:code,name:'Código nuevo '+code,nu:1},false,code);return}
   hit();beep(true);handleRead(p,!!(p.boxCode&&p.boxCode===code&&p.ean!==code),code)}
 
-function mergeCode(code,p){if(!p)return;if(!byCode(code)||byCode(code)===p){p.codes=[...new Set([...(p.codes||[]),code])].filter(c=>c!==p.ean)}
+function mergeCode(code,p){if(!p)return;if(codeImg[code]&&!p.img){p.img=codeImg[code];delete codeImg[code]}if(!byCode(code)||byCode(code)===p){p.codes=[...new Set([...(p.codes||[]),code])].filter(c=>c!==p.ean)}
   for(const inv of db.inventories){if(inv.counts&&inv.counts[code]!=null&&code!==p.ean){inv.counts[p.ean]=rq((inv.counts[p.ean]||0)+inv.counts[code]);delete inv.counts[code];(inv.log||[]).forEach(l=>{if(l.ean===code)l.ean=p.ean});if(inv.notes&&inv.notes[code]){inv.notes[p.ean]=inv.notes[p.ean]||inv.notes[code];delete inv.notes[code]}}}
   if(lastEan===code)lastEan=p.ean;save();renderLast();renderCounts();fsUi();toast('Código '+code+' asignado a '+p.name)}
 function unknownCode(code,next){const inv=activeInv(),n=inv?inv.counts[code]||0:0;
@@ -909,8 +913,8 @@ function renderLast(flash){const inv=activeInv(),c=$('#lastCard');if(!inv||!last
   c.innerHTML=`<div class="prod"><div>${(p?.img||codeImg[lastEan])?`<img src="${esc(p?.img||codeImg[lastEan])}" alt="" style="float:left;width:56px;height:56px;object-fit:contain;background:#fff;border-radius:8px;margin-right:10px">`:''}<div class="n">${esc(label(p))}</div><div class="m">${esc([codesTxt(p),[p?.cat,p?.sub].filter(Boolean).join(' / ')].filter(Boolean).join(' · '))}${can('cuadre')?' · '+(th==null?(em?'no estaba en el control anterior':'primer control: será la base'):'debería haber '+num(th)):''}${p?.pack>1?' · caja de '+p.pack:''}</div></div><div class="big ${flash?'flash':''}">${num(n)}<div class="hint" style="font-size:14px;font-weight:600">${esc(unitOf(p))}</div></div></div>
   <div class="qty"><button type="button" class="neg" data-d="-1">−1</button><button type="button" data-d="1">+1</button><button type="button" data-d="6">+6</button><button type="button" data-d="12">+12</button>${p?.pack>1&&![6,12].includes(p.pack)?`<button type="button" data-d="${p.pack}">+${p.pack} caja</button>`:'<button type="button" data-d="24">+24</button>'}</div>
   <div class="row" style="margin-top:10px"><input class="grow" id="exactQty" type="number" step="any" inputmode="${cfg().decQty?'decimal':'numeric'}" placeholder="Total exacto contado"><button class="b sm" type="button" id="setExact">Fijar</button></div>
-  <div class="row" style="margin-top:10px"><span class="hint grow">${(inv.notes||{})[lastEan]?'Nota: '+esc(inv.notes[lastEan]):''}</span><button class="b alt sm" type="button" id="noteBtn">${(inv.notes||{})[lastEan]?'Cambiar nota':'Añadir nota'}</button></div>`;
-  c.querySelector('#noteBtn').onclick=()=>editNote(lastEan);
+  <div class="row" style="margin-top:10px"><span class="hint grow">${(inv.notes||{})[lastEan]?'Nota: '+esc(inv.notes[lastEan]):''}</span>${(p?.img||codeImg[lastEan])?'':'<label class="b alt sm" style="margin-right:8px">Hacer foto<input type="file" accept="image/*" capture="environment" id="lastPhoto" hidden></label>'}<button class="b alt sm" type="button" id="noteBtn">${(inv.notes||{})[lastEan]?'Cambiar nota':'Añadir nota'}</button></div>`;
+  c.querySelector('#noteBtn').onclick=()=>editNote(lastEan);const lp=c.querySelector('#lastPhoto');if(lp)lp.onchange=e=>{const f=e.target.files[0];e.target.value='';takePhoto(f,lastEan)};
   c.querySelector('.qty').onclick=e=>{const b=e.target.closest('button');if(b)addCount(lastEan,Number(b.dataset.d))};
   c.querySelector('#setExact').onclick=()=>{const v=c.querySelector('#exactQty').value;if(v!=='')setCount(lastEan,v)}}
 
@@ -1698,7 +1702,7 @@ function sendText(text,subject,email,phone){const ph=String(phone||'').replace(/
   const s=$('#shTxt');if(s)s.onclick=async()=>{try{await navigator.share({title:subject,text:$('#dlgForm').t.value})}catch(e){}}}
 
 /* ---------- diálogo propio ---------- */
-const APPV='2.41';
+const APPV='2.42';
 const SAVE_ICON='<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/></svg>';
 function dialog(html,okText,onOk,sheet){const d=$('#dlg'),f=$('#dlgForm');d.classList.toggle('sheet',!!sheet);
   f.innerHTML=sheet?`<div class="sbar"><button value="cancel" formnovalidate>Cancelar</button><h3>${esc(sheet)}</h3><button value="ok" aria-label="${esc(okText)}" title="${esc(okText)}">${SAVE_ICON}</button></div><div class="sbody">${html}</div>`:html+`<div class="row" style="margin-top:16px;justify-content:flex-end"><button class="b alt" value="cancel" formnovalidate>Cancelar</button><button class="b" value="ok">${esc(okText)}</button></div>`;
