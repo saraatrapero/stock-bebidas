@@ -563,6 +563,7 @@ button.agc{display:block;width:100%;text-align:left;font:inherit;color:var(--ink
   <div class="card gone" data-r="productos" id="prodCard">
     <h3 style="margin-top:0">Productos</h3>
     <div class="row"><input class="grow" id="prodSearch" placeholder="Buscar producto"><button class="b sm" id="newProd">Nuevo producto</button></div>
+    <div class="row" style="margin-top:8px"><button class="b alt sm" id="prodEan" data-r="datos">Buscar EAN e imágenes</button></div>
     <div class="scroll"><table class="stack" style="margin-top:10px"><thead><tr><th>Producto</th><th>Códigos</th><th>Formato</th><th class="r">Coste</th><th class="r">PVP</th><th></th></tr></thead><tbody id="prodBody"></tbody></table></div>
     <div class="row" style="margin-top:12px"><label class="b alt sm" for="prodIn">Importar catálogo Excel</label><input type="file" id="prodIn" accept=".xlsx,.xls,.csv,.pdf" hidden><button class="b alt sm" id="tplProd">Plantilla catálogo</button></div>
   </div>
@@ -1556,6 +1557,7 @@ const bApplyOne=(p,code,img)=>{let ch=false;code=String(code||'').trim();if(img&
 /* aplica filas {ref, code, img}; devuelve el resumen */
 function bApplyRows(rows){let ok=0,dup=0,nf=0;for(const r of rows){const ref=String(r.ref||'').trim(),p=db.products.find(x=>ref&&(x.ref===ref||x.ean===ref));if(!p){nf++;continue}const ch=bApplyOne(p,r.code,r.img);if(ch===true)ok++;else if(ch==='dup')dup++}
   if(ok){save();renderMore();renderCounts()}return{ok,dup,nf}}
+$('#prodEan').onclick=()=>$('#eanBatch').click();
 $('#eanBatch').onclick=()=>{const todo=()=>db.products.filter(p=>!p.bq&&!p.off&&!(p.bc&&p.bc.length)&&(!bHasEan(p)||!p.img)&&!B_SKIP.includes(p.cat));
   dialog(`<h3 style="margin-top:0">Buscar EAN e imágenes</h3><p class="hint">Recorre los artículos sin código de barras o sin imagen y los busca por nombre y formato en Open Food Facts. Si la coincidencia es clara, añade el código (como código adicional, para poder escanearlo) y la imagen. Si es dudosa, la deja en <b>Revisar</b> con su foto para que tú elijas. Open Food Facts limita las búsquedas (unas 9 por minuto): deja la app abierta y en primer plano. Puedes parar y continuar cuando quieras; lo encontrado se guarda. No se tocan envases, lotes, tabaco ni «Varios».</p><p id="bSt" style="font-weight:600"></p>
   <div class="row" style="flex-wrap:wrap;gap:8px"><button type="button" class="b alt sm" id="bRevBtn">Revisar dudosos</button><button type="button" class="b alt sm" id="bKnown">Cargar EAN ya encontrados</button><label class="b alt sm" for="bIn">Importar EAN desde Excel</label><input type="file" id="bIn" accept=".xlsx,.xls,.csv" hidden><button type="button" class="b alt sm" id="bXls">Exportar EAN e imágenes</button><button type="button" class="b alt sm" id="bRetry">Reintentar los sin resultado</button></div>
@@ -1629,7 +1631,7 @@ function sendText(text,subject,email,phone){const ph=String(phone||'').replace(/
   const s=$('#shTxt');if(s)s.onclick=async()=>{try{await navigator.share({title:subject,text:$('#dlgForm').t.value})}catch(e){}}}
 
 /* ---------- diálogo propio ---------- */
-const APPV='2.35';
+const APPV='2.36';
 const SAVE_ICON='<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/></svg>';
 function dialog(html,okText,onOk,sheet){const d=$('#dlg'),f=$('#dlgForm');d.classList.toggle('sheet',!!sheet);
   f.innerHTML=sheet?`<div class="sbar"><button value="cancel" formnovalidate>Cancelar</button><h3>${esc(sheet)}</h3><button value="ok" aria-label="${esc(okText)}" title="${esc(okText)}">${SAVE_ICON}</button></div><div class="sbody">${html}</div>`:html+`<div class="row" style="margin-top:16px;justify-content:flex-end"><button class="b alt" value="cancel" formnovalidate>Cancelar</button><button class="b" value="ok">${esc(okText)}</button></div>`;
