@@ -487,7 +487,7 @@ button.agc{display:block;width:100%;text-align:left;font:inherit;color:var(--ink
   <div class="card">
     <div class="row"><input class="grow" id="stockSearch" placeholder="Buscar producto, código o categoría"><select id="stockFilter" style="width:auto"><option value="">Todos</option><option value="low">Bajo mínimo</option><option value="zero">Sin stock</option></select></div>
     <div class="scroll"><table class="stack" style="margin-top:10px"><thead><tr><th>Producto</th><th>Categoría</th><th class="r">Stock</th><th class="r">Mínimo</th><th class="r">Valor coste</th></tr></thead><tbody id="stockBody"></tbody></table></div>
-    <div class="row" style="margin-top:14px"><button class="b" id="orderBtn">Pedido sugerido al proveedor</button><button class="b alt" id="xlsStock">Excel de stock</button></div>
+    <div class="row" style="margin-top:14px"><button class="b" id="orderBtn">Pedido sugerido al proveedor</button><button class="b alt" id="xlsStock">Excel de stock</button><button class="b alt" id="xlsAbc">Análisis ABC</button></div>
   </div>
 
   <p class="hint" id="locNo" hidden>Para ver el stock por ubicación: crea las ubicaciones en Configuración, elige la ubicación mientras cuentas y di en Configuración dónde entran las compras y de dónde salen las ventas.</p>
@@ -596,6 +596,7 @@ button.agc{display:block;width:100%;text-align:left;font:inherit;color:var(--ink
     <div class="row">
       <button class="b" id="xlsAll">Excel completo</button>
       <button class="b alt" id="backup">Copia de seguridad</button>
+      <button class="b alt" id="autoBk" data-r="datos">Copias automáticas</button>
       <label class="b alt" for="restoreIn" data-r="datos">Restaurar copia</label><input type="file" id="restoreIn" accept=".json" hidden>
       <button class="b alt" id="sample" data-r="datos">Cargar ejemplo</button>
       <button class="b alt" id="capCat" data-r="datos">Cargar catálogo Capitán</button>
@@ -683,8 +684,27 @@ const rq=n=>{const k=10**(cfg().decQty||0);return Math.round(n*k)/k};
 
 let db={products:[],movements:[],inventories:[],contacts:{},activeInv:null};
 try{const s=localStorage.getItem(KEY);if(s)db=Object.assign(db,JSON.parse(s))}catch(e){}
-const saveLocal=()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){toast('No se pudo guardar en este dispositivo')}};
-const save=()=>{saveLocal();pushSync()};
+/* Guardado local: localStorage (rápido) + copia de seguridad interna en IndexedDB (7 copias diarias y, si el espacio se llena, copia de emergencia) */
+let spaceWarn=0,overflow=0;
+const saveLocal=()=>{let j;try{j=JSON.stringify(db);localStorage.setItem(KEY,j);localStorage.setItem(KEY+'_ts',nowIso());if(overflow){overflow=0;idbDel('latest').catch(()=>{})}
+    if(j.length>4e6&&!spaceWarn){spaceWarn=1;toast('El espacio de la app está casi lleno ('+(j.length/1e6).toFixed(1)+' MB de unos 5). Haz una copia de seguridad y quita fotos que no uses.',7000)}}
+  catch(e){overflow=1;toast('Espacio del dispositivo lleno: se guarda en la copia interna. Haz una copia de seguridad.',6000);try{idbPut({k:'latest',ts:nowIso(),json:j||JSON.stringify(db)}).catch(()=>{})}catch(x){}}};
+let psT=0;const pushSoon=()=>{clearTimeout(psT);psT=setTimeout(()=>{psT=0;pushSync()},400)};
+const pushNow=()=>{if(psT){clearTimeout(psT);psT=0;pushSync()}};
+const save=()=>{saveLocal();pushSoon()};
+const idb=()=>new Promise((ok,ko)=>{try{const r=indexedDB.open('stockbeb_idb',1);r.onupgradeneeded=()=>{r.result.createObjectStore('snap',{keyPath:'k'})};r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)}catch(e){ko(e)}});
+const idbTx=async(mode,fn)=>{const d=await idb();try{return await new Promise((ok,ko)=>{const t=d.transaction('snap',mode),r=fn(t.objectStore('snap'));t.oncomplete=()=>ok(r&&r.result);t.onerror=()=>ko(t.error);t.onabort=()=>ko(t.error)})}finally{d.close()}};
+const idbPut=o=>idbTx('readwrite',st=>st.put(o)),idbDel=k=>idbTx('readwrite',st=>st.delete(k)),idbGet=k=>idbTx('readonly',st=>st.get(k)),idbAll=()=>idbTx('readonly',st=>st.getAll());
+let snapAt=0;
+async function snapNow(force){if(!force&&Date.now()-snapAt<30*60*1000)return;snapAt=Date.now();const k='d-'+today();
+  try{await idbPut({k,ts:nowIso(),json:JSON.stringify(db),np:db.products.length,nm:db.movements.length,ni:db.inventories.length});
+    const all=(await idbAll()||[]).filter(x=>/^d-/.test(x.k)).sort((a,b)=>b.k.localeCompare(a.k));for(const x of all.slice(7))await idbDel(x.k)}catch(e){console.warn('copia interna',e)}}
+/* al abrir: copia del día y, si la copia de emergencia es más reciente que lo guardado, se ofrece recuperarla */
+setTimeout(async()=>{try{const lt=await idbGet('latest'),ts=localStorage.getItem(KEY+'_ts')||'';
+  if(lt&&lt.ts>ts&&lt.json){dialog(`<h3 style="margin-top:0">Hay datos más recientes</h3><p>La copia de emergencia del ${esc(fdate(lt.ts.slice(0,10)))} ${esc(lt.ts.slice(11,16))} es más nueva que lo que había guardado en este móvil (se llenó el espacio). ¿Recuperarla?</p>`,'Recuperar',()=>{try{db=Object.assign({products:[],movements:[],inventories:[],contacts:{},activeInv:null},JSON.parse(lt.json));save();renderAll();toast('Datos recuperados')}catch(e){toast('No se pudo leer la copia')}})}
+  else if(db.products.length||db.movements.length)snapNow(true)}catch(e){}},4000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden){pushNow();if(db.products.length)snapNow()}});
+window.addEventListener('pagehide',pushNow);
 
 const toast=(m,ms)=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),ms||2200)};
 /* iPhone: Safari invalida el archivo elegido si se vacía el campo antes de leerlo. Se copia a memoria antes de que actúe cada importador. */
@@ -1548,8 +1568,27 @@ $('#memBtn').onclick=async()=>{const sz=x=>new Blob([x||'']).size,kb=n=>n<1024?n
 $('#xlsAll').onclick=()=>{const m=stockMap(),wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(stockSheet(m)),'Stock');XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(movSheet()),'Movimientos');
   for(const inv of controls().reverse().slice(0,10))XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(cmpSheet(inv,false)),('Cuadre '+cdate(inv)+' '+inv.id.slice(-3)).slice(0,31));xlsOut(wb,`stock-completo-${today()}.xlsx`,'Informe de stock')};
 const stockSheet=m=>db.products.map(p=>({Codigo:p.ean,Referencia:p.ref||'',Producto:p.name,Unidad:unitOf(p),Formato:p.format,Categoria:p.cat,'Uds caja':p.pack,Stock:m[p.ean]||0,Minimo:p.min,'Bajo minimo':(m[p.ean]||0)<=(p.min||0)?'SI':'','Coste':p.cost,'Valor coste':Math.round((m[p.ean]||0)*(p.cost||0)*100)/100,PVP:p.price}));
+/* Análisis ABC y rotación: ventas de los últimos 12 meses valoradas a coste (o PVP si no hay coste), A = 80 % del valor, B = hasta el 95 %, C = el resto */
+function abcRows(){const t=today(),f12=addDay(t,-365),f90=addDay(t,-90),S=stockMap(),A={};
+  for(const v of db.movements){if(v.type!=='venta'||v.date<f12||v.date>t)continue;const a=A[v.ean]||(A[v.ean]={u:0,u90:0}),q=Number(v.qty)||0;a.u+=q;if(v.date>=f90)a.u90+=q}
+  const R=db.products.filter(p=>!p.off).map(p=>{const a=A[p.ean]||{u:0,u90:0},unit=(p.cost>0?p.cost:p.price)||0,st=Math.max(0,S[p.ean]||0),rate=a.u90/90;
+    return{p,u:a.u,val:a.u*unit,st,sv:st*(p.cost||0),rate,cov:rate>0?st/rate:null,dorm:st>0&&a.u90===0}});
+  R.sort((a,b)=>b.val-a.val||b.u-a.u);const tot=R.reduce((x,r)=>x+r.val,0);let acc=0;
+  for(const r of R){if(r.u<=0||!tot){r.cl='Sin ventas';r.acc='';continue}acc+=r.val;const sh=acc/tot;r.acc=sh;r.cl=(sh-r.val/tot)<0.8?'A':(sh-r.val/tot)<0.95?'B':'C'}
+  return{R,tot}}
+$('#xlsAbc').onclick=()=>{if(!db.movements.some(v=>v.type==='venta'))return toast('Importa primero las ventas para calcular el análisis ABC',4000);
+  const {R,tot}=abcRows(),r2=n=>Math.round(n*100)/100;
+  const rows=R.map(r=>({Clase:r.cl,Referencia:r.p.ref||'',Codigo:r.p.ean,Producto:r.p.name,Formato:r.p.format||'',Categoria:r.p.cat||'','Uds vendidas 12 m':r2(r.u),'Valor ventas 12 m':r2(r.val),'% acumulado':r.acc===''?'':r2(r.acc*100),'Stock hoy':r2(r.st),'Valor stock (coste)':r2(r.sv),'Venta diaria (90 d)':r2(r.rate),'Cobertura (días)':r.cov==null?'':Math.round(r.cov),Aviso:r.dorm?'Stock dormido: sin ventas en 90 días':(r.cov!=null&&r.cov>180?'Más de 6 meses de stock':'')}));
+  const cl=['A','B','C','Sin ventas'].map(c=>{const x=R.filter(r=>r.cl===c);return{Clase:c,Articulos:x.length,'Valor ventas 12 m':r2(x.reduce((a,r)=>a+r.val,0)),'Valor stock (coste)':r2(x.reduce((a,r)=>a+r.sv,0))}});
+  const dz=R.filter(r=>r.dorm);cl.push({Clase:'Stock dormido (sin ventas 90 d)',Articulos:dz.length,'Valor ventas 12 m':0,'Valor stock (coste)':r2(dz.reduce((a,r)=>a+r.sv,0))});
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(cl),'Resumen');XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(rows),'ABC');xlsOut(wb,`analisis-abc-${today()}.xlsx`,'Análisis ABC')};
 $('#xlsStock').onclick=()=>{const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(stockSheet(stockMap())),'Stock');xlsOut(wb,`stock-${today()}.xlsx`,'Stock')};
 $('#backup').onclick=()=>shareFile(new Blob([JSON.stringify(db)],{type:'application/json'}),`copia-stock-${today()}.json`,'Copia de seguridad');
+$('#autoBk').onclick=async()=>{let L=[];try{L=((await idbAll())||[]).filter(x=>/^d-/.test(x.k)).sort((a,b)=>b.k.localeCompare(a.k))}catch(e){}
+  if(!L.length)return dialog('<h3 style="margin-top:0">Copias automáticas</h3><p>Aún no hay copias. La app guarda una por día, dentro de este móvil, y conserva las 7 últimas.</p>','Cerrar',()=>{});
+  dialog(`<h3 style="margin-top:0">Copias automáticas</h3><p class="hint">Se guardan solas, una por día (las 7 últimas), dentro de este móvil. Toca una para restaurarla.${root?' Al restaurar se sustituyen los datos de todos los móviles.':''}</p><div class="sgrp">${L.map((x,i)=>`<button type="button" class="srow" data-i="${i}"><span class="sl"><b>${esc(fdate(x.k.slice(2)))}</b> · ${esc(x.ts.slice(11,16))}<br><span class="hint">${num(x.np)} productos · ${num(x.nm)} movimientos · ${num(x.ni)} controles</span></span><span class="chev" aria-hidden="true">›</span></button>`).join('')}</div>`,'Cerrar',()=>{});
+  $('#dlgForm .sgrp').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;const x=L[+b.dataset.i];$('#dlg').close();
+    dialog(`<h3 style="margin-top:0">Restaurar copia del ${esc(fdate(x.k.slice(2)))}</h3><p>${root?'Se sustituirán los datos de <b>todos los móviles</b> de la empresa.':'Se sustituirán los datos de este dispositivo.'} Antes se guarda una copia de lo actual.</p>`,'Restaurar',()=>{try{const d=JSON.parse(x.json);if(!Array.isArray(d.products))throw 0;idbPut({k:'d-'+today()+'-antes',ts:nowIso(),json:JSON.stringify(db),np:db.products.length,nm:db.movements.length,ni:db.inventories.length}).catch(()=>{});db=Object.assign({products:[],movements:[],inventories:[],contacts:{},activeInv:null},d);save();renderAll();toast('Copia restaurada')}catch(err){toast('No se pudo leer la copia')}})}};
 $('#restoreIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const d=JSON.parse(await f.text());if(!Array.isArray(d.products))throw 0;dialog('<h3 style="margin-top:0">Restaurar copia</h3><p>'+(root?'Se sustituirán los datos de <b>todos los móviles</b> de la empresa.':'Se sustituirán todos los datos de este dispositivo.')+'</p>','Restaurar',()=>{db=Object.assign({products:[],movements:[],inventories:[],contacts:{},activeInv:null},d);save();renderAll();toast('Copia restaurada')})}catch(err){toast('Archivo no válido')}};
 $('#wipe').onclick=()=>dialog('<h3 style="margin-top:0">Borrar todos los datos</h3><p>'+(root?'Se borrarán para <b>todos los móviles</b> de la empresa.':'Productos, ventas, compras y controles de este dispositivo.')+' Haz antes una copia de seguridad.</p>','Borrar todo',()=>{const old=JSON.stringify(db);db={products:[],movements:[],inventories:[],contacts:{},activeInv:null};save();renderAll();undoToast('Datos borrados',()=>{db=JSON.parse(old);save();renderAll()})});
 
@@ -1654,7 +1693,7 @@ function sendText(text,subject,email,phone){const ph=String(phone||'').replace(/
   const s=$('#shTxt');if(s)s.onclick=async()=>{try{await navigator.share({title:subject,text:$('#dlgForm').t.value})}catch(e){}}}
 
 /* ---------- diálogo propio ---------- */
-const APPV='2.39';
+const APPV='2.40';
 const SAVE_ICON='<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/></svg>';
 function dialog(html,okText,onOk,sheet){const d=$('#dlg'),f=$('#dlgForm');d.classList.toggle('sheet',!!sheet);
   f.innerHTML=sheet?`<div class="sbar"><button value="cancel" formnovalidate>Cancelar</button><h3>${esc(sheet)}</h3><button value="ok" aria-label="${esc(okText)}" title="${esc(okText)}">${SAVE_ICON}</button></div><div class="sbody">${html}</div>`:html+`<div class="row" style="margin-top:16px;justify-content:flex-end"><button class="b alt" value="cancel" formnovalidate>Cancelar</button><button class="b" value="ok">${esc(okText)}</button></div>`;

@@ -1,0 +1,2 @@
+const globals=require('globals');
+module.exports=[{files:['app.extract.js'],languageOptions:{ecmaVersion:2023,sourceType:'script',globals:{...globals.browser,XLSX:'readonly',Html5Qrcode:'readonly',Html5QrcodeSupportedFormats:'readonly',firebase:'readonly',qrcode:'readonly',pdfjsLib:'readonly',ZXing:'readonly'}},rules:{'no-undef':'error','no-redeclare':'error','no-dupe-keys':'error','no-unreachable':'error','no-const-assign':'error','use-isnan':'error','no-dupe-else-if':'error','no-unsafe-finally':'error'}}];
