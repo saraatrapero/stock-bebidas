@@ -854,8 +854,24 @@ function mergeCode(code,p){if(!p)return;if(!byCode(code)||byCode(code)===p){p.co
 function unknownCode(code,next){const inv=activeInv(),n=inv?inv.counts[code]||0:0;
   const goNext=()=>{if(!next)return;const i=activeInv(),uk=i?Object.keys(i.counts).filter(e=>!byCode(e)):[];if(uk.length)setTimeout(()=>unknownCode(uk[0],true),60)};
   dialog(`<div class="ssec">Código ${esc(code)}${n?' · contadas '+num(n):''}</div><p class="hint" style="padding:10px 16px">Este código no está en el catálogo. Lo contado se pasa al producto que elijas y desde ahora la cámara lo reconocerá.</p><div class="sgrp"><button type="button" class="srow" id="ukA"><span class="sl"><b>Asignar a un producto que ya tengo</b></span><span class="chev" aria-hidden="true">›</span></button><button type="button" class="srow" id="ukN"><span class="sl">Crear producto nuevo con este código</span><span class="chev" aria-hidden="true">›</span></button></div>`,'Más tarde',()=>{},'Código nuevo');
-  $('#ukA').onclick=()=>{$('#dlg').close();pickProduct('Asignar '+code+' a…',p=>{mergeCode(code,p);goNext()},true)};
+  $('#ukA').onclick=()=>{$('#dlg').close();suggestAssign(code,goNext)};
   $('#ukN').onclick=()=>{$('#dlg').close();editProduct({ean:code},()=>{renderCounts();renderLast();goNext()})}}
+/* código desconocido: busca qué producto es en internet y propone el artículo del catálogo que más se parece (1.ª opción), con más opciones y «Elegir otro» */
+const bStem=w=>w.length>=5?w.slice(0,5):w;
+const bLev1=(a,b)=>{if(a===b)return true;if(Math.abs(a.length-b.length)>1||Math.min(a.length,b.length)<4)return false;let i=0;while(i<a.length&&i<b.length&&a[i]===b[i])i++;const x=a.slice(i),y=b.slice(i);return x.slice(1)===y||x===y.slice(1)||x.slice(1)===y.slice(1)};
+function simScore(q,p){const qa=bTok(q.name).filter(w=>!B_GEN.has(w)),pb=bTok(p.name).filter(w=>!B_GEN.has(w));if(!qa.length||!pb.length)return 0;const sa=[...new Set(qa.map(bStem))],sb=[...new Set(pb.map(bStem))];let hit=0;for(const w of sb)if(sa.some(x=>bLev1(x,w)))hit++;let sc=hit/(sa.length+sb.length-hit)+0.3*sa.filter(x=>sb.some(w=>bLev1(x,w))).length/sa.length;
+  const s1=bMl(q.format)||bMl(q.name),s2=bMl(p.format)||bMl(p.name);if(s1&&s2)sc+=s1===s2?0.25:-0.4;
+  if(bZero(q.name)!==bZero(p.name))sc-=0.4;if(qa.some(w=>B_VAR.has(w)&&!pb.includes(w))||pb.some(w=>B_VAR.has(w)&&!qa.includes(w)))sc-=0.15;return sc}
+async function suggestAssign(code,done){
+  dialog(`<p class="hint" id="sgSt" style="padding:10px 16px">Código ${esc(code)} · buscando qué producto es…</p><div class="sgrp" id="sgL"></div>`,'Cerrar',()=>{},'Asignar código');
+  const d=$('#dlg');let info=null;try{info=await lookupEan(code)}catch(e){}
+  if(!d.open)return;
+  const manual=()=>{d.close();pickProduct('Asignar '+code+' a…',p=>{mergeCode(code,p);done&&done()},true)};
+  if(!info||info.err||!info.name){toast('No he encontrado ese código en internet: elige el producto a mano');manual();return}
+  const sc=db.products.filter(p=>!p.off).map(p=>({p,s:simScore(info,p)})).filter(x=>x.s>0.2).sort((a,b)=>b.s-a.s).slice(0,5);
+  $('#sgSt').innerHTML=`Código ${esc(code)} · internet dice: <b>${esc(info.name)}</b>${info.format?' · '+esc(info.format):''}.${sc.length?' Te propongo, por parecido:':' No hay nada parecido en tu catálogo.'}`;
+  const L=$('#sgL');L.innerHTML=sc.map((x,i)=>`<button type="button" class="srow" data-i="${i}">${thumb(x.p)}<span class="sl"><b>${i?'':'Sugerido · '}${esc(label(x.p))}</b><br><span class="hint">${esc(codesTxt(x.p))}</span></span><span class="chev" aria-hidden="true">›</span></button>`).join('')+`<button type="button" class="srow" id="sgO"><span class="sl">Elegir otro producto…</span><span class="chev" aria-hidden="true">›</span></button>`;
+  L.onclick=e=>{if(e.target.closest('#sgO'))return manual();const b=e.target.closest('[data-i]');if(!b)return;const p=sc[+b.dataset.i].p;if(info.img&&!p.img)p.img=info.img;d.close();mergeCode(code,p);done&&done()}}
 const logE=(inv,o)=>{const l=curLoc();if(l)o.loc=l;inv.log=inv.log||[];inv.log.push(o)};
 function addCount(ean,d){const inv=activeInv();inv.counts[ean]=rq(Math.max(0,(inv.counts[ean]||0)+d));lastEan=ean;logE(inv,{ean,d,ts:nowIso(),who:who(inv)});save();renderLast(true);renderCounts();fsUi()}
 function setCount(ean,v){const inv=activeInv();const old=inv.counts[ean]||0;inv.counts[ean]=rq(Math.max(0,Number(String(v).replace(',','.'))||0));logE(inv,{ean,set:inv.counts[ean],d:rq(inv.counts[ean]-old),ts:nowIso(),who:who(inv)});save();renderLast();renderCounts();fsUi()}
@@ -1631,7 +1647,7 @@ function sendText(text,subject,email,phone){const ph=String(phone||'').replace(/
   const s=$('#shTxt');if(s)s.onclick=async()=>{try{await navigator.share({title:subject,text:$('#dlgForm').t.value})}catch(e){}}}
 
 /* ---------- diálogo propio ---------- */
-const APPV='2.36';
+const APPV='2.37';
 const SAVE_ICON='<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/></svg>';
 function dialog(html,okText,onOk,sheet){const d=$('#dlg'),f=$('#dlgForm');d.classList.toggle('sheet',!!sheet);
   f.innerHTML=sheet?`<div class="sbar"><button value="cancel" formnovalidate>Cancelar</button><h3>${esc(sheet)}</h3><button value="ok" aria-label="${esc(okText)}" title="${esc(okText)}">${SAVE_ICON}</button></div><div class="sbody">${html}</div>`:html+`<div class="row" style="margin-top:16px;justify-content:flex-end"><button class="b alt" value="cancel" formnovalidate>Cancelar</button><button class="b" value="ok">${esc(okText)}</button></div>`;
