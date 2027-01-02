@@ -1,3 +1,6 @@
 firebase-debug.log
 firestore-debug.log
 *-debug.log
+node_modules/
+tests/app.extract.js
+package-lock.json
