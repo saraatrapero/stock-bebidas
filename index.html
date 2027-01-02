@@ -354,7 +354,8 @@ button.agc{display:block;width:100%;text-align:left;font:inherit;color:var(--ink
 <section id="s-prods">
   <div class="redbar"><input id="plSearch" type="search" placeholder="Buscar" aria-label="Buscar producto"></div>
   <div class="cntwrap">
-    <div class="sh"><span class="grow">Productos <span id="plCount" style="font-weight:400;opacity:.85"></span></span><button type="button" id="plNew" class="shb">+ Nuevo</button></div>
+    <div class="sh"><span class="grow">Productos <span id="plCount" style="font-weight:400;opacity:.85"></span></span><button type="button" id="plEan" class="shb" data-r="datos">EAN e imágenes</button><button type="button" id="plNew" class="shb">+ Nuevo</button></div>
+    <div class="chips" id="plFil" role="group" aria-label="Filtrar productos" style="padding:0 12px"><button type="button" data-f="all" aria-pressed="true">Todos</button><button type="button" data-f="noean" aria-pressed="false">Sin EAN</button><button type="button" data-f="noimg" aria-pressed="false">Sin imagen</button><button type="button" data-f="rev" aria-pressed="false">Dudosos</button></div>
     <ul id="plList" class="mlist"></ul>
   </div>
 </section>
@@ -1043,11 +1044,17 @@ $('#xlsMov').onclick=()=>{const wb=XLSX.utils.book_new();XLSX.utils.book_append_
 const movSheet=()=>db.movements.map(v=>({Fecha:v.date,Tipo:TN[v.type]||v.type,Codigo:v.ean,Producto:byCode(v.ean)?.name||'',Cantidad:sign[v.type]*v.qty,Nota:v.note||'',Caducidad:v.cad||'',Lote:v.lote||''}));
 
 /* ---------- productos ---------- */
-function renderProds(){const q=$('#plSearch').value.toLowerCase(),L=[...db.products].sort((a,b)=>a.name.localeCompare(b.name,'es',{numeric:true})).filter(p=>!q||[p.name,p.ean,p.ref,p.boxCode,p.cat,p.sub,p.format,p.desc,...(p.codes||[])].join(' ').toLowerCase().includes(q));
-  $('#plCount').textContent=L.length+(q?' de '+db.products.length:'');
-  $('#plList').innerHTML=L.map(p=>`<li data-e="${esc(p.ean)}" tabindex="0" role="button"><div class="pcell">${thumb(p)}<div><b class="pn">${esc(label(p))}</b><small class="pc">${BCI}<span class="pt">${esc(codesTxt(p))}</span></small></div></div><span class="chev" aria-hidden="true">›</span></li>`).join('')||'<li class="hint">No hay productos. Pulsa «+ Nuevo» o impórtalos desde Excel.</li>'}
-$('#plSearch').oninput=renderProds;$('#plNew').onclick=()=>editProduct({});
-$('#plList').onclick=e=>{const li=e.target.closest('li[data-e]');if(li)editProduct(byCode(li.dataset.e))};
+let plFil='all',plMax=150;
+const plHasEan=p=>/^\d{8,14}$/.test(String(p.ean))||(p.codes||[]).some(c=>/^\d{8,14}$/.test(String(c)));
+function renderProds(){const q=$('#plSearch').value.toLowerCase(),F={all:()=>true,noean:p=>!plHasEan(p),noimg:p=>!p.img,rev:p=>p.bc&&p.bc.length}[plFil]||(()=>true);
+  const L=[...db.products].sort((a,b)=>a.name.localeCompare(b.name,'es',{numeric:true})).filter(p=>F(p)&&(!q||[p.name,p.ean,p.ref,p.boxCode,p.cat,p.sub,p.format,p.desc,...(p.codes||[])].join(' ').toLowerCase().includes(q)));
+  $('#plCount').textContent=L.length+((q||plFil!=='all')?' de '+db.products.length:'');
+  $('#plFil').querySelectorAll('button').forEach(b=>{const on=b.dataset.f===plFil;b.setAttribute('aria-pressed',on);b.style.background=on?'var(--teal)':'transparent';b.style.color=on?'#fff':'var(--teal)'});
+  $('#plList').innerHTML=L.slice(0,plMax).map(p=>`<li data-e="${esc(p.ean)}" tabindex="0" role="button"><div class="pcell">${thumb(p)}<div><b class="pn">${esc(label(p))}</b><small class="pc">${BCI}<span class="pt">${esc(codesTxt(p))}</span></small></div></div><span class="chev" aria-hidden="true">›</span></li>`).join('')+(L.length>plMax?`<li class="hint" id="plMore" tabindex="0" role="button" style="text-align:center;padding:14px;cursor:pointer">Mostrar más (${L.length-plMax} restantes)</li>`:'')||'<li class="hint">No hay productos. Pulsa «+ Nuevo» o impórtalos desde Excel.</li>'}
+let plT=0;$('#plFil').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;plFil=b.dataset.f;plMax=150;renderProds()};
+$('#plEan').onclick=()=>$('#eanBatch').click();
+$('#plSearch').oninput=()=>{plMax=150;clearTimeout(plT);plT=setTimeout(renderProds,150)};$('#plNew').onclick=()=>editProduct({});
+$('#plList').onclick=e=>{if(e.target.closest('#plMore')){plMax+=300;return renderProds()}const li=e.target.closest('li[data-e]');if(li)editProduct(byCode(li.dataset.e))};
 $('#plList').onkeydown=e=>{if(e.key==='Enter'){const li=e.target.closest('li[data-e]');if(li)editProduct(byCode(li.dataset.e))}};
 function renderMore(){renderProds();renderSync();renderUsers();const q=$('#prodSearch').value.toLowerCase();$('#prodBody').innerHTML=[...db.products].sort((a,b)=>a.name.localeCompare(b.name)).filter(p=>!q||[p.name,p.ean,p.ref,p.boxCode,p.cat,p.sub,p.format,...(p.codes||[])].join(' ').toLowerCase().includes(q)).map(p=>`<tr><td><div class="pcell">${thumb(p)}<div>${esc(p.name)}<small>${esc([p.cat,p.sub].filter(Boolean).join(' / '))}</small></div></div></td><td>${esc(codesTxt(p))}</td><td>${esc(p.format)}${p.pack>1?' · caja '+p.pack:''}</td><td class="r">${eur(p.cost||0)}</td><td class="r">${eur(p.price||0)}</td><td><button class="b alt sm" data-ed="${esc(p.ean)}">Editar</button></td></tr>`).join('')||'<tr><td colspan="6" class="hint">Sin productos. Crea uno, importa tu catálogo o carga el ejemplo.</td></tr>';
   for(const k of['cEmail','cPhone','sEmail','sPhone','cName'])$('#'+k).value=db.contacts[k]||''}
@@ -1647,7 +1654,7 @@ function sendText(text,subject,email,phone){const ph=String(phone||'').replace(/
   const s=$('#shTxt');if(s)s.onclick=async()=>{try{await navigator.share({title:subject,text:$('#dlgForm').t.value})}catch(e){}}}
 
 /* ---------- diálogo propio ---------- */
-const APPV='2.38';
+const APPV='2.39';
 const SAVE_ICON='<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/></svg>';
 function dialog(html,okText,onOk,sheet){const d=$('#dlg'),f=$('#dlgForm');d.classList.toggle('sheet',!!sheet);
   f.innerHTML=sheet?`<div class="sbar"><button value="cancel" formnovalidate>Cancelar</button><h3>${esc(sheet)}</h3><button value="ok" aria-label="${esc(okText)}" title="${esc(okText)}">${SAVE_ICON}</button></div><div class="sbody">${html}</div>`:html+`<div class="row" style="margin-top:16px;justify-content:flex-end"><button class="b alt" value="cancel" formnovalidate>Cancelar</button><button class="b" value="ok">${esc(okText)}</button></div>`;
