@@ -38,6 +38,16 @@ const srv=http.createServer((q,r)=>{const f=path.join(root,decodeURIComponent(q.
    lookCache['5449000000997']={name:'Otro',format:'',img:'https://x/u.jpg',src:'off'};handleRead({ean:'5449000000997',name:'Código nuevo',nu:1},false);await new Promise(r=>setTimeout(r,80));R.imgNu=codeImg['5449000000997']==='https://x/u.jpg';padClose();prefs.mode='one';
    shrinkImg=async()=>'data:image/jpeg;base64,AAA';const pf=db.products.find(p=>!p.img&&!p.off);await takePhoto({},pf.ean);R.foto=pf.img==='data:image/jpeg;base64,AAA';
    await takePhoto({},'9999999999999');R.fotoNu=codeImg['9999999999999']==='data:image/jpeg;base64,AAA';const pm=db.products.find(p=>!p.img&&!p.off);mergeCode('9999999999999',pm);R.fotoMerge=pm.img==='data:image/jpeg;base64,AAA'&&!codeImg['9999999999999'];
+   {const sv=db;db={products:[{ean:'100960 VHR',name:'Lilou (app)',codes:['8410000000016'],ed:{'8410000000016':'Lilou Gin 70 cl'}},{ean:'8410000000023',ref:'101087 AA',name:'Dos',codes:[]},{ean:'1010',name:'Polo',codes:[]},{ean:'8410000000030',name:'Sin ref',codes:[]}],movements:[],inventories:[{id:'i1',name:'C',date:today(),start:nowIso(),counts:{'100960 VHR':130,'8410000000023':5,'8410000000030':2,'8499999999999':1},log:[],closed:nowIso()}],contacts:{},activeInv:null};
+    const ws=XLSX.utils.aoa_to_sheet([['LISTADO'],[],['Cod.','Artículo','Stock Actual'],['100960     VHR','Ginebra  Lilou NY',133],['101087      AA','Dos NCS',5],['1010','Polo Urban',-140]]),wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'L');const bf=XLSX.write(wb,{bookType:'xlsx',type:'array'});
+    const L=await ncsRead({name:'n.xlsx',arrayBuffer:async()=>bf}),iv=db.inventories[0],c=ncsBuild(iv,L,'count','total'),df=ncsBuild(iv,L,'diff','dif'),al=ncsBuild(iv,L,'all','total'),so=ncsBuild(null,null,'count','total'),sl=ncsBuild(iv,null,'count','total');
+    const S=JSON.stringify;R.ncs=[S(c.rows)===S([{'Cod.':'100960     VHR','Artículo':'Ginebra  Lilou NY','Stock Actual':130,'Código EAN':'8410000000016','Descripción EAN':'Lilou Gin 70 cl'},{'Cod.':'101087      AA','Artículo':'Dos NCS','Stock Actual':5,'Código EAN':'8410000000023','Descripción EAN':''}]),
+      df.rows.length===1&&df.rows[0]['Diferencia']===-3,al.rows.length===3&&al.rows[2]['Stock Actual']===-140,c.out.length===2,c.neg.length===1&&c.dif.length===1,so.rows.length===3&&!('Stock Actual' in so.rows[0]),sl.rows[1]['Cod.']==='101087      AA',ncsWb(c).SheetNames.join()==='Listado,Diferencias,Fuera de NCS,Negativos en NCS'].map(x=>x?1:0).join('');
+    $('#exNcs').onclick();R.ncsDlg=$('#ncSt').textContent;$('#dlg').close();
+    lookCache['8410000000030']={name:'Marca X',format:'Lata 33 cl',img:'https://x/z.jpg'};const px=db.products[3];await readImg(px,'8410000000030');R.ed=px.ed['8410000000030']==='Marca X Lata 33 cl'&&px.name==='Sin ref';
+    const sent=[],col=n=>({doc:id=>({n,id,collection:col})});const o={root,base,me,role,fs};root={collection:col};fs={batch:()=>({set:r=>sent.push(r.n+':'+r.id),update:r=>sent.push(r.n+':'+r.id),delete:r=>sent.push('del '+r.n),commit:async()=>{}})};base={products:{},movements:{},inventories:{},logLen:{},config:JSON.stringify(db.config||{}),contacts:'{}'};me={p:['x']};role='contador';
+    for(const p of db.products)base.products[docId(p.ean)]='{}';db.inventories[0].counts['1010']=7;db.products.push({ean:'777',name:'Nuevo'});pushSync();R.sync=sent.includes('inventarios:i1')&&sent.filter(x=>/^productos/.test(x)).join()==='productos:'+docId('777');
+    sent.length=0;role='admin';pushSync();R.syncAd=sent.filter(x=>/^productos/.test(x)).length===4;({root,base,me,role,fs}=o);db=sv}
    return R})()`;
   try{
     const src=app.slice(0,app.lastIndexOf('}'))+'\nwindow.__T=(()=>'+T.slice(1)+')();\n}';
@@ -50,6 +60,11 @@ const srv=http.createServer((q,r)=>{const f=path.join(root,decodeURIComponent(q.
     ok(R.img,'Al leer un código sin foto, se trae y se guarda la imagen');
     ok(R.imgNu,'Código nuevo: la foto se muestra aunque no esté en el catálogo');
     ok(R.foto&&R.fotoNu&&R.fotoMerge,'Hacer foto a mano: producto, código nuevo y paso al asignarlo');
+    ok(R.ncs==='11111111','Archivo NCS: código y nombre intactos, EAN, diferencias, lo no contado no va a 0 ('+R.ncs+')');
+    ok(/^2 art/.test(R.ncsDlg),'Diálogo NCS: '+R.ncsDlg);
+    ok(R.ed,'La descripción del EAN se guarda aparte, sin cambiar el nombre');
+    ok(R.sync,'Quien solo cuenta: se envía lo contado y no la ficha del producto');
+    ok(R.syncAd,'El administrador sí envía los cambios de fichas');
     ok(R.bz,'Coincidencia automática: sí con marca y tamaño; no con 0,0 frente a normal');
     ok(/^A\/B\/C|^A\/A\/|^A\//.test(R.abc)&&/dormido:\d+/.test(R.abc),'Análisis ABC: '+R.abc);
     ok(/^1 d-/.test(R.snap),'Copia interna diaria: '+R.snap);
