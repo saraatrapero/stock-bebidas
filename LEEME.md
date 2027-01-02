@@ -20,7 +20,7 @@ Si lo contado en el control actual no coincide, se marca como **descuadre**: *fa
 - **Primer control:** si aún no tenéis ninguno, el primero sirve de base. Si ya tenéis el último recuento en Excel, usad **Importar un control desde Excel**, o la columna `stock` de la plantilla de catálogo.
 - **Productos sin contar:** aparecen como «No contado», no como descuadre. Se puede marcar «Lo no contado cuenta como 0».
 - **Stock:** la pestaña Stock muestra el stock esperado hoy: último control + compras − ventas desde entonces, con avisos de bajo mínimo y un pedido sugerido.
-- **Códigos nuevos:** si escaneáis un código que no está en el catálogo, la app lo busca en internet (Open Food Facts) y rellena sola el nombre, el formato, la categoría y la foto.
+- **Códigos nuevos:** si escaneáis un código que no está en el catálogo, se cuenta sin parar y la app busca a la vez qué es: primero en Open Food Facts y, si hay clave de Tavily (Ajustes), en la web. El nombre y la foto salen en la lista, en la cámara y en el teclado, y se usan al asignarlo o darlo de alta. Lo leído sin cobertura se busca al recuperar la conexión. En los artículos que ya existen se rellenan la foto y la «Descripción EAN»; el nombre no cambia.
 
 ## Publicarla (hace falta HTTPS para la cámara)
 Sube esta carpeta tal cual a cualquier hosting estático con HTTPS: GitHub Pages, Netlify o Cloudflare Pages. Después:
